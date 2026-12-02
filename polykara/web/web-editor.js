@@ -1228,8 +1228,21 @@ function drawReadings(g, line, places, x, y, size, sungWidth) {
     g.lineWidth = Math.max(2, fit / 5);
     g.strokeStyle = "#000";
     g.strokeText(reading, centre, top);
-    g.fillStyle = sungWidth >= right ? s.sung : "#fff";
+    g.fillStyle = "#fff";
     g.fillText(reading, centre, top);
+    // the pinyin / romaji fill with the line's own colour (男 blue / 女 red / 合 green) as its words are sung,
+    // sweeping like the video (PyFill in race.py)
+    if (sungWidth > left) {
+      const w = g.measureText(reading).width;
+      const from = centre - w / 2, upto = sungWidth >= right ? from + w + 2 : from + w * Math.min(1, (sungWidth - left) / Math.max(1, right - left));
+      g.save();
+      g.beginPath();
+      g.rect(from - 2, top - fit * 1.5, upto - from + 2, fit * 2);
+      g.clip();
+      g.fillStyle = voiceColour(line.speaker);
+      g.fillText(reading, centre, top);
+      g.restore();
+    }
   }
   g.restore();
 }
