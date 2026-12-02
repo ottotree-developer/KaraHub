@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolyKara</title>
+<link rel="stylesheet" href="/static/web.css">
+</head>
+<body>
+<form class="login" id="form">
+  <h1>PolyKara</h1>
+  <div class="muted">Enter the password set for PolyKara on this computer.</div>
+  <input type="password" id="password" autocomplete="current-password" autofocus placeholder="Password">
+  <div class="error" id="error"></div>
+  <button class="primary" type="submit">Sign in</button>
+</form>
+<script>
+"use strict";
+document.getElementById("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const error = document.getElementById("error");
+  error.textContent = "";
+  const answer = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json", "X-PolyKara": "1" }, body: JSON.stringify({ password: document.getElementById("password").value }) });
+  if (answer.ok) location.href = "/";
+  else error.textContent = (await answer.json().catch(() => ({}))).error || "Could not sign in";
+});
+</script>
+</body>
+</html>

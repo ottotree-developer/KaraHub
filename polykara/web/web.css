@@ -1,0 +1,148 @@
+/* PolyKara web app: the desktop app's layout (tabs, toolbars, list, editor panes). */
+:root {
+  --bg: #f3f3f3; --surface: #ffffff; --surface2: #f7f7f7; --line: #d6d6d6; --text: #1b1b1b; --muted: #6b6b6b;
+  --accent: #0067c0; --accent-text: #ffffff; --hover: #e8f1fb; --selected: #cce4f7;
+  --timed: #1a7f37; --started: #c26a00; --untimed: #8a8a8a; --danger: #c42b1c; --cursor: #ffe08a;
+  --lane: #eef2f6; --word: #5b9bd5; --word-text: #ffffff; --wave: #9db7d1; --playhead: #e00000;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1f1f1f; --surface: #2b2b2b; --surface2: #262626; --line: #3d3d3d; --text: #e8e8e8; --muted: #a0a0a0;
+    --accent: #4cc2ff; --accent-text: #00121f; --hover: #333a42; --selected: #24405a;
+    --timed: #5fd17b; --started: #ffb454; --untimed: #8a8a8a; --danger: #ff6b5e; --cursor: #6b5a1e;
+    --lane: #252b31; --word: #3f7cb4; --word-text: #ffffff; --wave: #4f6d8a; --playhead: #ff4040;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1f1f1f; --surface: #2b2b2b; --surface2: #262626; --line: #3d3d3d; --text: #e8e8e8; --muted: #a0a0a0;
+  --accent: #4cc2ff; --accent-text: #00121f; --hover: #333a42; --selected: #24405a;
+  --timed: #5fd17b; --started: #ffb454; --untimed: #8a8a8a; --danger: #ff6b5e; --cursor: #6b5a1e;
+  --lane: #252b31; --word: #3f7cb4; --word-text: #ffffff; --wave: #4f6d8a; --playhead: #ff4040;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 14px/1.4 "Segoe UI", system-ui, "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+button, select, input, textarea { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+button { padding: 4px 12px; min-height: 30px; cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled) { background: var(--hover); border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+select, input[type=text], input[type=password], input[type=number], input[type=search] { padding: 4px 6px; min-height: 30px; }
+textarea { padding: 6px; }
+input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); }
+.muted { color: var(--muted); }
+.grow { flex: 1; }
+.hidden { display: none !important; }
+
+/* Tabs across the top, as in the desktop window. */
+.tabs { display: flex; align-items: flex-end; gap: 2px; padding: 6px 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); overflow-x: auto; flex: none; }
+.tab { padding: 6px 14px; border: 1px solid transparent; border-bottom: none; border-radius: 6px 6px 0 0; cursor: pointer; white-space: nowrap; user-select: none; display: flex; gap: 8px; align-items: center; }
+.tab:hover { background: var(--hover); }
+.tab.on { background: var(--surface); border-color: var(--line); margin-bottom: -1px; }
+.tab .close { border: none; background: none; min-height: 0; padding: 0 4px; font-size: 15px; line-height: 1; color: var(--muted); }
+.tab .close:hover { color: var(--danger); background: none; }
+main { flex: 1; min-height: 0; background: var(--surface); position: relative; }
+.page { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 8px 10px; gap: 8px; }
+.toolbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; flex: none; }
+.statusbar { flex: none; display: flex; gap: 10px; align-items: center; padding: 4px 10px; border-top: 1px solid var(--line); background: var(--bg); min-height: 32px; }
+.statusbar .text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.statusbar progress { width: 160px; }
+
+/* Songs: the list, with the log beside it when shown. */
+.split { flex: 1; min-height: 0; display: flex; gap: 8px; }
+.listbox { flex: 1; min-width: 0; overflow: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+table.songs { border-collapse: collapse; width: 100%; }
+table.songs th, table.songs td { padding: 4px 8px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px; border-bottom: 1px solid var(--surface2); }
+table.songs th { position: sticky; top: 0; background: var(--surface2); border-bottom: 1px solid var(--line); font-weight: 600; z-index: 1; cursor: pointer; }
+table.songs tr:hover td { background: var(--hover); }
+table.songs tr.sel td { background: var(--selected); }
+table.songs td.check, table.songs th.check { width: 30px; text-align: center; }
+.log { font: 12px/1.45 Consolas, "Cascadia Mono", ui-monospace, monospace; white-space: pre-wrap; word-break: break-word; overflow: auto; border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; background: var(--surface2); margin: 0; }
+.songs-log { width: 38%; min-width: 260px; }
+
+/* Menus (▾ buttons and right-click). */
+.menu { position: fixed; z-index: 50; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 4px; min-width: 220px; }
+.menu div { padding: 6px 12px; border-radius: 4px; cursor: pointer; white-space: nowrap; display: flex; justify-content: space-between; gap: 24px; }
+.menu div:hover { background: var(--hover); }
+.menu div.off { opacity: .45; pointer-events: none; }
+.menu hr { border: none; border-top: 1px solid var(--line); margin: 4px 0; }
+.menu .key { color: var(--muted); }
+
+/* Dialogs. */
+dialog { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 16px; width: min(640px, 94vw); max-height: 90vh; overflow: auto; }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+dialog h3 { margin: 0 0 12px; font-size: 16px; }
+.form { display: grid; grid-template-columns: 150px 1fr; gap: 6px 10px; align-items: center; }
+.form label { color: var(--text); }
+.form .with-button { display: flex; gap: 6px; }
+.form .with-button input { flex: 1; min-width: 0; }
+.buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.note { color: var(--muted); font-size: 13px; margin: 6px 0; }
+
+/* Settings: tabs down the left, sections of fields. */
+.settings { flex: 1; min-height: 0; display: flex; gap: 10px; }
+.settings nav { width: 200px; flex: none; display: flex; flex-direction: column; gap: 2px; overflow: auto; }
+.settings nav div { padding: 7px 10px; border-radius: 4px; cursor: pointer; }
+.settings nav div:hover { background: var(--hover); }
+.settings nav div.on { background: var(--selected); font-weight: 600; }
+.settings .fields { flex: 1; overflow: auto; padding-right: 8px; }
+.settings section { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
+.settings section h4 { margin: 0 0 8px; font-size: 14px; }
+.field { display: grid; grid-template-columns: 220px 1fr; gap: 10px; align-items: center; padding: 3px 0; }
+.field .help { grid-column: 2; color: var(--muted); font-size: 12px; margin-top: -2px; }
+.field input[type=text], .field select { width: min(420px, 100%); }
+.field.wide input[type=text] { width: 100%; }
+.field.changed > label { font-weight: 600; color: var(--accent); }
+.colour { display: flex; gap: 6px; align-items: center; }
+.colour input[type=color] { width: 40px; height: 30px; padding: 0 2px; }
+.advice { border-left: 3px solid var(--accent); padding: 4px 10px; margin: 6px 0; }
+
+/* Help. */
+.help-text { flex: 1; min-height: 0; font: 13px/1.5 Consolas, "Cascadia Mono", ui-monospace, monospace; white-space: pre-wrap; overflow: auto; border: 1px solid var(--line); border-radius: 4px; padding: 12px 16px; margin: 0; background: var(--surface2); }
+
+/* The subtitle editor: lyrics | picture | log, the timeline under them. */
+.ed-row { display: flex; gap: 6px; align-items: center; flex: none; flex-wrap: wrap; }
+.ed-title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+.ed-source { flex: 1; text-align: right; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-time { font: 13px Consolas, ui-monospace, monospace; min-width: 176px; }
+.ed-why { color: var(--muted); font-size: 12px; flex: 1; min-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-panes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, 30%) 1fr minmax(220px, 24%); gap: 6px; }
+.lyrics { overflow: auto; border: 1px solid var(--line); border-radius: 4px; padding: 4px 0; background: var(--surface); outline: none; }
+.lyrics .ln { display: flex; gap: 8px; padding: 3px 8px; cursor: default; border-left: 3px solid transparent; }
+.lyrics .ln:hover { background: var(--hover); }
+.lyrics .ln.cur { border-left-color: var(--accent); background: var(--surface2); }
+.lyrics .ln.sel { background: var(--selected); }
+.lyrics .num { color: var(--muted); font: 12px Consolas, ui-monospace, monospace; min-width: 28px; text-align: right; padding-top: 3px; }
+.lyrics .words { font-size: 17px; font-family: "Microsoft YaHei UI", "Segoe UI", "Noto Sans CJK SC", sans-serif; }
+.lyrics .who { color: var(--accent); font-size: 12px; margin-right: 6px; }
+.lyrics rt { font: 10px "Segoe UI", sans-serif; color: var(--muted); }
+.lyrics .ln:has(rt) { padding-top: 6px; }
+.lyrics .w { cursor: pointer; border-radius: 3px; color: var(--untimed); white-space: pre; }
+.lyrics .w.timed { color: var(--timed); }
+.lyrics .w.started { color: var(--started); }
+.lyrics .w.cursor { background: var(--cursor); color: var(--text); }
+.lyrics .w.picked { outline: 2px solid var(--accent); }
+.lyrics input.edit { width: 100%; font-size: 16px; }
+.stage { position: relative; background: #000; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 160px; }
+.stage video { width: 100%; height: 100%; object-fit: contain; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stage .message { position: absolute; top: 8px; left: 8px; right: 8px; color: #ddd; font-size: 12px; text-shadow: 0 1px 2px #000; }
+.timeline { flex: none; height: 190px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface2); position: relative; overflow: hidden; }
+.timeline canvas { width: 100%; height: 100%; display: block; }
+.pass .form { grid-template-columns: 90px 1fr; }
+
+/* Sign in. */
+.login { margin: auto; width: min(360px, 92vw); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.login h1 { margin: 0; font-size: 20px; }
+.error { color: var(--danger); }
+
+@media (max-width: 900px) {
+  .ed-panes { grid-template-columns: 1fr; grid-template-rows: 1fr 200px 120px; }
+  .songs-log { display: none; }
+  .settings nav { width: 140px; }
+  .field { grid-template-columns: 1fr; }
+  .field .help { grid-column: 1; }
+}

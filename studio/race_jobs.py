@@ -1,0 +1,296 @@
+"""
+Project Race Studio - the song list of Project Race 单曲, without its window.
+
+Songs wait in a list and are made one after another by race.py (same settings as Project Race 单曲:
+1080p, Track 1 vocal / Track 2 instrumental, auto singer, opening card, ...). A finished song is put
+into PolyKara straight away, so it can be opened in the subtitle editor. A song fixed in the editor
+is made again from its .kas (race.py <video> <kas>).
+"""
+import json, os, re, subprocess, sys, threading, time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RACE = ROOT / "race"
+sys.path.insert(0, str(RACE))
+import race                                    # noqa: E402  (names, look-ups)
+import app as race_app                         # noqa: E402  (guess_card, find_pair, has_sound, keep_awake)
+import polykara_link                           # noqa: E402
+
+PY = RACE / ".venv" / "Scripts" / "python.exe"
+NOWIN = 0x08000000 if os.name == "nt" else 0
+MAKERS = race_app.MAKERS
+MAKER_FILE = RACE / "work" / "last_maker.txt"
+AUDIO_EXT = race_app.AUDIO_EXT
+JOBS_FILE = RACE / "work" / "studio_jobs.json"
+
+
+class Jobs:
+    def __init__(self, on_change=None):
+        self.jobs = []
+        self.lock = threading.Lock()
+        self.proc = None
+        self.running = False
+        self.stopped = False
+        self.log = []                          # (n, text)
+        self.step = "还没开始。一首歌大约 10–20 分钟。"
+        self.on_change = on_change or (lambda: None)
+        self._n = 0
+        self._load()
+
+    # ------------------------------------------------------------ saved list (survives closing the app)
+    def _load(self):
+        try:
+            for j in json.loads(JOBS_FILE.read_text(encoding="utf-8")):
+                if j.get("status") in ("制作中…",):
+                    j["status"] = "■ 停止了（App 关掉了）"
+                    j["tag"] = "bad"
+                self.jobs.append(j)
+            self._n = max([j.get("id", 0) for j in self.jobs] + [0])
+        except Exception:
+            pass
+
+    def _save(self):
+        try:
+            JOBS_FILE.parent.mkdir(parents=True, exist_ok=True)
+            JOBS_FILE.write_text(json.dumps(self.jobs[-200:], ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception:
+            pass
+
+    def say(self, text):
+        with self.lock:
+            self.log.append((len(self.log), text))
+            if len(self.log) > 5000:
+                self.log = self.log[-4000:]
+
+    def snapshot(self, since=0):
+        with self.lock:
+            lines = [t for n, t in self.log if n >= since]
+            n = self.log[-1][0] + 1 if self.log else 0
+        return {"jobs": self.jobs, "running": self.running, "step": self.step, "log": lines, "next": n,
+                "maker": self.last_maker()}
+
+    @staticmethod
+    def last_maker():
+        try:
+            m = MAKER_FILE.read_text().strip()
+            return m if m in ("1", "2", "3") else "1"
+        except Exception:
+            return "1"
+
+    # ------------------------------------------------------------ list
+    def add(self, video, lyr, singer="", song="", lang="", composer="", lyricist="", maker="1", cover=False):
+        video, lyr = Path(video), Path(lyr)
+        self._n += 1
+        j = dict(id=self._n, video=str(video), lyr=str(lyr), singer=singer.strip(), song=song.strip(),
+                 lang=lang.strip(), composer=race.credit_names(composer or ""),
+                 lyricist=race.credit_names(lyricist or ""), maker=str(maker or "1"), cover=bool(cover),
+                 status="等待中", tag="", out="", check="", kas="", sid="", secs=0,
+                 kind="重做" if lyr.suffix.lower() == ".kas" else "新歌")
+        j["label"] = " - ".join(x for x in (j["singer"], j["song"], j["lang"]) if x) or video.stem
+        self.jobs.append(j)
+        self._save()
+        self.on_change()
+        return j
+
+    def remove(self, jid):
+        j = self.job(jid)
+        if j and j["status"] == "制作中…":
+            return False
+        self.jobs = [x for x in self.jobs if x["id"] != jid]
+        self._save()
+        return True
+
+    def clear_done(self):
+        self.jobs = [x for x in self.jobs if x["status"] in ("等待中", "制作中…")]
+        self._save()
+
+    def job(self, jid):
+        return next((x for x in self.jobs if x["id"] == jid), None)
+
+    # ------------------------------------------------------------ making
+    def start(self, maker=None):
+        if maker in ("1", "2", "3"):
+            try:
+                MAKER_FILE.parent.mkdir(parents=True, exist_ok=True)
+                MAKER_FILE.write_text(maker)
+            except Exception:
+                pass
+        if self.running or not any(j["status"] == "等待中" for j in self.jobs):
+            return False
+        self.running = True
+        threading.Thread(target=self._run_all, daemon=True).start()
+        return True
+
+    def stop(self):
+        self.stopped = True
+        if self.proc and self.proc.poll() is None:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(self.proc.pid)], creationflags=NOWIN,
+                           capture_output=True)
+
+    def _run_all(self):
+        self.stopped = False
+        race_app.keep_awake(True)
+        try:
+            while not self.stopped:
+                j = next((x for x in self.jobs if x["status"] == "等待中"), None)
+                if not j:
+                    break
+                self._run_one(j)
+                self._save()
+                self.on_change()
+        finally:
+            race_app.keep_awake(False)
+            self.running = False
+            ok = sum(1 for j in self.jobs if j["status"].startswith("✔"))
+            wn = sum(1 for j in self.jobs if j["status"].startswith("⚠"))
+            bd = sum(1 for j in self.jobs if j["status"].startswith(("✖", "■")))
+            self.step = f"全部做完：✔ {ok}   ⚠ {wn}   ✖ {bd}"
+            self.on_change()
+
+    def _cmd(self, j):
+        v, t = Path(j["video"]), Path(j["lyr"])
+        cmd = [str(PY), "-u", str(RACE / "race.py"), str(v), str(t), "--max-height", "1080"]
+        if all((j["singer"], j["song"], j["lang"])):
+            cmd += ["--name", f"{j['singer']} - {j['song']} - {j['lang']}"]
+        if j["composer"]:
+            cmd += ["--composer", j["composer"]]
+        if j["lyricist"]:
+            cmd += ["--lyricist", j["lyricist"]]
+        aud = [p for p in v.parent.iterdir() if p.is_file() and p.suffix.lower() in AUDIO_EXT]
+        inst = next((p for p in aud if "伴奏" in p.name), None)
+        orig = next((p for p in aud if "原唱" in p.name), None)
+        if inst:
+            cmd += ["--instrumental-file", str(inst)]
+        if orig:
+            cmd += ["--original-file", str(orig)]
+        if orig and not race_app.has_sound(v):
+            cmd += ["--audio-file", str(orig)]
+        if j["kind"] == "新歌":
+            cmd += ["--audio", "tracks", "--maker", j["maker"]]
+            if t.suffix.lower() != ".ass":
+                cmd += ["--voice", "auto"]
+            if j["cover"]:
+                cmd += ["--cover-subs"]
+        return cmd
+
+    def _set(self, j, status, tag=""):
+        j["status"], j["tag"] = status, tag
+        self.on_change()
+
+    def _run_one(self, j):
+        self._set(j, "制作中…")
+        self.say(f"\n===== {j['label']} ({j['kind']}) =====")
+        for f in ("last_output.txt", "last_warning.txt"):
+            try:
+                (RACE / "work" / f).unlink()
+            except Exception:
+                pass
+        t0 = time.time()
+        out_lines, code = [], -1
+        try:
+            env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8", RACE_ASK="0")
+            self.proc = subprocess.Popen(self._cmd(j), cwd=str(RACE), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                         stderr=subprocess.STDOUT, env=env, creationflags=NOWIN)
+            buf = b""
+            while True:
+                ch = self.proc.stdout.read1(4096)
+                if not ch:
+                    break
+                buf += ch
+                parts = re.split(rb"[\r\n]", buf)
+                buf = parts.pop()
+                for p in parts:
+                    s = p.decode("utf-8", "replace").rstrip()
+                    if not s:
+                        continue
+                    out_lines.append(s)
+                    if not re.match(r"^\s*\d+%\|", s) and not s.startswith("frame="):
+                        self.say(s)
+                        self.step = f"[{(time.time() - t0) / 60:.0f} 分钟] {j['label']}：{s.strip()[:100]}"
+                    elif s.startswith("frame="):
+                        m = re.search(r"time=(\S+)", s)
+                        self.step = f"[{(time.time() - t0) / 60:.0f} 分钟] {j['label']}：出片中 {m.group(1) if m else ''}"
+            code = self.proc.wait()
+        except Exception as ex:
+            self.say(f"✖ {ex}")
+        j["secs"] = round(time.time() - t0)
+        text = "\n".join(out_lines)
+        out = ""
+        try:
+            lo = RACE / "work" / "last_output.txt"
+            if lo.exists():
+                out = str(Path(lo.read_text(encoding="utf-8").strip().splitlines()[0]).parent)
+        except Exception:
+            pass
+        if not out:
+            name = f"{j['singer']} - {j['song']} - {j['lang']}" if all((j["singer"], j["song"], j["lang"])) else ""
+            try:
+                cand = race.song_folder(j["video"], name or race.delivery_name(Path(j["video"]), Path(j["lyr"])))
+            except Exception:
+                cand = Path(j["video"]).parent
+            out = str(cand if Path(cand).exists() else Path(j["video"]).parent)
+        j["out"] = out
+        cf = next((l[len("CHECK FILE:"):].strip() for l in reversed(out_lines) if l.startswith("CHECK FILE:")), "")
+        j["check"] = cf if cf and Path(cf).exists() else j.get("check", "")
+        warn = []
+        if "CREDITS MISSING" in text:
+            warn.append("没有作曲／作词")
+        try:
+            lw = RACE / "work" / "last_warning.txt"
+            if lw.exists():
+                warn.append(lw.read_text(encoding="utf-8").strip()[:60])
+        except Exception:
+            pass
+        if j["check"] and j["kind"] == "新歌":
+            try:
+                if any(l.startswith("❌") for l in Path(j["check"]).read_text(encoding="utf-8", errors="ignore").splitlines()):
+                    warn.append("歌词可能对不上，请看 check 文件")
+            except Exception:
+                pass
+        if self.stopped:
+            self._set(j, "■ 停止了", "bad")
+            return
+        if code != 0:
+            last = next((l for l in reversed(out_lines) if l.strip().startswith("✖")), "")
+            self._set(j, "✖ 失败 " + (last.strip()[:60] if last else "（看制作记录）"), "bad")
+            return
+        # the song goes into PolyKara: open it in the editor from the list
+        try:
+            kas = Path(j["lyr"]) if j["kind"] == "重做" else self._find_kas(Path(out))
+            if kas:
+                j["kas"] = str(kas)
+                sid, _, _ = polykara_link.open_in_polykara(j["video"], kas, browser=False)
+                j["sid"] = sid
+        except Exception as ex:
+            self.say(f"  (PolyKara：{ex})")
+        if warn:
+            self._set(j, "⚠ 做好了，请检查：" + "；".join(warn), "warn")
+        else:
+            self._set(j, "✔ 完成", "ok")
+
+    @staticmethod
+    def _find_kas(out):
+        if not out.exists():
+            return None
+        kases = sorted(out.glob("*.kas"), key=lambda p: p.stat().st_mtime, reverse=True)
+        return kases[0] if kases else None
+
+    # ------------------------------------------------------------ fixed in the editor -> made again
+    def remake(self, sid):
+        links = polykara_link._links()
+        link = links.get(sid)
+        if not link:
+            raise RuntimeError("这首歌不是 Project Race 做的，找不到它的 MV 和 .kas。")
+        video, kas = Path(link["video"]), Path(link["kas"])
+        if polykara_link.pending(video, kas):
+            kas, changed, bak = polykara_link.take_back(video, kas)
+            self.say(f"🔁 {kas.name}：改了 {changed} 行（旧的留在 {bak.name}）")
+        else:
+            changed = 1 if polykara_link.apply_font(sid) else 0
+            self.say(f"🔁 {kas.name}：" + ("换了字体" if changed else "没有新的修改，照现在的 .kas 再做一次"))
+        old = next((x for x in reversed(self.jobs) if x.get("sid") == sid), None)
+        j = self.add(video, kas, *(old and (old["singer"], old["song"], old["lang"], old["composer"], old["lyricist"])
+                                   or ("", "", "", "", "")), maker=old["maker"] if old else self.last_maker())
+        j["sid"] = sid
+        self.start()
+        return {"changed": changed, "job": j["id"]}

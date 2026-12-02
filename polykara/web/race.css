@@ -1,0 +1,29 @@
+/* Project Race Studio: the 制作 page */
+#tabs .race-tab { font-weight: 600; }
+#page-race { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; overflow: auto; }
+#page-race.hidden { display: none; }
+.rc-drop { border: 2px dashed var(--line); border-radius: 8px; padding: 14px; text-align: center; color: var(--muted); }
+.rc-drop.over { border-color: var(--accent); background: var(--hover); color: var(--text); }
+.rc-box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--surface); }
+.rc-box h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.rc-grid { display: grid; grid-template-columns: max-content 1fr max-content; gap: 6px 8px; align-items: center; }
+.rc-grid input[type=text] { width: 100%; box-sizing: border-box; }
+.rc-card { display: grid; grid-template-columns: max-content 1fr max-content 1fr max-content 110px; gap: 6px 8px; align-items: center; }
+.rc-card input { width: 100%; box-sizing: border-box; }
+.rc-note { color: var(--started); font-size: 12px; }
+.rc-kind { color: var(--accent); font-size: 12px; }
+.rc-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rc-row .grow { flex: 1; }
+.rc-big { font-size: 15px; font-weight: 600; padding: 7px 18px; }
+table.rc-list { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.rc-list th, table.rc-list td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.rc-list th { color: var(--muted); font-weight: 600; }
+table.rc-list td.st-ok { color: var(--timed); }
+table.rc-list td.st-warn { color: var(--started); }
+table.rc-list td.st-bad { color: var(--danger); }
+table.rc-list td.act { white-space: nowrap; text-align: right; }
+table.rc-list td.act button { padding: 2px 8px; font-size: 12px; }
+.rc-step { font-size: 13px; color: var(--muted); }
+.rc-log { max-height: 220px; min-height: 80px; overflow: auto; font: 12px Consolas, monospace; background: var(--surface2);
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; white-space: pre-wrap; margin: 0; }
+.rc-empty { color: var(--muted); padding: 10px 0; }

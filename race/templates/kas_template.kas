@@ -1,0 +1,3136 @@
+﻿{
+	"global" : 
+	{
+		"screen.height" : 1080,
+		"screen.par" : "1:1",
+		"screen.preset" : "HDTV 1080",
+		"screen.width" : 1920
+	},
+	"lyrics" : 
+	[
+		{
+			"modules" : 
+			[
+				{
+					"guid" : "4DF19916-12CA-4d76-869B-D623F2F47D28",
+					"index" : 0,
+					"style" : 
+					{
+						"font.fill" : true,
+						"font.fill.angle" : 0.0,
+						"font.fill.color" : 
+						[
+							{
+								"color" : 4278190335,
+								"pos" : 0.20000000298023224
+							},
+							{
+								"color" : 4294967295,
+								"pos" : 0.80000001192092896
+							}
+						],
+						"font.fill.mode" : 0,
+						"font.stroke" : true,
+						"font.stroke.angle" : 0.0,
+						"font.stroke.color" : 
+						[
+							{
+								"color" : 4294967295,
+								"pos" : 0.20000000298023224
+							},
+							{
+								"color" : 4294967295,
+								"pos" : 0.80000001192092896
+							}
+						],
+						"font.stroke.mode" : 0,
+						"font.stroke.multi" : 
+						[
+							{
+								"index" : 0,
+								"stroke" : false,
+								"stroke.color" : 
+								[
+									{
+										"color" : 4278255615,
+										"pos" : 0.0
+									}
+								],
+								"stroke.width" : 2.0
+							},
+							{
+								"index" : 1,
+								"stroke" : false,
+								"stroke.color" : 
+								[
+									{
+										"color" : 4286578432,
+										"pos" : 0.0
+									}
+								],
+								"stroke.width" : 2.0
+							}
+						],
+						"font.stroke.width" : 4.0,
+						"running_color.disable_running" : false,
+						"running_color.gradient_overlay" : true,
+						"running_color.gradient_overlay.lighten" : 0.0,
+						"running_color.gradient_overlay.region" : 16.0,
+						"running_color.overlay_scope" : 0,
+						"running_color.transform.delay_time" : 500.0,
+						"running_color.transform.zoom" : 1.2000000476837158
+					},
+					"type" : "effects"
+				},
+				{
+					"guid" : "6B3FB3FE-0930-477d-9D69-97AA5F98258D",
+					"index" : 0,
+					"style" : 
+					{
+						"lit.1.fill.color" : 
+						[
+							{
+								"color" : 4278190335,
+								"pos" : 0.0
+							}
+						],
+						"lit.2.fill.color" : 
+						[
+							{
+								"color" : 4278255615,
+								"pos" : 0.0
+							}
+						],
+						"lit.3.fill.color" : 
+						[
+							{
+								"color" : 4278255360,
+								"pos" : 0.0
+							}
+						],
+						"lit.edge_brightness" : 0.60000002384185791,
+						"lit.fill" : true,
+						"lit.fill.color" : 
+						[
+							{
+								"color" : 4278190335,
+								"pos" : 0.0
+							}
+						],
+						"lit.number" : 4,
+						"lit.offset.x" : 0.0,
+						"lit.offset.y" : -24.0,
+						"lit.shadow" : true,
+						"lit.shape" : 1,
+						"lit.shape.polygon.sides" : 3,
+						"lit.shape.rounded_rectangle.aspect" : 0.5,
+						"lit.shape.star.corner_points" : 5,
+						"lit.shape.star.shrink" : 0.5,
+						"lit.size" : 32.0,
+						"lit.stroke" : true,
+						"lit.stroke.color" : 
+						[
+							{
+								"color" : 4294967295,
+								"pos" : 0.0
+							}
+						],
+						"lit.stroke.width" : 2.0,
+						"lit.style" : 0,
+						"lit.time.offset" : 0.0,
+						"lit.tracking" : 0.0,
+						"lit.transition_mode" : 0,
+						"lit.transition_ratio" : 0.67000001668930054
+					},
+					"type" : "signals"
+				},
+				{
+					"guid" : "DF05E056-A1FE-43a4-8C8A-5E6B5395DF0D",
+					"index" : 0,
+					"style" : 
+					{
+						"crossfade.blur.bluriness" : 0.0,
+						"crossfade.blur.dimensions" : 0,
+						"crossfade.tracking" : 0.0
+					},
+					"type" : "trans-in"
+				}
+			],
+			"rows" : 
+			[
+				{
+					"flag" : 1,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 681,
+								"words" : "Stupid"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 619,
+								"offset_time" : 681,
+								"words" : "words"
+							}
+						]
+					},
+					"start_time" : 7337
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 261,
+								"words" : "lot"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 210,
+								"offset_time" : 261,
+								"words" : "of"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 751,
+								"offset_time" : 471,
+								"words" : "bad"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 442,
+								"offset_time" : 1349,
+								"words" : "jokes"
+							}
+						]
+					},
+					"start_time" : 8886
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 522,
+								"words" : "Angel"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 625,
+								"offset_time" : 522,
+								"words" : "hearts"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 196,
+								"offset_time" : 1375,
+								"words" : "and"
+							}
+						]
+					},
+					"start_time" : 11163
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 196,
+								"words" : "a"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 582,
+								"offset_time" : 196,
+								"words" : "cute"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 447,
+								"offset_time" : 1157,
+								"words" : "name"
+							}
+						]
+					},
+					"start_time" : 12734
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 248,
+								"words" : "Hate"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 190,
+								"offset_time" : 248,
+								"words" : "that"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 806,
+								"offset_time" : 438,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 290,
+								"offset_time" : 1312,
+								"words" : "can"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 1533,
+								"offset_time" : 1602,
+								"words" : "remember"
+							}
+						]
+					},
+					"start_time" : 14804
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 445,
+								"words" : "Every"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 811,
+								"offset_time" : 445,
+								"words" : "evil"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 437,
+								"offset_time" : 1355,
+								"words" : "thing"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 483,
+								"offset_time" : 1792,
+								"words" : "you"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 882,
+								"offset_time" : 2275,
+								"words" : "say"
+							}
+						]
+					},
+					"start_time" : 17999
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 896,
+								"words" : "Preying"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 365,
+								"offset_time" : 896,
+								"words" : "on"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 303,
+								"offset_time" : 1261,
+								"words" : "my"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 1663,
+								"offset_time" : 1564,
+								"words" : "weakness"
+							}
+						]
+					},
+					"start_time" : 22003
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 491,
+								"words" : "Do"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 422,
+								"offset_time" : 491,
+								"words" : "you"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 578,
+								"offset_time" : 913,
+								"words" : "even"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 1139,
+								"offset_time" : 1491,
+								"words" : "care"
+							}
+						]
+					},
+					"start_time" : 25657
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 320,
+								"words" : "Now"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 446,
+								"offset_time" : 320,
+								"words" : "I'm"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 293,
+								"offset_time" : 770,
+								"words" : "stuck"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 367,
+								"offset_time" : 1063,
+								"words" : "with"
+							}
+						]
+					},
+					"start_time" : 29075
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 269,
+								"words" : "the"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 1716,
+								"offset_time" : 269,
+								"words" : "feeling"
+							}
+						]
+					},
+					"start_time" : 30505
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 373,
+								"words" : "Feels"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 506,
+								"offset_time" : 373,
+								"words" : "so"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 1019,
+								"offset_time" : 879,
+								"words" : "unfair"
+							}
+						]
+					},
+					"start_time" : 32965
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 290,
+								"words" : "Why"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 284,
+								"offset_time" : 290,
+								"words" : "am"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 421,
+								"offset_time" : 574,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 902,
+								"offset_time" : 995,
+								"words" : "letting"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 495,
+								"offset_time" : 1897,
+								"words" : "you"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 1020,
+								"offset_time" : 2392,
+								"words" : "win"
+							}
+						]
+					},
+					"start_time" : 35657
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 206,
+								"words" : "Let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 270,
+								"offset_time" : 206,
+								"words" : "you"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 495,
+								"offset_time" : 476,
+								"words" : "get"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 911,
+								"offset_time" : 971,
+								"words" : "under"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 426,
+								"offset_time" : 1882,
+								"words" : "my"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 830,
+								"offset_time" : 2308,
+								"words" : "skin"
+							}
+						]
+					},
+					"start_time" : 39306
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 479,
+								"words" : "Every"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 466,
+								"offset_time" : 479,
+								"words" : "tear"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 263,
+								"offset_time" : 945,
+								"words" : "that"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 189,
+								"offset_time" : 1208,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 430,
+								"offset_time" : 1397,
+								"words" : "let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 478,
+								"offset_time" : 1827,
+								"words" : "fall"
+							}
+						]
+					},
+					"start_time" : 42968
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 238,
+								"words" : "You"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 186,
+								"offset_time" : 238,
+								"words" : "can"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 260,
+								"offset_time" : 424,
+								"words" : "claim"
+							},
+							{
+								"string" : " '"
+							},
+							{
+								"duration" : 242,
+								"offset_time" : 684,
+								"words" : "em"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 366,
+								"offset_time" : 926,
+								"words" : "all"
+							}
+						]
+					},
+					"start_time" : 45273
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 327,
+								"words" : "Tell"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 222,
+								"offset_time" : 327,
+								"words" : "me"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 190,
+								"offset_time" : 549,
+								"words" : "is"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 218,
+								"offset_time" : 739,
+								"words" : "there"
+							}
+						]
+					},
+					"start_time" : 46565
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 942,
+								"words" : "something"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 441,
+								"offset_time" : 942,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 1029,
+								"offset_time" : 1383,
+								"words" : "missed"
+							}
+						]
+					},
+					"start_time" : 47522
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 301,
+								"words" : "Why"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 184,
+								"offset_time" : 301,
+								"words" : "am"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 432,
+								"offset_time" : 485,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 470,
+								"offset_time" : 917,
+								"words" : "down"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 430,
+								"offset_time" : 1387,
+								"words" : "on"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 488,
+								"offset_time" : 1817,
+								"words" : "the"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 607,
+								"offset_time" : 2305,
+								"words" : "floor"
+							}
+						]
+					},
+					"start_time" : 50257
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 576,
+								"words" : "Saying"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 480,
+								"offset_time" : 576,
+								"words" : "can't"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 370,
+								"offset_time" : 1056,
+								"words" : "take"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 501,
+								"offset_time" : 1426,
+								"words" : "it"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 768,
+								"offset_time" : 1927,
+								"words" : "anymore"
+							}
+						]
+					},
+					"start_time" : 53838
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 479,
+								"words" : "Every"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 466,
+								"offset_time" : 479,
+								"words" : "tear"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 263,
+								"offset_time" : 945,
+								"words" : "that"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 189,
+								"offset_time" : 1208,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 430,
+								"offset_time" : 1397,
+								"words" : "let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 478,
+								"offset_time" : 1827,
+								"words" : "fall"
+							}
+						]
+					},
+					"start_time" : 57488
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 238,
+								"words" : "You"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 186,
+								"offset_time" : 238,
+								"words" : "can"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 260,
+								"offset_time" : 424,
+								"words" : "claim"
+							},
+							{
+								"string" : " '"
+							},
+							{
+								"duration" : 242,
+								"offset_time" : 684,
+								"words" : "em"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 393,
+								"offset_time" : 926,
+								"words" : "all"
+							}
+						]
+					},
+					"start_time" : 59793
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 294,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 218,
+								"offset_time" : 294,
+								"words" : "can't"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 240,
+								"offset_time" : 512,
+								"words" : "let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 204,
+								"offset_time" : 752,
+								"words" : "you"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 451,
+								"offset_time" : 956,
+								"words" : "break"
+							}
+						]
+					},
+					"start_time" : 61112
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 598,
+								"words" : "me"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 327,
+								"offset_time" : 598,
+								"words" : "like"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 918,
+								"offset_time" : 925,
+								"words" : "this"
+							}
+						]
+					},
+					"start_time" : 62519
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 293,
+								"words" : "Two"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 645,
+								"offset_time" : 293,
+								"words" : "am"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 249,
+								"offset_time" : 1330,
+								"words" : "in"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 259,
+								"offset_time" : 1579,
+								"words" : "my"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 1306,
+								"offset_time" : 1838,
+								"words" : "hotel"
+							}
+						]
+					},
+					"start_time" : 65726
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 280,
+								"words" : "On"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 175,
+								"offset_time" : 280,
+								"words" : "my"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 779,
+								"offset_time" : 455,
+								"words" : "phone"
+							}
+						]
+					},
+					"start_time" : 69362
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 367,
+								"words" : "and"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 246,
+								"offset_time" : 367,
+								"words" : "the"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 886,
+								"offset_time" : 613,
+								"words" : "walls"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 569,
+								"offset_time" : 1499,
+								"words" : "start"
+							}
+						]
+					},
+					"start_time" : 70596
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 550,
+								"words" : "Caving"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 622,
+								"offset_time" : 550,
+								"words" : "in"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 127,
+								"offset_time" : 1241,
+								"words" : "you"
+							}
+						]
+					},
+					"start_time" : 72899
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 328,
+								"words" : "took"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 144,
+								"offset_time" : 328,
+								"words" : "a"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 946,
+								"offset_time" : 472,
+								"words" : "clean"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 427,
+								"offset_time" : 1418,
+								"words" : "shot"
+							}
+						]
+					},
+					"start_time" : 74267
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 228,
+								"words" : "To"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 225,
+								"offset_time" : 228,
+								"words" : "the"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 453,
+								"offset_time" : 453,
+								"words" : "one"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 431,
+								"offset_time" : 906,
+								"words" : "thing"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 468,
+								"offset_time" : 1337,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 535,
+								"offset_time" : 1805,
+								"words" : "hold"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 539,
+								"offset_time" : 2340,
+								"words" : "close"
+							}
+						]
+					},
+					"start_time" : 76176
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 789,
+								"words" : "Preying"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 347,
+								"offset_time" : 789,
+								"words" : "on"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 395,
+								"offset_time" : 1136,
+								"words" : "my"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 1706,
+								"offset_time" : 1531,
+								"words" : "weakness"
+							}
+						]
+					},
+					"start_time" : 80284
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 433,
+								"words" : "Do"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 374,
+								"offset_time" : 433,
+								"words" : "you"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 644,
+								"offset_time" : 807,
+								"words" : "even"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 910,
+								"offset_time" : 1451,
+								"words" : "care"
+							}
+						]
+					},
+					"start_time" : 83912
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 235,
+								"words" : "Now"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 464,
+								"offset_time" : 235,
+								"words" : "I'm"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 332,
+								"offset_time" : 699,
+								"words" : "stuck"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 366,
+								"offset_time" : 1031,
+								"words" : "with"
+							}
+						]
+					},
+					"start_time" : 87289
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 234,
+								"words" : "the"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 1762,
+								"offset_time" : 234,
+								"words" : "feeling"
+							}
+						]
+					},
+					"start_time" : 88686
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 559,
+								"words" : "Feels"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 438,
+								"offset_time" : 559,
+								"words" : "so"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 849,
+								"offset_time" : 997,
+								"words" : "unfair"
+							}
+						]
+					},
+					"start_time" : 91067
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 310,
+								"words" : "Why"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 225,
+								"offset_time" : 310,
+								"words" : "am"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 443,
+								"offset_time" : 535,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 876,
+								"offset_time" : 978,
+								"words" : "letting"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 533,
+								"offset_time" : 1854,
+								"words" : "you"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 735,
+								"offset_time" : 2387,
+								"words" : "win"
+							}
+						]
+					},
+					"start_time" : 93835
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 206,
+								"words" : "Let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 270,
+								"offset_time" : 206,
+								"words" : "you"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 495,
+								"offset_time" : 476,
+								"words" : "get"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 911,
+								"offset_time" : 971,
+								"words" : "under"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 426,
+								"offset_time" : 1882,
+								"words" : "my"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 830,
+								"offset_time" : 2308,
+								"words" : "skin"
+							}
+						]
+					},
+					"start_time" : 97512
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 479,
+								"words" : "Every"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 466,
+								"offset_time" : 479,
+								"words" : "tear"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 263,
+								"offset_time" : 945,
+								"words" : "that"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 189,
+								"offset_time" : 1208,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 430,
+								"offset_time" : 1397,
+								"words" : "let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 478,
+								"offset_time" : 1827,
+								"words" : "fall"
+							}
+						]
+					},
+					"start_time" : 101174
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 238,
+								"words" : "You"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 186,
+								"offset_time" : 238,
+								"words" : "can"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 260,
+								"offset_time" : 424,
+								"words" : "claim"
+							},
+							{
+								"string" : " '"
+							},
+							{
+								"duration" : 242,
+								"offset_time" : 684,
+								"words" : "em"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 366,
+								"offset_time" : 926,
+								"words" : "all"
+							}
+						]
+					},
+					"start_time" : 103479
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 327,
+								"words" : "Tell"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 222,
+								"offset_time" : 327,
+								"words" : "me"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 190,
+								"offset_time" : 549,
+								"words" : "is"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 218,
+								"offset_time" : 739,
+								"words" : "there"
+							}
+						]
+					},
+					"start_time" : 104771
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 942,
+								"words" : "something"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 441,
+								"offset_time" : 942,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 1029,
+								"offset_time" : 1383,
+								"words" : "missed"
+							}
+						]
+					},
+					"start_time" : 105728
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 301,
+								"words" : "Why"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 184,
+								"offset_time" : 301,
+								"words" : "am"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 432,
+								"offset_time" : 485,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 470,
+								"offset_time" : 917,
+								"words" : "down"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 430,
+								"offset_time" : 1387,
+								"words" : "on"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 488,
+								"offset_time" : 1817,
+								"words" : "the"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 607,
+								"offset_time" : 2305,
+								"words" : "floor"
+							}
+						]
+					},
+					"start_time" : 108463
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 576,
+								"words" : "Saying"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 480,
+								"offset_time" : 576,
+								"words" : "can't"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 370,
+								"offset_time" : 1056,
+								"words" : "take"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 501,
+								"offset_time" : 1426,
+								"words" : "it"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 768,
+								"offset_time" : 1927,
+								"words" : "anymore"
+							}
+						]
+					},
+					"start_time" : 112044
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 479,
+								"words" : "Every"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 466,
+								"offset_time" : 479,
+								"words" : "tear"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 263,
+								"offset_time" : 945,
+								"words" : "that"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 189,
+								"offset_time" : 1208,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 430,
+								"offset_time" : 1397,
+								"words" : "let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 478,
+								"offset_time" : 1827,
+								"words" : "fall"
+							}
+						]
+					},
+					"start_time" : 115694
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 238,
+								"words" : "You"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 186,
+								"offset_time" : 238,
+								"words" : "can"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 260,
+								"offset_time" : 424,
+								"words" : "claim"
+							},
+							{
+								"string" : " '"
+							},
+							{
+								"duration" : 242,
+								"offset_time" : 684,
+								"words" : "em"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 393,
+								"offset_time" : 926,
+								"words" : "all"
+							}
+						]
+					},
+					"start_time" : 117999
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 294,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 218,
+								"offset_time" : 294,
+								"words" : "can't"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 240,
+								"offset_time" : 512,
+								"words" : "let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 204,
+								"offset_time" : 752,
+								"words" : "you"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 451,
+								"offset_time" : 956,
+								"words" : "break"
+							}
+						]
+					},
+					"start_time" : 119318
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 598,
+								"words" : "me"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 327,
+								"offset_time" : 598,
+								"words" : "like"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 918,
+								"offset_time" : 925,
+								"words" : "this"
+							}
+						]
+					},
+					"start_time" : 120725
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 215,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 354,
+								"offset_time" : 215,
+								"words" : "should"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 205,
+								"offset_time" : 569,
+								"words" : "be"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 715,
+								"offset_time" : 774,
+								"words" : "stronger"
+							}
+						]
+					},
+					"start_time" : 123990
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 281,
+								"words" : "than"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 300,
+								"offset_time" : 281,
+								"words" : "this"
+							}
+						]
+					},
+					"start_time" : 125479
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 512,
+								"words" : "Shouldn't"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 326,
+								"offset_time" : 512,
+								"words" : "let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 388,
+								"offset_time" : 838,
+								"words" : "your"
+							}
+						]
+					},
+					"start_time" : 126060
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 271,
+								"words" : "words"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 292,
+								"offset_time" : 271,
+								"words" : "hit"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 365,
+								"offset_time" : 563,
+								"words" : "like"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 212,
+								"offset_time" : 928,
+								"words" : "a"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 667,
+								"offset_time" : 1140,
+								"words" : "bullet"
+							}
+						]
+					},
+					"start_time" : 127286
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 281,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 274,
+								"offset_time" : 281,
+								"words" : "hate"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 329,
+								"offset_time" : 555,
+								"words" : "that"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 269,
+								"offset_time" : 884,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 771,
+								"offset_time" : 1153,
+								"words" : "did"
+							}
+						]
+					},
+					"start_time" : 129093
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 303,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 372,
+								"offset_time" : 303,
+								"words" : "should"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 283,
+								"offset_time" : 675,
+								"words" : "be"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 583,
+								"offset_time" : 958,
+								"words" : "stronger"
+							}
+						]
+					},
+					"start_time" : 131144
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 211,
+								"words" : "than"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 164,
+								"offset_time" : 211,
+								"words" : "this"
+							}
+						]
+					},
+					"start_time" : 132757
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 712,
+								"words" : "Shouldn't"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 328,
+								"offset_time" : 712,
+								"words" : "let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 388,
+								"offset_time" : 1040,
+								"words" : "your"
+							}
+						]
+					},
+					"start_time" : 133132
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 236,
+								"words" : "words"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 479,
+								"offset_time" : 236,
+								"words" : "hit"
+							}
+						]
+					},
+					"start_time" : 134564
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 289,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 344,
+								"offset_time" : 289,
+								"words" : "should"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 285,
+								"offset_time" : 633,
+								"words" : "be"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 635,
+								"offset_time" : 918,
+								"words" : "stronger"
+							}
+						]
+					},
+					"start_time" : 138440
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 281,
+								"words" : "than"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 236,
+								"offset_time" : 281,
+								"words" : "this"
+							}
+						]
+					},
+					"start_time" : 139993
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 632,
+								"words" : "Shouldn't"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 302,
+								"offset_time" : 632,
+								"words" : "let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 388,
+								"offset_time" : 934,
+								"words" : "your"
+							}
+						]
+					},
+					"start_time" : 140510
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 271,
+								"words" : "words"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 292,
+								"offset_time" : 271,
+								"words" : "hit"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 355,
+								"offset_time" : 563,
+								"words" : "like"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 222,
+								"offset_time" : 918,
+								"words" : "a"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 667,
+								"offset_time" : 1140,
+								"words" : "bullet"
+							}
+						]
+					},
+					"start_time" : 141832
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 281,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 274,
+								"offset_time" : 281,
+								"words" : "hate"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 329,
+								"offset_time" : 555,
+								"words" : "that"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 269,
+								"offset_time" : 884,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 531,
+								"offset_time" : 1153,
+								"words" : "did"
+							}
+						]
+					},
+					"start_time" : 143638
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 303,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 372,
+								"offset_time" : 303,
+								"words" : "should"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 283,
+								"offset_time" : 675,
+								"words" : "be"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 583,
+								"offset_time" : 958,
+								"words" : "stronger"
+							}
+						]
+					},
+					"start_time" : 145711
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 211,
+								"words" : "than"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 164,
+								"offset_time" : 211,
+								"words" : "this"
+							}
+						]
+					},
+					"start_time" : 147324
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 712,
+								"words" : "Shouldn't"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 328,
+								"offset_time" : 712,
+								"words" : "let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 388,
+								"offset_time" : 1040,
+								"words" : "your"
+							}
+						]
+					},
+					"start_time" : 147699
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 236,
+								"words" : "words"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 479,
+								"offset_time" : 236,
+								"words" : "hit"
+							}
+						]
+					},
+					"start_time" : 149131
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 310,
+								"words" : "Why"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 225,
+								"offset_time" : 310,
+								"words" : "am"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 443,
+								"offset_time" : 535,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 876,
+								"offset_time" : 978,
+								"words" : "letting"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 533,
+								"offset_time" : 1854,
+								"words" : "you"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 735,
+								"offset_time" : 2387,
+								"words" : "win"
+							}
+						]
+					},
+					"start_time" : 152040
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 206,
+								"words" : "Let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 270,
+								"offset_time" : 206,
+								"words" : "you"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 495,
+								"offset_time" : 476,
+								"words" : "get"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 911,
+								"offset_time" : 971,
+								"words" : "under"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 426,
+								"offset_time" : 1882,
+								"words" : "my"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 830,
+								"offset_time" : 2308,
+								"words" : "skin"
+							}
+						]
+					},
+					"start_time" : 155717
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 479,
+								"words" : "Every"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 466,
+								"offset_time" : 479,
+								"words" : "tear"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 263,
+								"offset_time" : 945,
+								"words" : "that"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 189,
+								"offset_time" : 1208,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 430,
+								"offset_time" : 1397,
+								"words" : "let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 478,
+								"offset_time" : 1827,
+								"words" : "fall"
+							}
+						]
+					},
+					"start_time" : 159379
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 238,
+								"words" : "You"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 186,
+								"offset_time" : 238,
+								"words" : "can"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 260,
+								"offset_time" : 424,
+								"words" : "claim"
+							},
+							{
+								"string" : " '"
+							},
+							{
+								"duration" : 242,
+								"offset_time" : 684,
+								"words" : "em"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 366,
+								"offset_time" : 926,
+								"words" : "all"
+							}
+						]
+					},
+					"start_time" : 161684
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 231,
+								"words" : "I"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 238,
+								"offset_time" : 231,
+								"words" : "can't"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 226,
+								"offset_time" : 469,
+								"words" : "let"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 212,
+								"offset_time" : 695,
+								"words" : "you"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 487,
+								"offset_time" : 907,
+								"words" : "break"
+							}
+						]
+					},
+					"start_time" : 163047
+				},
+				{
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 458,
+								"words" : "me"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 392,
+								"offset_time" : 458,
+								"words" : "like"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 644,
+								"offset_time" : 982,
+								"words" : "this"
+							}
+						]
+					},
+					"start_time" : 164441
+				}
+			],
+			"style" : 
+			{
+				"background" : true,
+				"effects" : true,
+				"effects.instance" : 
+				[
+					{
+						"enabled" : true,
+						"guid" : "4DF19916-12CA-4d76-869B-D623F2F47D28",
+						"index" : 0
+					}
+				],
+				"font.aspect" : 1.0,
+				"font.family" : "Calibri",
+				"font.fill" : true,
+				"font.fill.color" : 
+				[
+					{
+						"color" : 4294967295,
+						"pos" : 0.20000000298023224
+					},
+					{
+						"color" : 4294967295,
+						"pos" : 0.80000001192092896
+					}
+				],
+				"font.shadow" : true,
+				"font.shadow.angle" : 45.0,
+				"font.shadow.color" : 
+				[
+					{
+						"color" : 4278190080,
+						"pos" : 0.0
+					}
+				],
+				"font.shadow.distance" : 4.0,
+				"font.size" : 100.0,
+				"font.specific.family" : "Arial",
+				"font.specific.style" : "Regular",
+				"font.specific.unicode_range.lower" : 0,
+				"font.specific.unicode_range.upper" : 1023,
+				"font.stroke" : true,
+				"font.stroke.color" : 
+				[
+					{
+						"color" : 4278190080,
+						"pos" : 0.0
+					}
+				],
+				"font.stroke.multi" : 
+				[
+					{
+						"index" : 0,
+						"stroke" : false,
+						"stroke.color" : 
+						[
+							{
+								"color" : 4278255615,
+								"pos" : 0.0
+							}
+						],
+						"stroke.width" : 2.0
+					},
+					{
+						"index" : 1,
+						"stroke" : false,
+						"stroke.color" : 
+						[
+							{
+								"color" : 4286578432,
+								"pos" : 0.0
+							}
+						],
+						"stroke.width" : 2.0
+					}
+				],
+				"font.stroke.width" : 2.0,
+				"font.style" : "Regular",
+				"foreground" : true,
+				"layout.mode" : 1,
+				"layout.right_to_left" : false,
+				"layout.row.align" : 1,
+				"layout.row.multi.align" : 1,
+				"layout.row.multi.group" : 2,
+				"layout.row.multi.group_spacing" : 64.0,
+				"layout.row.multi.line_spacing" : 16.0,
+				"layout.row.multi.number" : 4,
+				"layout.row.multi.offset.y" : 556.0,
+				"layout.row.offset.y" : 940.0,
+				"layout.row.scroll.align" : 1,
+				"layout.row.scroll.initial_line" : 1,
+				"layout.row.scroll.line_spacing" : 16.0,
+				"layout.row.scroll.number" : 4,
+				"layout.row.scroll.offset.y" : 556.0,
+				"layout.row.scroll.scroll_start_line" : 1,
+				"layout.row1.align" : 0,
+				"layout.row1.offset.x" : 100.0,
+				"layout.row1.offset.y" : 840.0,
+				"layout.row2.align" : 2,
+				"layout.row2.offset.x" : -100.0,
+				"layout.row2.offset.y" : 970.0,
+				"layout.scale" : 1.0,
+				"layout.section_ending_mode" : 0,
+				"phonetic" : 
+				[
+					{
+						"enabled" : true,
+						"font.family" : "Arial",
+						"font.stroke.multi" : 
+						[
+							{
+								"index" : 0
+							},
+							{
+								"index" : 1
+							}
+						],
+						"font.style" : "Regular",
+						"index" : 0,
+						"minimum_spacing" : 5.0,
+						"scale" : 0.5
+					}
+				],
+				"signals" : true,
+				"signals.duration" : 4000.0,
+				"signals.instance" : 
+				[
+					{
+						"enabled" : true,
+						"guid" : "6B3FB3FE-0930-477d-9D69-97AA5F98258D",
+						"index" : 0
+					}
+				],
+				"time.step_in" : 2000,
+				"time.step_out" : 2000,
+				"trans-in" : true,
+				"trans-in.duration" : 500.0,
+				"trans-in.enable_overlap" : true,
+				"trans-in.instance" : 
+				[
+					{
+						"enabled" : true,
+						"guid" : "DF05E056-A1FE-43a4-8C8A-5E6B5395DF0D",
+						"index" : 0
+					}
+				],
+				"trans-out" : true,
+				"trans-out.duration" : 500.0,
+				"trans-out.enable_overlap" : true,
+				"trans-out.instance" : 
+				[
+					{
+						"enabled" : true,
+						"guid" : "@",
+						"index" : 0
+					}
+				],
+				"transition" : true,
+				"viewport.align" : 1,
+				"viewport.scale" : 1.0
+			}
+		}
+	],
+	"project_setting" : 
+	{
+		"duration" : 171712,
+		"media_script" : 
+		{
+			"playlists" : 
+			[
+				{
+					"audio_only" : false,
+					"hide_video" : false,
+					"id" : 0,
+					"mute" : false,
+					"producers" : 
+					[
+						{
+							"duration" : 171712,
+							"filename" : "C:\\Users\\user\\Desktop\\11\u670819\u65e5.mp4",
+							"id" : 1
+						}
+					]
+				},
+				{
+					"audio_only" : true,
+					"hide_video" : false,
+					"id" : 1,
+					"mute" : false,
+					"producers" : null
+				}
+			]
+		}
+	}
+}

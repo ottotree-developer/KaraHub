@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Race Studio</title>
+<link rel="stylesheet" href="/static/web.css">
+<link rel="stylesheet" href="/static/race.css">
+</head>
+<body>
+<nav class="tabs" id="tabs">
+  <div class="tab race-tab" data-tab="race">制作 Project Race</div>
+  <div class="tab on" data-tab="songs">Songs</div>
+  <div class="tab" data-tab="settings">Settings</div>
+  <div class="tab" data-tab="help">Help</div>
+</nav>
+
+<main>
+  <!-- Project Race: make songs (race.js) -->
+  <section class="page hidden" id="page-race"></section>
+
+  <!-- Songs -->
+  <section class="page" id="page-songs">
+    <div class="toolbar">
+      <button id="s-add">Add songs ▾</button>
+      <button id="s-subtitles">Edit subtitles</button>
+      <button id="s-play">Play video</button>
+      <button id="s-details">Details</button>
+      <button id="s-remove">Remove</button>
+      <span class="grow"></span>
+      <button id="s-all" class="primary" title="Every step for the ticked songs: languages, vocals, lyrics, word timing, on-screen text, the video and the KTV files">&#9654; Run all steps</button>
+      <input type="search" id="s-search" placeholder="Search">
+      <select id="s-lang"></select>
+      <select id="s-status">
+        <option value="">All statuses</option>
+        <option value="made">Made (has video)</option>
+        <option value="todo">Still to make</option>
+      </select>
+      <label><input type="checkbox" id="s-showlog"> Show log</label>
+    </div>
+    <div class="split">
+      <div class="listbox" id="s-listbox">
+        <table class="songs">
+          <thead><tr>
+            <th class="check"><input type="checkbox" id="s-checkall" title="Tick every song shown"></th>
+            <th data-sort="title">Title</th><th data-sort="artist">Singer</th>
+          </tr></thead>
+          <tbody id="s-rows"></tbody>
+        </table>
+      </div>
+      <pre class="log songs-log hidden" id="s-log"></pre>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section class="page hidden" id="page-settings">
+    <div class="toolbar">
+      <strong id="set-file" class="muted"></strong>
+      <span class="grow"></span>
+      <span id="set-changed" class="muted"></span>
+      <button id="set-raw">Edit the file</button>
+      <button id="set-undo">Undo changes</button>
+      <button id="set-save" class="primary">Save</button>
+    </div>
+    <div class="error" id="set-error"></div>
+    <div class="settings" id="set-form">
+      <nav id="set-tabs"></nav>
+      <div class="fields" id="set-fields"></div>
+    </div>
+    <textarea id="set-text" class="hidden grow" spellcheck="false" style="font: 13px Consolas, monospace;"></textarea>
+  </section>
+
+  <!-- Help -->
+  <section class="page hidden" id="page-help">
+    <div class="toolbar">
+      <button id="h-setup">Set up tools</button>
+      <button id="h-check">Check installation</button>
+      <span class="grow"></span>
+      <span class="muted" id="h-version"></span>
+      <button id="h-logout" class="hidden">Sign out</button>
+    </div>
+    <pre class="help-text" id="h-text"></pre>
+  </section>
+
+  <!-- The subtitle editor: one page, showing the song of the song tab that is open. -->
+  <section class="page hidden" id="page-editor">
+    <div class="ed-row">
+      <button id="e-back">← Songs</button>
+      <span class="ed-title" id="e-title"></span>
+      <span class="ed-source" id="e-source"></span>
+      <button id="e-save">Save</button>
+      <button id="e-make">Make video</button>
+    </div>
+    <div class="ed-row">
+      <button id="e-play" style="min-width: 88px">▶ Play</button>
+      <span class="ed-time" id="e-time">00:00.000 / 00:00.000</span>
+      <select id="e-speed">
+        <option value="1">Speed 100%</option><option value="0.85">Speed 85%</option><option value="0.75">Speed 75%</option><option value="0.6">Speed 60%</option><option value="0.5">Speed 50%</option>
+      </select>
+      <button id="e-auto">Auto lyrics ▾</button>
+      <button id="e-autotime">Auto timing ▾</button>
+      <button id="e-lyrics">Lyrics ▾</button>
+      <button id="e-undo">Undo</button>
+      <button id="e-more">More ▾</button>
+      <span style="margin-left: 8px">AI step</span>
+      <select id="e-step" title="The steps that use AI; each has its own model"></select>
+      <span>Model</span>
+      <select id="e-model" title="The model this step uses when it runs from here; Automatic is the suggested one"><option value="auto">Automatic</option></select>
+      <span class="ed-why" id="e-why"></span>
+      <button id="e-zoomout" title="Zoom out (-)">−</button>
+      <button id="e-zoomin" title="Zoom in (+)">+</button>
+    </div>
+    <div class="ed-panes">
+      <div class="lyrics" id="e-lines" tabindex="0"></div>
+      <div class="stage" id="e-stage">
+        <video id="e-video" playsinline preload="auto"></video>
+        <canvas id="e-overlay"></canvas>
+        <div class="message" id="e-message"></div>
+      </div>
+      <pre class="log" id="e-log"></pre>
+    </div>
+    <div class="timeline" id="e-timeline"><canvas id="e-canvas"></canvas></div>
+  </section>
+</main>
+
+<footer class="statusbar">
+  <span class="text" id="status">Ready</span>
+  <progress id="progress" max="100" class="hidden"></progress>
+  <button id="stop" class="hidden">Stop</button>
+</footer>
+
+<dialog id="dialog"></dialog>
+<input type="file" id="picker" class="hidden">
+
+<script src="/static/web-app.js"></script>
+<script src="/static/web-editor.js"></script>
+<script src="/static/race.js"></script>
+</body>
+</html>

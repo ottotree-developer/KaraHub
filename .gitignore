@@ -1,0 +1,33 @@
+# secrets
+github-token.txt
+*token*.txt
+web-password.txt
+race/cloud_settings.json
+
+# this computer only
+race/.venv/
+race/.ffmpeg_path
+race/.setup_done
+race/polykara_link.json
+studio/webview-data/
+studio/*.log
+**/__pycache__/
+
+# songs and work (big, made again)
+race/work/
+race/Inbox/
+race/Done/
+polykara/work/
+polykara/uploads/
+polykara/songs.csv
+polykara/web.log
+polykara/web-link.log
+
+# PolyKara's programs and AI models (built on the PolyKara PC; models in G:\PolyKara\models)
+polykara/models
+polykara/bin/
+polykara/*.exe
+*.mp4
+*.mp3
+*.flac
+*.wav

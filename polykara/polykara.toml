@@ -1,0 +1,331 @@
+# PolyKara presentation and chart configuration.
+
+[video]
+play_res_x = 1920
+play_res_y = 1080
+extend_intro = true
+
+[render]
+# FFmpeg encoder settings. Leave preset or crf empty ("") for encoders that do not use them,
+# and pass their own options through extra_args, e.g. video_codec = "h264_nvenc", extra_args = ["-cq", "20"].
+video_codec = "libx264"
+preset = "medium"
+crf = 18
+pixel_format = "yuv420p"
+audio_codec = "aac"
+audio_bitrate = "192k"
+extra_args = []
+# Output frame: the video is brought to [video] play_res_x x play_res_y. A video of another
+# shape (4:3, vertical, ...) is filled out with a blurred copy of itself ("blur"), black
+# bars ("pad"), or left as it is ("none").
+fit = "blur"
+blur_sigma = 30
+# Background for songs made from audio files without cover art (an ffmpeg colour name or 0xRRGGBB).
+background_color = "black"
+
+[logo]
+# Image burned into every video; a logo_file value in songs.csv overrides it per song.
+# Sizes and margins use the same 1920x1080 coordinate space as the subtitles.
+file = ""
+width = 160
+position = "bottom-right"
+margin_x = 60
+margin_y = 230
+opacity = 0.6
+
+[layout]
+# "pairs": two staggered rows like KTV videos. The upper row is aligned left, the lower
+# row right; both lines of a pair appear lead_ms before the first is sung and leave
+# hold_ms after the second. "alternate": a row gets its next line as soon as its line
+# has been sung. "single": one centred line at a time, with the [title]/[credit] cards
+# (the earlier PolyKara layout).
+mode = "pairs"
+margin_l = 105
+margin_r = 105
+top_margin_v = 230
+bottom_margin_v = 78
+lead_ms = 2000
+hold_ms = 800
+fade_ms = 250
+page_break_ms = 6000
+# Used by "single" only.
+lead_in_ms = 1500
+top_alignment = 1
+bottom_alignment = 3
+
+[card]
+# The opening card of the KTV layouts: the title centred, the credits (singer, composer,
+# lyricist, subtitles) as a block below it, labelled in the song's language.
+enabled = true
+font = "Calibri"
+start_ms = 200
+duration_ms = 5000
+fade_in_ms = 300
+fade_out_ms = 500
+# As the KTV team's videos: a bold white title with a black edge, centred over the
+# credits, which are left-aligned in a block centred on the screen. The card rises
+# `rise` pixels into place in rise_ms as it fades in. title_upper writes Latin letters in
+# capitals. "voice" as title_outline_color edges the title in the song's voice colour.
+title_y = 300
+title_size = 105
+title_bold = true
+title_upper = true
+title_color = "&H00FFFFFF"
+title_outline_color = "&H00000000"
+title_outline = 5
+title_shadow = 2
+title_blur = 0
+credit_y = 455
+credit_size = 68
+credit_bold = true
+credit_color = "&H00FFFFFF"
+credit_outline_color = "&H00000000"
+credit_outline = 4
+credit_shadow = 2
+credit_line_spacing = 1.32
+credit_max_width = 1300
+rise = 130
+rise_ms = 400
+subtitles_by = "Rex"
+
+[countdown]
+# Dots before the first line and after long pauses, one fewer each beat.
+enabled = true
+dots = 4
+char = "●"
+font = "Arial"
+size = 56
+outline = 3
+gap = 6
+
+[delivery]
+# The KTV delivery of each song, after its video is made: a folder named
+# "Singer - Song - Language" (as KTV handbooks name songs) with the video, the .kas lyric file for
+# 卡拉字幕精灵, "- 1.mp3" (original singer, mono 48 kHz 256k) and "- 2.mp3" (music only,
+# stereo 44.1 kHz 320k). A relative folder is inside the PolyKara folder.
+enabled = true
+folder = "work/delivery"
+
+[title]
+# [title] and [credit] are used by the "single" layout; the KTV layouts use [card].
+# [title] and [credit] are used by the "single" layout only.
+enabled = true
+text = "{title}  |  {artist}"
+font = "Arial"
+size = 42
+color = "&H00FFFFFF"
+horizontal = "center"
+vertical = "top"
+margin_l = 40
+margin_r = 40
+margin_v = 40
+start_ms = 0
+duration_ms = 6000
+fade_in_ms = 300
+fade_out_ms = 300
+bold = true
+italic = false
+outline = 2
+shadow = 1
+
+[credit]
+enabled = true
+text = "作词：{lyricist}    作曲：{composer}    字幕制作：{producer}"
+font = "Arial"
+size = 28
+color = "&H00FFFFFF"
+horizontal = "center"
+vertical = "bottom"
+margin_l = 40
+margin_r = 40
+margin_v = 70
+start_ms = 0
+duration_ms = 6000
+fade_in_ms = 300
+fade_out_ms = 300
+bold = false
+italic = false
+outline = 2
+shadow = 1
+
+[lyric]
+font = "Calibri"
+size = 120
+# Lines in Chinese, Japanese or Korean use this size: those fonts draw characters smaller.
+cjk_size = 145
+cjk_font = "Microsoft YaHei"
+color = "&H000000FC"
+secondary_color = "&H00FFFFFF"
+outline_color = "&H00000000"
+back_color = "&H80000000"
+alignment = 2
+margin_l = 80
+margin_r = 80
+margin_v = 150
+bold = false
+italic = false
+outline = 3
+shadow = 1
+
+[karaoke]
+# Sung text takes the singer's colour with a white outline; unsung text is white.
+active_color = "&H000000FC"
+inactive_color = "&H00FFFFFF"
+sung_outline_color = "&H00FFFFFF"
+tag = "kf"
+
+[romanization]
+# Lyrics in a non-Latin script get a romanized row above the original line.
+# Engines are built in: the pinyin, Jyutping, Hepburn and ITRANS data is downloaded to data/.
+# "auto" romanizes every line written in a non-Latin script; a list such as
+# ["zh", "ja"] limits it to those song languages. Words the engines misread are
+# corrected from the word library (readings/ and <PolyKara folder>/readings).
+enabled = true
+languages = "auto"
+font = "Arial"
+size = 44
+color = "&H00FFFFFF"
+outline_color = "&H00000000"
+back_color = "&H80000000"
+horizontal = "center"
+vertical = "bottom"
+margin_l = 80
+margin_r = 80
+# Height of the romanized row above the bottom of the frame.
+margin_v = "auto"
+bold = false
+italic = false
+outline = 2
+shadow = 1
+# Mandarin pinyin: marks (nǐ hǎo), numbers (ni3 hao3) or none (ni hao).
+tone = "none"
+layout = "ruby"
+ruby_spacing = 0.04
+ruby_rise = 0.78
+karaoke = true
+gap = 8
+
+[lyrics]
+# Provider order. Use an empty list to disable automatic external lookup.
+sources = ["lrclib", "netease", "lyrics.ovh", "webpage"]
+# Write the lyrics of Mandarin songs (language zh) in Simplified characters, whichever
+# characters the source used. Songs marked zh-TW or yue keep theirs.
+simplified_chinese = true
+# Use YouTube automatic captions when no better lyrics exist.
+auto_captions = true
+# Accuracy check: a song's lyrics count as verified when at least min_sources lyric files
+# (the lyrics_file, subtitles, captions, and each provider's file) agree with each other.
+# agreement_threshold is the share of words two files must have in common, in order.
+min_sources = 3
+agreement_threshold = 0.6
+# true skips songs whose lyrics are not verified instead of rendering them with a warning.
+require_verified = false
+
+[alignment]
+# auto reserves reserve_memory_gib for the system and selects a model from the thresholds.
+# Set model to tiny/base/small/medium/large-v3 to disable automatic selection.
+model = "auto"
+recognizer = "auto"
+firered_languages = "nan"
+qwen_model = "1.7b"
+device = "auto"
+compute_type = "int8"
+reserve_memory_gib = 2
+base_min_budget_gib = 2
+small_min_budget_gib = 4
+medium_min_budget_gib = 8
+large_min_budget_gib = 12
+cpu_threads = 0
+num_workers = 1
+# Word times from whisper.cpp DTW token timestamps (much closer to the audio); false uses its plain offsets.
+dtw = true
+# Time words on the isolated vocal: "always" isolates it first (a minute or two per song;
+# much more accurate), "auto" only uses one an earlier step made, "never" uses the full mix.
+vocals = "always"
+
+[editor]
+# How Space times words in the subtitle editor: "hold" (press when a word starts,
+# let go when it ends) or "tap" (each press starts the next word).
+keys = "hold"
+# Key presses are timed this much earlier (ms), to cancel out the delay of a human tapping along.
+reaction_delay_ms = 150
+
+[separation]
+# Vocal/instrument separation for `generate` (UVR-style). PolyKara shells out to a
+# bundled separator (stems.cpp — HTDemucs on ggml), the way it uses ffmpeg and
+# whisper.cpp. Leave these empty to use the bundled program and model.
+# program = ""      # the separator program; found next to PolyKara or on PATH by default
+# model_path = ""   # the model file; empty finds htdemucs-f32.gguf in the models folder
+# args = ""         # argument template; placeholders {model} {input} {output_dir}
+#                   # empty uses stems.cpp's flags: -m {model} -i {input} -o {output_dir} --two-stems vocals
+
+[timing]
+long_pause_ms = 10000
+dot_interval_ms = 1000
+# Show each line this long before it is sung, when the previous line has already ended.
+lead_in_ms = 500
+# A line whose last word ends more than max_tail_ms before the next line leaves the
+# screen tail_hold_ms after that word. Set max_tail_ms = 0 to keep lines until the next one.
+max_tail_ms = 5000
+tail_hold_ms = 1000
+
+[singers]
+max = 16
+# Fill colours by voice: the song's voice column in songs.csv (female/male/duet), or
+# speaker tags in the lyrics such as [singer: 女], [singer: 男] and [singer: 合].
+# Other speaker names get a colour of their own. show_label prefixes tagged lines
+# with the name, e.g. "女：".
+show_label = true
+female_color = "&H000000FC"
+male_color = "&H00882D14"
+both_color = "&H00187E12"
+
+[prompt]
+font = "Arial"
+size = 44
+color = "&H00FFFFFF"
+alignment = 1
+margin_l = 80
+margin_r = 80
+margin_v = 220
+
+[watermark]
+enabled = false
+text = "PolyKara"
+font = "Arial"
+size = 24
+color = "&H80FFFFFF"
+alignment = 9
+margin_l = 40
+margin_r = 40
+margin_v = 40
+
+[charts]
+# Remove a region code to disable it from default --trending selection.
+enabled_regions = ["my", "id", "au", "ca", "sg", "tw", "hk", "jp", "kr", "in", "cn", "us", "gb"]
+
+[effects]
+# Per-syllable karaoke effects: none, fade, pop, glow.
+# Override a preset with your own ASS tags; {start} {mid} {end} {dur} {index} are
+# milliseconds relative to the line, and any key in params is also available.
+preset = "none"
+# syllable = '\fscx100\t({start},{mid},\fscx{scale})\t({mid},{end},\fscx100)'
+# line = '\fad({fade_in},{fade_out})'
+[effects.params]
+# scale = 125
+
+[live]
+# Live output  ->  /dev/videoN needs v4l2loopback (OBS can capture it),
+# or use an rtmp://, udp://, or srt:// URL. audio_output: none, pulse, or alsa.
+target = "/dev/video10"
+audio_output = "none"
+audio_device = "default"
+
+# Music player (`polykara-cli player`): folders scanned for audio and video.
+# Relative paths are inside the PolyKara folder. Lyrics are read from a sidecar file
+# with the same name (.krc .qrc .ksc .lrc .ass .srt .vtt .txt), else looked up on LRCLIB.
+# [player]
+# library = ["~/Music", "work/output"]
+
+[text]
+remove = "ai"

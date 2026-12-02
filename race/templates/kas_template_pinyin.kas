@@ -1,0 +1,8250 @@
+﻿{
+	"global" : 
+	{
+		"screen.height" : 1080,
+		"screen.par" : "1:1",
+		"screen.preset" : "HDTV 1080",
+		"screen.width" : 1920
+	},
+	"lyrics" : 
+	[
+		{
+			"actors" : 
+			[
+				{
+					"element" : 
+					{
+						"element" : 
+						[
+							{
+								"words" : "\u5408"
+							},
+							{
+								"string" : " \uff1a"
+							}
+						],
+						"style" : 
+						{
+							"font.stroke.multi" : 
+							[
+								{
+									"index" : 0
+								},
+								{
+									"index" : 1
+								}
+							]
+						}
+					},
+					"id" : 0,
+					"modules" : 
+					[
+						{
+							"guid" : "4DF19916-12CA-4d76-869B-D623F2F47D28",
+							"index" : 0,
+							"style" : 
+							{
+								"font.fill.color" : 
+								[
+									{
+										"color" : 4279861012,
+										"pos" : 0.0
+									}
+								],
+								"font.stroke.multi" : 
+								[
+									{
+										"index" : 0
+									},
+									{
+										"index" : 1
+									}
+								]
+							},
+							"type" : "effects"
+						}
+					],
+					"name" : "\u5408 \uff1a",
+					"style" : 
+					{
+						"actor.visible" : true,
+						"effects.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						],
+						"font.stroke.multi" : 
+						[
+							{
+								"index" : 0
+							},
+							{
+								"index" : 1
+							}
+						],
+						"phonetic" : 
+						[
+							{
+								"font.stroke.multi" : 
+								[
+									{
+										"index" : 0
+									},
+									{
+										"index" : 1
+									}
+								],
+								"index" : 0
+							}
+						],
+						"signals.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						],
+						"trans-in.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						],
+						"trans-out.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						]
+					}
+				},
+				{
+					"element" : 
+					{
+						"element" : 
+						[
+							{
+								"words" : "\u5973"
+							},
+							{
+								"string" : " \uff1a"
+							}
+						],
+						"style" : 
+						{
+							"font.stroke.multi" : 
+							[
+								{
+									"index" : 0
+								},
+								{
+									"index" : 1
+								}
+							]
+						}
+					},
+					"id" : 1,
+					"modules" : 
+					[
+						{
+							"guid" : "4DF19916-12CA-4d76-869B-D623F2F47D28",
+							"index" : 0,
+							"style" : 
+							{
+								"font.fill.color" : 
+								[
+									{
+										"color" : 4278190335,
+										"pos" : 0.0
+									}
+								],
+								"font.stroke.multi" : 
+								[
+									{
+										"index" : 0
+									},
+									{
+										"index" : 1
+									}
+								]
+							},
+							"type" : "effects"
+						}
+					],
+					"name" : "\u5973 \uff1a",
+					"style" : 
+					{
+						"actor.visible" : true,
+						"effects.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						],
+						"font.stroke.multi" : 
+						[
+							{
+								"index" : 0
+							},
+							{
+								"index" : 1
+							}
+						],
+						"phonetic" : 
+						[
+							{
+								"font.stroke.multi" : 
+								[
+									{
+										"index" : 0
+									},
+									{
+										"index" : 1
+									}
+								],
+								"index" : 0
+							}
+						],
+						"signals.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						],
+						"trans-in.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						],
+						"trans-out.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						]
+					}
+				},
+				{
+					"element" : 
+					{
+						"element" : 
+						[
+							{
+								"words" : "\u7537"
+							},
+							{
+								"string" : " \uff1a"
+							}
+						]
+					},
+					"id" : 2,
+					"modules" : [],
+					"name" : "\u7537 \uff1a",
+					"style" : 
+					{
+						"actor.visible" : true
+					}
+				},
+				{
+					"element" : 
+					{
+						"element" : 
+						[
+							{
+								"words" : "G"
+							}
+						]
+					},
+					"id" : 3,
+					"modules" : 
+					[
+						{
+							"guid" : "4DF19916-12CA-4d76-869B-D623F2F47D28",
+							"index" : 0,
+							"style" : 
+							{
+								"font.fill.color" : 
+								[
+									{
+										"color" : 4279861012,
+										"pos" : 0.0
+									}
+								],
+								"font.stroke.multi" : 
+								[
+									{
+										"index" : 0
+									},
+									{
+										"index" : 1
+									}
+								]
+							},
+							"type" : "effects"
+						}
+					],
+					"name" : "G",
+					"style" : 
+					{
+						"actor.visible" : false,
+						"effects.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						],
+						"font.stroke.multi" : 
+						[
+							{
+								"index" : 0
+							},
+							{
+								"index" : 1
+							}
+						],
+						"phonetic" : 
+						[
+							{
+								"font.stroke.multi" : 
+								[
+									{
+										"index" : 0
+									},
+									{
+										"index" : 1
+									}
+								],
+								"index" : 0
+							}
+						],
+						"signals.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						],
+						"trans-in.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						],
+						"trans-out.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						]
+					}
+				},
+				{
+					"element" : 
+					{
+						"element" : 
+						[
+							{
+								"words" : "R"
+							}
+						]
+					},
+					"id" : 4,
+					"modules" : 
+					[
+						{
+							"guid" : "4DF19916-12CA-4d76-869B-D623F2F47D28",
+							"index" : 0,
+							"style" : 
+							{
+								"font.fill.color" : 
+								[
+									{
+										"color" : 4278190335,
+										"pos" : 0.0
+									}
+								],
+								"font.stroke.multi" : 
+								[
+									{
+										"index" : 0
+									},
+									{
+										"index" : 1
+									}
+								]
+							},
+							"type" : "effects"
+						}
+					],
+					"name" : "R",
+					"style" : 
+					{
+						"actor.visible" : false,
+						"effects.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						],
+						"font.stroke.multi" : 
+						[
+							{
+								"index" : 0
+							},
+							{
+								"index" : 1
+							}
+						],
+						"phonetic" : 
+						[
+							{
+								"font.stroke.multi" : 
+								[
+									{
+										"index" : 0
+									},
+									{
+										"index" : 1
+									}
+								],
+								"index" : 0
+							}
+						],
+						"signals.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						],
+						"trans-in.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						],
+						"trans-out.instance" : 
+						[
+							{
+								"index" : 0
+							}
+						]
+					}
+				}
+			],
+			"modules" : 
+			[
+				{
+					"guid" : "4DF19916-12CA-4d76-869B-D623F2F47D28",
+					"index" : 0,
+					"style" : 
+					{
+						"font.fill" : true,
+						"font.fill.angle" : 0.0,
+						"font.fill.color" : 
+						[
+							{
+								"color" : 4287180054,
+								"pos" : 0.0
+							}
+						],
+						"font.fill.mode" : 0,
+						"font.stroke" : true,
+						"font.stroke.angle" : 0.0,
+						"font.stroke.color" : 
+						[
+							{
+								"color" : 4294967295,
+								"pos" : 0.20000000298023224
+							},
+							{
+								"color" : 4294967295,
+								"pos" : 0.80000001192092896
+							}
+						],
+						"font.stroke.mode" : 0,
+						"font.stroke.multi" : 
+						[
+							{
+								"index" : 0,
+								"stroke" : false,
+								"stroke.color" : 
+								[
+									{
+										"color" : 4278255615,
+										"pos" : 0.0
+									}
+								],
+								"stroke.width" : 2.0
+							},
+							{
+								"index" : 1,
+								"stroke" : false,
+								"stroke.color" : 
+								[
+									{
+										"color" : 4286578432,
+										"pos" : 0.0
+									}
+								],
+								"stroke.width" : 2.0
+							}
+						],
+						"font.stroke.width" : 4.0,
+						"running_color.disable_running" : false,
+						"running_color.gradient_overlay" : true,
+						"running_color.gradient_overlay.lighten" : 0.0,
+						"running_color.gradient_overlay.region" : 16.0,
+						"running_color.overlay_scope" : 0,
+						"running_color.transform.delay_time" : 500.0,
+						"running_color.transform.zoom" : 1.2000000476837158
+					},
+					"type" : "effects"
+				},
+				{
+					"guid" : "6B3FB3FE-0930-477d-9D69-97AA5F98258D",
+					"index" : 0,
+					"style" : 
+					{
+						"lit.1.fill.color" : 
+						[
+							{
+								"color" : 4278190335,
+								"pos" : 0.0
+							}
+						],
+						"lit.2.fill.color" : 
+						[
+							{
+								"color" : 4278255615,
+								"pos" : 0.0
+							}
+						],
+						"lit.3.fill.color" : 
+						[
+							{
+								"color" : 4278255360,
+								"pos" : 0.0
+							}
+						],
+						"lit.edge_brightness" : 0.60000002384185791,
+						"lit.fill" : true,
+						"lit.fill.color" : 
+						[
+							{
+								"color" : 4279861012,
+								"pos" : 0.0
+							}
+						],
+						"lit.number" : 4,
+						"lit.offset.x" : 0.0,
+						"lit.offset.y" : -60.0,
+						"lit.shadow" : true,
+						"lit.shape" : 1,
+						"lit.shape.polygon.sides" : 3,
+						"lit.shape.rounded_rectangle.aspect" : 0.5,
+						"lit.shape.star.corner_points" : 5,
+						"lit.shape.star.shrink" : 0.5,
+						"lit.size" : 32.0,
+						"lit.stroke" : true,
+						"lit.stroke.color" : 
+						[
+							{
+								"color" : 4294967295,
+								"pos" : 0.0
+							}
+						],
+						"lit.stroke.width" : 2.0,
+						"lit.style" : 0,
+						"lit.time.offset" : 0.0,
+						"lit.tracking" : 0.0,
+						"lit.transition_mode" : 0,
+						"lit.transition_ratio" : 0.67000001668930054
+					},
+					"type" : "signals"
+				},
+				{
+					"guid" : "DF05E056-A1FE-43a4-8C8A-5E6B5395DF0D",
+					"index" : 0,
+					"style" : 
+					{
+						"crossfade.blur.bluriness" : 0.0,
+						"crossfade.blur.dimensions" : 0,
+						"crossfade.tracking" : 0.0
+					},
+					"type" : "trans-in"
+				}
+			],
+			"rows" : 
+			[
+				{
+					"actor" : 0,
+					"flag" : 1,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 204,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u01ce"
+										}
+									]
+								},
+								"words" : "\u628a"
+							},
+							{
+								"duration" : 231,
+								"offset_time" : 204,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "shu\u0101ng"
+										}
+									]
+								},
+								"words" : "\u53cc"
+							},
+							{
+								"duration" : 215,
+								"offset_time" : 435,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u01d2u"
+										}
+									]
+								},
+								"words" : "\u624b"
+							},
+							{
+								"duration" : 204,
+								"offset_time" : 650,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u01d4"
+										}
+									]
+								},
+								"words" : "\u4e3e"
+							},
+							{
+								"duration" : 262,
+								"offset_time" : 854,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 444,
+								"offset_time" : 1116,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							},
+							{
+								"duration" : 375,
+								"offset_time" : 1560,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ya"
+										}
+									]
+								},
+								"words" : "\u5440"
+							}
+						]
+					},
+					"start_time" : 1848
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 249,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "g\u0113n"
+										}
+									]
+								},
+								"words" : "\u8ddf"
+							},
+							{
+								"duration" : 178,
+								"offset_time" : 249,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 170,
+								"offset_time" : 427,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 270,
+								"offset_time" : 597,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 406,
+								"offset_time" : 867,
+								"phonetic" : null,
+								"words" : "HIGH"
+							}
+						]
+					},
+					"start_time" : 3864
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 279,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u00e0ng"
+										}
+									]
+								},
+								"words" : "\u4e0a"
+							},
+							{
+								"duration" : 185,
+								"offset_time" : 279,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 467,
+								"offset_time" : 464,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e0i"
+										}
+									]
+								},
+								"words" : "\u4ee3"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 219,
+								"offset_time" : 931,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u00e0"
+										}
+									]
+								},
+								"words" : "\u4e0b"
+							},
+							{
+								"duration" : 240,
+								"offset_time" : 1150,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 374,
+								"offset_time" : 1390,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e0i"
+										}
+									]
+								},
+								"words" : "\u4ee3"
+							}
+						]
+					},
+					"start_time" : 5137
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 186,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 276,
+								"offset_time" : 186,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 410,
+								"offset_time" : 462,
+								"phonetic" : null,
+								"words" : "YOUNG"
+							},
+							{
+								"duration" : 454,
+								"offset_time" : 872,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 760,
+								"offset_time" : 1326,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 6960
+				},
+				{
+					"actor" : 1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 356,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ch\u016b"
+										}
+									]
+								},
+								"words" : "\u521d"
+							},
+							{
+								"duration" : 99,
+								"offset_time" : 356,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 263,
+								"offset_time" : 455,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ch\u016bn"
+										}
+									]
+								},
+								"words" : "\u6625"
+							},
+							{
+								"duration" : 153,
+								"offset_time" : 718,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "hu\u0101"
+										}
+									]
+								},
+								"words" : "\u82b1"
+							},
+							{
+								"duration" : 528,
+								"offset_time" : 871,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "k\u0101i"
+										}
+									]
+								},
+								"words" : "\u5f00"
+							},
+							{
+								"duration" : 231,
+								"offset_time" : 1399,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ya"
+										}
+									]
+								},
+								"words" : "\u5440"
+							}
+						]
+					},
+					"start_time" : 16265
+				},
+				{
+					"actor" : 4,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 317,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u01ce"
+										}
+									]
+								},
+								"words" : "\u628a"
+							},
+							{
+								"duration" : 137,
+								"offset_time" : 317,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u01cen"
+										}
+									]
+								},
+								"words" : "\u773c"
+							},
+							{
+								"duration" : 178,
+								"offset_time" : 454,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u012bng"
+										}
+									]
+								},
+								"words" : "\u775b"
+							},
+							{
+								"duration" : 234,
+								"offset_time" : 632,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "zh\u0113ng"
+										}
+									]
+								},
+								"words" : "\u7741"
+							},
+							{
+								"duration" : 436,
+								"offset_time" : 866,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "k\u0101i"
+										}
+									]
+								},
+								"words" : "\u5f00"
+							}
+						]
+					},
+					"start_time" : 18087
+				},
+				{
+					"actor" : 4,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 245,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u01d2u"
+										}
+									]
+								},
+								"words" : "\u6709"
+							},
+							{
+								"duration" : 279,
+								"offset_time" : 245,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "h\u01ceo"
+										}
+									]
+								},
+								"words" : "\u597d"
+							},
+							{
+								"duration" : 150,
+								"offset_time" : 524,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "du\u014d"
+										}
+									]
+								},
+								"words" : "\u591a"
+							},
+							{
+								"duration" : 219,
+								"offset_time" : 674,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "r\u00e9n"
+										}
+									]
+								},
+								"words" : "\u4eba"
+							},
+							{
+								"duration" : 237,
+								"offset_time" : 893,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "hu\u00ec"
+										}
+									]
+								},
+								"words" : "\u4f1a"
+							},
+							{
+								"duration" : 380,
+								"offset_time" : 1130,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "gu\u00f2"
+										}
+									]
+								},
+								"words" : "\u8fc7"
+							},
+							{
+								"duration" : 379,
+								"offset_time" : 1510,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 19621
+				},
+				{
+					"actor" : 4,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 310,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u01ce"
+										}
+									]
+								},
+								"words" : "\u628a"
+							},
+							{
+								"duration" : 141,
+								"offset_time" : 310,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u00e0"
+										}
+									]
+								},
+								"words" : "\u90a3"
+							},
+							{
+								"duration" : 218,
+								"offset_time" : 451,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u01ceo"
+										}
+									]
+								},
+								"words" : "\u65e9"
+							},
+							{
+								"duration" : 198,
+								"offset_time" : 669,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ni\u00e1n"
+										}
+									]
+								},
+								"words" : "\u5e74"
+							},
+							{
+								"duration" : 428,
+								"offset_time" : 867,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u00e0i"
+										}
+									]
+								},
+								"words" : "\u62dc"
+							}
+						]
+					},
+					"start_time" : 21639
+				},
+				{
+					"actor" : 2,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 248,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 302,
+								"offset_time" : 248,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u011bng"
+										}
+									]
+								},
+								"words" : "\u7b49"
+							},
+							{
+								"duration" : 124,
+								"offset_time" : 550,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "zhe"
+										}
+									]
+								},
+								"words" : "\u7740"
+							},
+							{
+								"duration" : 231,
+								"offset_time" : 674,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"duration" : 197,
+								"offset_time" : 906,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "hu\u00ed"
+										}
+									]
+								},
+								"words" : "\u56de"
+							},
+							{
+								"duration" : 484,
+								"offset_time" : 1103,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							},
+							{
+								"duration" : 301,
+								"offset_time" : 1587,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ya"
+										}
+									]
+								},
+								"words" : "\u5440"
+							}
+						]
+					},
+					"start_time" : 23163
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 435,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u0101ng"
+										}
+									]
+								},
+								"words" : "\u76f8"
+							},
+							{
+								"duration" : 143,
+								"offset_time" : 435,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u00f9"
+										}
+									]
+								},
+								"words" : "\u805a"
+							},
+							{
+								"duration" : 216,
+								"offset_time" : 578,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u00e0i"
+										}
+									]
+								},
+								"words" : "\u5728"
+							},
+							{
+								"duration" : 212,
+								"offset_time" : 794,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 416,
+								"offset_time" : 1006,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ku\u00e0i"
+										}
+									]
+								},
+								"words" : "\u5757"
+							}
+						]
+					},
+					"start_time" : 25051
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 225,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u00f9"
+										}
+									]
+								},
+								"words" : "\u4e0d"
+							},
+							{
+								"duration" : 203,
+								"offset_time" : 225,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "gu\u01cen"
+										}
+									]
+								},
+								"words" : "\u7ba1"
+							},
+							{
+								"duration" : 240,
+								"offset_time" : 428,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u00e1n"
+										}
+									]
+								},
+								"words" : "\u7537"
+							},
+							{
+								"duration" : 186,
+								"offset_time" : 668,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01da"
+										}
+									]
+								},
+								"words" : "\u5973"
+							},
+							{
+								"duration" : 298,
+								"offset_time" : 854,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u01ceo"
+										}
+									]
+								},
+								"words" : "\u8001"
+							},
+							{
+								"duration" : 291,
+								"offset_time" : 1152,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u01ceo"
+										}
+									]
+								},
+								"words" : "\u5c11"
+							}
+						]
+					},
+					"start_time" : 26742
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 461,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 234,
+								"offset_time" : 461,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "men"
+										}
+									]
+								},
+								"words" : "\u4eec"
+							},
+							{
+								"duration" : 231,
+								"offset_time" : 695,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00e0o"
+										}
+									]
+								},
+								"words" : "\u8981"
+							},
+							{
+								"duration" : 160,
+								"offset_time" : 926,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 239,
+								"offset_time" : 1086,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 541,
+								"offset_time" : 1325,
+								"phonetic" : null,
+								"words" : "HIGH"
+							}
+						]
+					},
+					"start_time" : 28295
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 655,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "m\u011bi"
+										}
+									]
+								},
+								"words" : "\u6bcf"
+							},
+							{
+								"duration" : 197,
+								"offset_time" : 655,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "g\u00e8"
+										}
+									]
+								},
+								"words" : "\u4e2a"
+							},
+							{
+								"duration" : 469,
+								"offset_time" : 852,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "h\u00f3ng"
+										}
+									]
+								},
+								"words" : "\u7ea2"
+							},
+							{
+								"duration" : 206,
+								"offset_time" : 1321,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u0101o"
+										}
+									]
+								},
+								"words" : "\u5305"
+							},
+							{
+								"duration" : 227,
+								"offset_time" : 1527,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u014du"
+										}
+									]
+								},
+								"words" : "\u90fd"
+							},
+							{
+								"duration" : 428,
+								"offset_time" : 1754,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u00f9"
+										}
+									]
+								},
+								"words" : "\u4e0d"
+							},
+							{
+								"duration" : 461,
+								"offset_time" : 2182,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u00e1n"
+										}
+									]
+								},
+								"words" : "\u5acc"
+							},
+							{
+								"duration" : 635,
+								"offset_time" : 2643,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "du\u014d"
+										}
+									]
+								},
+								"words" : "\u591a"
+							}
+						]
+					},
+					"start_time" : 30532
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 457,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u00e0ng"
+										}
+									]
+								},
+								"words" : "\u50cf"
+							},
+							{
+								"duration" : 228,
+								"offset_time" : 457,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 212,
+								"offset_time" : 685,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "du\u01d2"
+										}
+									]
+								},
+								"words" : "\u6735"
+							},
+							{
+								"duration" : 426,
+								"offset_time" : 897,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "hu\u0101"
+										}
+									]
+								},
+								"words" : "\u82b1"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 234,
+								"offset_time" : 1323,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u0101n"
+										}
+									]
+								},
+								"words" : "\u70df"
+							},
+							{
+								"duration" : 222,
+								"offset_time" : 1557,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "hu\u0101"
+										}
+									]
+								},
+								"words" : "\u82b1"
+							},
+							{
+								"duration" : 423,
+								"offset_time" : 1779,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u00e0i"
+										}
+									]
+								},
+								"words" : "\u5728"
+							},
+							{
+								"duration" : 483,
+								"offset_time" : 2202,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u00e0ng"
+										}
+									]
+								},
+								"words" : "\u4e0a"
+							},
+							{
+								"duration" : 556,
+								"offset_time" : 2685,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "k\u014dng"
+										}
+									]
+								},
+								"words" : "\u7a7a"
+							}
+						]
+					},
+					"start_time" : 34068
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 651,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "m\u011bi"
+										}
+									]
+								},
+								"words" : "\u6bcf"
+							},
+							{
+								"duration" : 247,
+								"offset_time" : 651,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "g\u00e8"
+										}
+									]
+								},
+								"words" : "\u4e2a"
+							},
+							{
+								"duration" : 421,
+								"offset_time" : 898,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "zh\u00f9"
+										}
+									]
+								},
+								"words" : "\u795d"
+							},
+							{
+								"duration" : 243,
+								"offset_time" : 1319,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "f\u00fa"
+										}
+									]
+								},
+								"words" : "\u798f"
+							},
+							{
+								"duration" : 231,
+								"offset_time" : 1562,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"duration" : 398,
+								"offset_time" : 1793,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "bi\u00e9"
+										}
+									]
+								},
+								"words" : "\u522b"
+							},
+							{
+								"duration" : 466,
+								"offset_time" : 2191,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "cu\u00f2"
+										}
+									]
+								},
+								"words" : "\u9519"
+							},
+							{
+								"duration" : 414,
+								"offset_time" : 2657,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "gu\u00f2"
+										}
+									]
+								},
+								"words" : "\u8fc7"
+							}
+						]
+					},
+					"start_time" : 37629
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 486,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u01d2u"
+										}
+									]
+								},
+								"words" : "\u8d70"
+							},
+							{
+								"duration" : 482,
+								"offset_time" : 486,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "gu\u00f2"
+										}
+									]
+								},
+								"words" : "\u8fc7"
+							},
+							{
+								"duration" : 232,
+								"offset_time" : 1116,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00f9"
+										}
+									]
+								},
+								"words" : "\u8def"
+							},
+							{
+								"duration" : 441,
+								"offset_time" : 1348,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "gu\u00f2"
+										}
+									]
+								},
+								"words" : "\u8fc7"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 261,
+								"offset_time" : 2020,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0ng"
+										}
+									]
+								},
+								"words" : "\u8bf7"
+							},
+							{
+								"duration" : 214,
+								"offset_time" : 2281,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u00f9"
+										}
+									]
+								},
+								"words" : "\u4e0d"
+							},
+							{
+								"duration" : 168,
+								"offset_time" : 2495,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00e0o"
+										}
+									]
+								},
+								"words" : "\u8981"
+							},
+							{
+								"duration" : 463,
+								"offset_time" : 2663,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "cu\u00f2"
+										}
+									]
+								},
+								"words" : "\u9519"
+							},
+							{
+								"duration" : 326,
+								"offset_time" : 3126,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "gu\u00f2"
+										}
+									]
+								},
+								"words" : "\u8fc7"
+							}
+						]
+					},
+					"start_time" : 40700
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 133,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "t\u00e1i"
+										}
+									]
+								},
+								"words" : "\u62ac"
+							},
+							{
+								"duration" : 291,
+								"offset_time" : 133,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 399,
+								"offset_time" : 424,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "t\u00f3u"
+										}
+									]
+								},
+								"words" : "\u5934"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 213,
+								"offset_time" : 1101,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "h\u01ceo"
+										}
+									]
+								},
+								"words" : "\u597d"
+							},
+							{
+								"duration" : 241,
+								"offset_time" : 1314,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00f9n"
+										}
+									]
+								},
+								"words" : "\u8fd0"
+							},
+							{
+								"duration" : 169,
+								"offset_time" : 1555,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u00e0i"
+										}
+									]
+								},
+								"words" : "\u5728"
+							},
+							{
+								"duration" : 501,
+								"offset_time" : 1724,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "qi\u00e1n"
+										}
+									]
+								},
+								"words" : "\u524d"
+							},
+							{
+								"duration" : 972,
+								"offset_time" : 2225,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "t\u00f3u"
+										}
+									]
+								},
+								"words" : "\u5934"
+							}
+						]
+					},
+					"start_time" : 44316
+				},
+				{
+					"actor" : 0,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 237,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u01ce"
+										}
+									]
+								},
+								"words" : "\u628a"
+							},
+							{
+								"duration" : 225,
+								"offset_time" : 237,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "shu\u0101ng"
+										}
+									]
+								},
+								"words" : "\u53cc"
+							},
+							{
+								"duration" : 200,
+								"offset_time" : 462,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u01d2u"
+										}
+									]
+								},
+								"words" : "\u624b"
+							},
+							{
+								"duration" : 227,
+								"offset_time" : 662,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u01d4"
+										}
+									]
+								},
+								"words" : "\u4e3e"
+							},
+							{
+								"duration" : 264,
+								"offset_time" : 889,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 424,
+								"offset_time" : 1153,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							},
+							{
+								"duration" : 467,
+								"offset_time" : 1577,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ya"
+										}
+									]
+								},
+								"words" : "\u5440"
+							}
+						]
+					},
+					"start_time" : 48048
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 239,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "g\u0113n"
+										}
+									]
+								},
+								"words" : "\u8ddf"
+							},
+							{
+								"duration" : 217,
+								"offset_time" : 239,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 185,
+								"offset_time" : 456,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 233,
+								"offset_time" : 641,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 573,
+								"offset_time" : 874,
+								"phonetic" : null,
+								"words" : "HIGH"
+							}
+						]
+					},
+					"start_time" : 50092
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 331,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "s\u00f2ng"
+										}
+									]
+								},
+								"words" : "\u9001"
+							},
+							{
+								"duration" : 150,
+								"offset_time" : 331,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"duration" : 239,
+								"offset_time" : 481,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 189,
+								"offset_time" : 720,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "du\u01d2"
+										}
+									]
+								},
+								"words" : "\u6735"
+							},
+							{
+								"duration" : 405,
+								"offset_time" : 909,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "hu\u0101"
+										}
+									]
+								},
+								"words" : "\u82b1"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 334,
+								"offset_time" : 1793,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "h\u00f3ng"
+										}
+									]
+								},
+								"words" : "\u7ea2"
+							},
+							{
+								"duration" : 135,
+								"offset_time" : 2127,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u0101o"
+										}
+									]
+								},
+								"words" : "\u5305"
+							},
+							{
+								"duration" : 206,
+								"offset_time" : 2262,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u00e1"
+										}
+									]
+								},
+								"words" : "\u62ff"
+							},
+							{
+								"duration" : 228,
+								"offset_time" : 2468,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ch\u016b"
+										}
+									]
+								},
+								"words" : "\u51fa"
+							},
+							{
+								"duration" : 389,
+								"offset_time" : 2696,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 51823
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 219,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u01ce"
+										}
+									]
+								},
+								"words" : "\u628a"
+							},
+							{
+								"duration" : 240,
+								"offset_time" : 219,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "shu\u0101ng"
+										}
+									]
+								},
+								"words" : "\u53cc"
+							},
+							{
+								"duration" : 228,
+								"offset_time" : 459,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u01d2u"
+										}
+									]
+								},
+								"words" : "\u624b"
+							},
+							{
+								"duration" : 205,
+								"offset_time" : 687,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u01d4"
+										}
+									]
+								},
+								"words" : "\u4e3e"
+							},
+							{
+								"duration" : 230,
+								"offset_time" : 892,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 430,
+								"offset_time" : 1122,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 55175
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 238,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "zh\u00f9"
+										}
+									]
+								},
+								"words" : "\u795d"
+							},
+							{
+								"duration" : 190,
+								"offset_time" : 238,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"duration" : 229,
+								"offset_time" : 428,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "h\u01ceo"
+										}
+									]
+								},
+								"words" : "\u597d"
+							},
+							{
+								"duration" : 244,
+								"offset_time" : 657,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00f9n"
+										}
+									]
+								},
+								"words" : "\u8fd0"
+							},
+							{
+								"duration" : 210,
+								"offset_time" : 901,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u014du"
+										}
+									]
+								},
+								"words" : "\u90fd"
+							},
+							{
+								"duration" : 220,
+								"offset_time" : 1111,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ch\u00e1ng"
+										}
+									]
+								},
+								"words" : "\u5e38"
+							},
+							{
+								"duration" : 408,
+								"offset_time" : 1331,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u00e0i"
+										}
+									]
+								},
+								"words" : "\u5728"
+							}
+						]
+					},
+					"start_time" : 56727
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 265,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u00e0ng"
+										}
+									]
+								},
+								"words" : "\u4e0a"
+							},
+							{
+								"duration" : 212,
+								"offset_time" : 265,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 414,
+								"offset_time" : 477,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e0i"
+										}
+									]
+								},
+								"words" : "\u4ee3"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 241,
+								"offset_time" : 891,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u00e0"
+										}
+									]
+								},
+								"words" : "\u4e0b"
+							},
+							{
+								"duration" : 260,
+								"offset_time" : 1132,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 351,
+								"offset_time" : 1392,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e0i"
+										}
+									]
+								},
+								"words" : "\u4ee3"
+							}
+						]
+					},
+					"start_time" : 58477
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 171,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 246,
+								"offset_time" : 171,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 368,
+								"offset_time" : 417,
+								"phonetic" : null,
+								"words" : "YOUNG"
+							},
+							{
+								"duration" : 528,
+								"offset_time" : 785,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 648,
+								"offset_time" : 1313,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 60293
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 446,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 450,
+								"offset_time" : 446,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00e0o"
+										}
+									]
+								},
+								"words" : "\u8981"
+							},
+							{
+								"duration" : 380,
+								"offset_time" : 896,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 447,
+								"offset_time" : 1551,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u00e0o"
+										}
+									]
+								},
+								"words" : "\u7b11"
+							},
+							{
+								"duration" : 452,
+								"offset_time" : 1998,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "k\u01d2u"
+										}
+									]
+								},
+								"words" : "\u53e3"
+							},
+							{
+								"duration" : 201,
+								"offset_time" : 2450,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ch\u00e1ng"
+										}
+									]
+								},
+								"words" : "\u5e38"
+							},
+							{
+								"duration" : 727,
+								"offset_time" : 2651,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "k\u0101i"
+										}
+									]
+								},
+								"words" : "\u5f00"
+							}
+						]
+					},
+					"start_time" : 62521
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 410,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"duration" : 424,
+								"offset_time" : 410,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "k\u011bn"
+										}
+									]
+								},
+								"words" : "\u80af"
+							},
+							{
+								"duration" : 403,
+								"offset_time" : 834,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00ecng"
+										}
+									]
+								},
+								"words" : "\u5b9a"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 489,
+								"offset_time" : 1491,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u0101o"
+										}
+									]
+								},
+								"words" : "\u900d"
+							},
+							{
+								"duration" : 397,
+								"offset_time" : 1980,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00e1o"
+										}
+									]
+								},
+								"words" : "\u9065"
+							},
+							{
+								"duration" : 227,
+								"offset_time" : 2377,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u00ec"
+										}
+									]
+								},
+								"words" : "\u81ea"
+							},
+							{
+								"duration" : 878,
+								"offset_time" : 2604,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u00e0i"
+										}
+									]
+								},
+								"words" : "\u5728"
+							}
+						]
+					},
+					"start_time" : 66102
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 443,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 452,
+								"offset_time" : 443,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00e0o"
+										}
+									]
+								},
+								"words" : "\u8981"
+							},
+							{
+								"duration" : 402,
+								"offset_time" : 895,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 426,
+								"offset_time" : 1552,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "hu\u00f3"
+										}
+									]
+								},
+								"words" : "\u6d3b"
+							},
+							{
+								"duration" : 430,
+								"offset_time" : 1978,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e9"
+										}
+									]
+								},
+								"words" : "\u5f97"
+							},
+							{
+								"duration" : 251,
+								"offset_time" : 2408,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u012bng"
+										}
+									]
+								},
+								"words" : "\u7cbe"
+							},
+							{
+								"duration" : 391,
+								"offset_time" : 2659,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "c\u01cei"
+										}
+									]
+								},
+								"words" : "\u5f69"
+							}
+						]
+					},
+					"start_time" : 69632
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 208,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u00e0ng"
+										}
+									]
+								},
+								"words" : "\u4e0a"
+							},
+							{
+								"duration" : 220,
+								"offset_time" : 208,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 457,
+								"offset_time" : 428,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e0i"
+										}
+									]
+								},
+								"words" : "\u4ee3"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 203,
+								"offset_time" : 885,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u00e0"
+										}
+									]
+								},
+								"words" : "\u4e0b"
+							},
+							{
+								"duration" : 212,
+								"offset_time" : 1088,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 410,
+								"offset_time" : 1300,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e0i"
+										}
+									]
+								},
+								"words" : "\u4ee3"
+							}
+						]
+					},
+					"start_time" : 72750
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 186,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 237,
+								"offset_time" : 186,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 459,
+								"offset_time" : 423,
+								"phonetic" : null,
+								"words" : "YOUNG"
+							},
+							{
+								"duration" : 424,
+								"offset_time" : 882,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 683,
+								"offset_time" : 1306,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 74532
+				},
+				{
+					"actor" : 2,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 251,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ch\u00e0ng"
+										}
+									]
+								},
+								"words" : "\u5531"
+							},
+							{
+								"duration" : 210,
+								"offset_time" : 251,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 372,
+								"offset_time" : 461,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "g\u0113"
+										}
+									]
+								},
+								"words" : "\u6b4c"
+							},
+							{
+								"duration" : 260,
+								"offset_time" : 840,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 216,
+								"offset_time" : 1154,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 223,
+								"offset_time" : 1370,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00e1o"
+										}
+									]
+								},
+								"words" : "\u6447"
+							},
+							{
+								"duration" : 234,
+								"offset_time" : 1593,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 378,
+								"offset_time" : 1827,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00e1o"
+										}
+									]
+								},
+								"words" : "\u6447"
+							}
+						]
+					},
+					"start_time" : 78032
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 297,
+								"phonetic" : null,
+								"words" : "POP"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 325,
+								"offset_time" : 297,
+								"phonetic" : null,
+								"words" : "POP"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 192,
+								"offset_time" : 645,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 262,
+								"offset_time" : 837,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ti\u00e0o"
+										}
+									]
+								},
+								"words" : "\u8df3"
+							},
+							{
+								"duration" : 188,
+								"offset_time" : 1099,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 386,
+								"offset_time" : 1287,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ti\u00e0o"
+										}
+									]
+								},
+								"words" : "\u8df3"
+							}
+						]
+					},
+					"start_time" : 80313
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 106,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "m\u00e9i"
+										}
+									]
+								},
+								"words" : "\u6ca1"
+							},
+							{
+								"duration" : 137,
+								"offset_time" : 106,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u01d2u"
+										}
+									]
+								},
+								"words" : "\u6709"
+							},
+							{
+								"duration" : 414,
+								"offset_time" : 243,
+								"phonetic" : null,
+								"words" : "UNCLE"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 377,
+								"offset_time" : 657,
+								"phonetic" : null,
+								"words" : "AUNTY"
+							}
+						]
+					},
+					"start_time" : 82289
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 209,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "zh\u01d0"
+										}
+									]
+								},
+								"words" : "\u53ea"
+							},
+							{
+								"duration" : 259,
+								"offset_time" : 209,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u01d2u"
+										}
+									]
+								},
+								"words" : "\u6709"
+							},
+							{
+								"duration" : 199,
+								"offset_time" : 468,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "shu\u00e0i"
+										}
+									]
+								},
+								"words" : "\u5e05"
+							},
+							{
+								"duration" : 140,
+								"offset_time" : 667,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "g\u0113"
+										}
+									]
+								},
+								"words" : "\u54e5"
+							},
+							{
+								"duration" : 318,
+								"offset_time" : 807,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "h\u00e9"
+										}
+									]
+								},
+								"words" : "\u548c"
+							},
+							{
+								"duration" : 204,
+								"offset_time" : 1125,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "m\u011bi"
+										}
+									]
+								},
+								"words" : "\u7f8e"
+							},
+							{
+								"duration" : 511,
+								"offset_time" : 1329,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01da"
+										}
+									]
+								},
+								"words" : "\u5973"
+							}
+						]
+					},
+					"start_time" : 83398
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 232,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "m\u00f9"
+										}
+									]
+								},
+								"words" : "\u76ee"
+							},
+							{
+								"duration" : 475,
+								"offset_time" : 232,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "gu\u0101ng"
+										}
+									]
+								},
+								"words" : "\u5149"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 302,
+								"offset_time" : 953,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u014du"
+										}
+									]
+								},
+								"words" : "\u90fd"
+							},
+							{
+								"duration" : 276,
+								"offset_time" : 1343,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u00e0i"
+										}
+									]
+								},
+								"words" : "\u5728"
+							},
+							{
+								"duration" : 207,
+								"offset_time" : 1619,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 202,
+								"offset_time" : 1826,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u0113n"
+										}
+									]
+								},
+								"words" : "\u8eab"
+							},
+							{
+								"duration" : 499,
+								"offset_time" : 2028,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u00e0ng"
+										}
+									]
+								},
+								"words" : "\u4e0a"
+							}
+						]
+					},
+					"start_time" : 85369
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 197,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 232,
+								"offset_time" : 197,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ji\u00f9"
+										}
+									]
+								},
+								"words" : "\u5c31"
+							},
+							{
+								"duration" : 200,
+								"offset_time" : 429,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u00ec"
+										}
+									]
+								},
+								"words" : "\u662f"
+							},
+							{
+								"duration" : 231,
+								"offset_time" : 629,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "zh\u00e8"
+										}
+									]
+								},
+								"words" : "\u8fd9"
+							},
+							{
+								"duration" : 241,
+								"offset_time" : 860,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "me"
+										}
+									]
+								},
+								"words" : "\u4e48"
+							},
+							{
+								"duration" : 348,
+								"offset_time" : 1101,
+								"phonetic" : null,
+								"words" : "YOUNG"
+							}
+						]
+					},
+					"start_time" : 88086
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 206,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 246,
+								"offset_time" : 206,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u01ceng"
+										}
+									]
+								},
+								"words" : "\u60f3"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 204,
+								"offset_time" : 653,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 218,
+								"offset_time" : 857,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u01ceng"
+										}
+									]
+								},
+								"words" : "\u60f3"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 82,
+								"offset_time" : 1075,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "zh\u00f9"
+										}
+									]
+								},
+								"words" : "\u795d"
+							},
+							{
+								"duration" : 97,
+								"offset_time" : 1157,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"duration" : 220,
+								"offset_time" : 1254,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u00e9n"
+										}
+									]
+								},
+								"words" : "\u795e"
+							},
+							{
+								"duration" : 183,
+								"offset_time" : 1474,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "c\u01cei"
+										}
+									]
+								},
+								"words" : "\u91c7"
+							},
+							{
+								"duration" : 169,
+								"offset_time" : 1657,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "f\u0113i"
+										}
+									]
+								},
+								"words" : "\u98de"
+							},
+							{
+								"duration" : 152,
+								"offset_time" : 1826,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00e1ng"
+										}
+									]
+								},
+								"words" : "\u626c"
+							}
+						]
+					},
+					"start_time" : 89643
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 249,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00f2u"
+										}
+									]
+								},
+								"words" : "\u53c8"
+							},
+							{
+								"duration" : 223,
+								"offset_time" : 249,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u0101o"
+										}
+									]
+								},
+								"words" : "\u5305"
+							},
+							{
+								"duration" : 427,
+								"offset_time" : 472,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "lu\u014d"
+										}
+									]
+								},
+								"words" : "\u7f57"
+							},
+							{
+								"duration" : 197,
+								"offset_time" : 899,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u00e0n"
+										}
+									]
+								},
+								"words" : "\u4e07"
+							},
+							{
+								"duration" : 318,
+								"offset_time" : 1096,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u00e0ng"
+										}
+									]
+								},
+								"words" : "\u8c61"
+							}
+						]
+					},
+					"start_time" : 91621
+				},
+				{
+					"actor" : 1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 129,
+								"phonetic" : null,
+								"words" : "I"
+							},
+							{
+								"string" : "`"
+							},
+							{
+								"duration" : 119,
+								"offset_time" : 129,
+								"phonetic" : null,
+								"words" : "M"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 467,
+								"offset_time" : 248,
+								"phonetic" : null,
+								"words" : "NANCY"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 254,
+								"offset_time" : 911,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xu\u0113"
+										}
+									]
+								},
+								"words" : "\u859b"
+							},
+							{
+								"duration" : 359,
+								"offset_time" : 1165,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ji\u0101"
+										}
+									]
+								},
+								"words" : "\u5bb6"
+							},
+							{
+								"duration" : 229,
+								"offset_time" : 1524,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00e0n"
+										}
+									]
+								},
+								"words" : "\u71d5"
+							}
+						]
+					},
+					"start_time" : 92488
+				},
+				{
+					"actor" : 4,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 227,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "yau"
+										}
+									]
+								},
+								"words" : "\u6709"
+							},
+							{
+								"duration" : 290,
+								"offset_time" : 227,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "yung"
+										}
+									]
+								},
+								"words" : "\u7528"
+							},
+							{
+								"duration" : 142,
+								"offset_time" : 517,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "mou"
+										}
+									]
+								},
+								"words" : "\u5514"
+							},
+							{
+								"duration" : 203,
+								"offset_time" : 659,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "saai"
+										}
+									]
+								},
+								"words" : "\u6652"
+							},
+							{
+								"duration" : 253,
+								"offset_time" : 862,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ge"
+										}
+									]
+								},
+								"words" : "\u5605"
+							},
+							{
+								"duration" : 493,
+								"offset_time" : 1115,
+								"phonetic" : null,
+								"words" : "ENERYGY"
+							}
+						]
+					},
+					"start_time" : 94301
+				},
+				{
+					"actor" : 4,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 104,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "yau"
+										}
+									]
+								},
+								"words" : "\u6709"
+							},
+							{
+								"duration" : 113,
+								"offset_time" : 104,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "mou"
+										}
+									]
+								},
+								"words" : "\u5187"
+							},
+							{
+								"duration" : 279,
+								"offset_time" : 217,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "gaau"
+										}
+									]
+								},
+								"words" : "\u641e"
+							},
+							{
+								"duration" : 276,
+								"offset_time" : 496,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "co"
+										}
+									]
+								},
+								"words" : "\u9519"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 185,
+								"offset_time" : 864,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "wan"
+										}
+									]
+								},
+								"words" : "\u73a9"
+							},
+							{
+								"duration" : 355,
+								"offset_time" : 1049,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "shou"
+										}
+									]
+								},
+								"words" : "\u624b"
+							},
+							{
+								"duration" : 204,
+								"offset_time" : 1404,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ji"
+										}
+									]
+								},
+								"words" : "\u673a"
+							}
+						]
+					},
+					"start_time" : 96088
+				},
+				{
+					"actor" : 4,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 197,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "toi"
+										}
+									]
+								},
+								"words" : "\u62ac"
+							},
+							{
+								"duration" : 309,
+								"offset_time" : 197,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "hei"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 355,
+								"offset_time" : 506,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "tau"
+										}
+									]
+								},
+								"words" : "\u5934"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 241,
+								"offset_time" : 861,
+								"phonetic" : null,
+								"words" : "LOOK"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 313,
+								"offset_time" : 1102,
+								"phonetic" : null,
+								"words" : "AT"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 264,
+								"offset_time" : 1415,
+								"phonetic" : null,
+								"words" : "ME"
+							}
+						]
+					},
+					"start_time" : 97866
+				},
+				{
+					"actor" : 2,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 175,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "f\u00e0ng"
+										}
+									]
+								},
+								"words" : "\u653e"
+							},
+							{
+								"duration" : 126,
+								"offset_time" : 175,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "x\u012bn"
+										}
+									]
+								},
+								"words" : "\u5fc3"
+							},
+							{
+								"duration" : 152,
+								"offset_time" : 301,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ba"
+										}
+									]
+								},
+								"words" : "\u5427"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 112,
+								"offset_time" : 453,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 153,
+								"offset_time" : 565,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "h\u00e1i"
+										}
+									]
+								},
+								"words" : "\u8fd8"
+							},
+							{
+								"duration" : 185,
+								"offset_time" : 718,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ni\u00e1n"
+										}
+									]
+								},
+								"words" : "\u5e74"
+							},
+							{
+								"duration" : 169,
+								"offset_time" : 903,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u012bng"
+										}
+									]
+								},
+								"words" : "\u8f7b"
+							}
+						]
+					},
+					"start_time" : 99859
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 359,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ni\u00e1n"
+										}
+									]
+								},
+								"words" : "\u5e74"
+							},
+							{
+								"duration" : 350,
+								"offset_time" : 359,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ni\u00e1n"
+										}
+									]
+								},
+								"words" : "\u5e74"
+							},
+							{
+								"duration" : 245,
+								"offset_time" : 709,
+								"phonetic" : null,
+								"words" : "2"
+							},
+							{
+								"duration" : 263,
+								"offset_time" : 954,
+								"phonetic" : null,
+								"words" : "1"
+							}
+						]
+					},
+					"start_time" : 101568
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 197,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "shu\u014d"
+										}
+									]
+								},
+								"words" : "\u8bf4"
+							},
+							{
+								"duration" : 167,
+								"offset_time" : 197,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u00f9"
+										}
+									]
+								},
+								"words" : "\u53e5"
+							},
+							{
+								"duration" : 133,
+								"offset_time" : 364,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "h\u01ceo"
+										}
+									]
+								},
+								"words" : "\u597d"
+							},
+							{
+								"duration" : 126,
+								"offset_time" : 497,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "hu\u00e0"
+										}
+									]
+								},
+								"words" : "\u8bdd"
+							},
+							{
+								"duration" : 147,
+								"offset_time" : 623,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "g\u011bi"
+										}
+									]
+								},
+								"words" : "\u7ed9"
+							},
+							{
+								"duration" : 124,
+								"offset_time" : 772,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"duration" : 225,
+								"offset_time" : 896,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "t\u012bng"
+										}
+									]
+								},
+								"words" : "\u542c"
+							}
+						]
+					},
+					"start_time" : 103393
+				},
+				{
+					"actor" : -1,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 146,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "zh\u00f9"
+										}
+									]
+								},
+								"words" : "\u795d"
+							},
+							{
+								"duration" : 175,
+								"offset_time" : 146,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e0"
+										}
+									]
+								},
+								"words" : "\u5927"
+							},
+							{
+								"duration" : 143,
+								"offset_time" : 321,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ji\u0101"
+										}
+									]
+								},
+								"words" : "\u5bb6"
+							},
+							{
+								"duration" : 166,
+								"offset_time" : 464,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u012bng"
+										}
+									]
+								},
+								"words" : "\u9752"
+							},
+							{
+								"duration" : 128,
+								"offset_time" : 630,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ch\u016bn"
+										}
+									]
+								},
+								"words" : "\u6625"
+							},
+							{
+								"duration" : 180,
+								"offset_time" : 758,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "m\u011bi"
+										}
+									]
+								},
+								"words" : "\u7f8e"
+							},
+							{
+								"duration" : 882,
+								"offset_time" : 938,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00ec"
+										}
+									]
+								},
+								"words" : "\u4e3d"
+							}
+						]
+					},
+					"start_time" : 105168
+				},
+				{
+					"actor" : 0,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 693,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "m\u011bi"
+										}
+									]
+								},
+								"words" : "\u6bcf"
+							},
+							{
+								"duration" : 197,
+								"offset_time" : 693,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "g\u00e8"
+										}
+									]
+								},
+								"words" : "\u4e2a"
+							},
+							{
+								"duration" : 431,
+								"offset_time" : 890,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "h\u00f3ng"
+										}
+									]
+								},
+								"words" : "\u7ea2"
+							},
+							{
+								"duration" : 206,
+								"offset_time" : 1321,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u0101o"
+										}
+									]
+								},
+								"words" : "\u5305"
+							},
+							{
+								"duration" : 227,
+								"offset_time" : 1527,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u014du"
+										}
+									]
+								},
+								"words" : "\u90fd"
+							},
+							{
+								"duration" : 458,
+								"offset_time" : 1754,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u00f9"
+										}
+									]
+								},
+								"words" : "\u4e0d"
+							},
+							{
+								"duration" : 431,
+								"offset_time" : 2212,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u00e1n"
+										}
+									]
+								},
+								"words" : "\u5acc"
+							},
+							{
+								"duration" : 609,
+								"offset_time" : 2643,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "du\u014d"
+										}
+									]
+								},
+								"words" : "\u591a"
+							}
+						]
+					},
+					"start_time" : 106976
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 457,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u00e0ng"
+										}
+									]
+								},
+								"words" : "\u50cf"
+							},
+							{
+								"duration" : 228,
+								"offset_time" : 457,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 212,
+								"offset_time" : 685,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "du\u01d2"
+										}
+									]
+								},
+								"words" : "\u6735"
+							},
+							{
+								"duration" : 426,
+								"offset_time" : 897,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "hu\u0101"
+										}
+									]
+								},
+								"words" : "\u82b1"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 234,
+								"offset_time" : 1323,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u0101n"
+										}
+									]
+								},
+								"words" : "\u70df"
+							},
+							{
+								"duration" : 222,
+								"offset_time" : 1557,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "hu\u0101"
+										}
+									]
+								},
+								"words" : "\u82b1"
+							},
+							{
+								"duration" : 423,
+								"offset_time" : 1779,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u00e0i"
+										}
+									]
+								},
+								"words" : "\u5728"
+							},
+							{
+								"duration" : 483,
+								"offset_time" : 2202,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u00e0ng"
+										}
+									]
+								},
+								"words" : "\u4e0a"
+							},
+							{
+								"duration" : 556,
+								"offset_time" : 2685,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "k\u014dng"
+										}
+									]
+								},
+								"words" : "\u7a7a"
+							}
+						]
+					},
+					"start_time" : 110512
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 651,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "m\u011bi"
+										}
+									]
+								},
+								"words" : "\u6bcf"
+							},
+							{
+								"duration" : 247,
+								"offset_time" : 651,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "g\u00e8"
+										}
+									]
+								},
+								"words" : "\u4e2a"
+							},
+							{
+								"duration" : 421,
+								"offset_time" : 898,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "zh\u00f9"
+										}
+									]
+								},
+								"words" : "\u795d"
+							},
+							{
+								"duration" : 243,
+								"offset_time" : 1319,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "f\u00fa"
+										}
+									]
+								},
+								"words" : "\u798f"
+							},
+							{
+								"duration" : 231,
+								"offset_time" : 1562,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"duration" : 398,
+								"offset_time" : 1793,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "bi\u00e9"
+										}
+									]
+								},
+								"words" : "\u522b"
+							},
+							{
+								"duration" : 466,
+								"offset_time" : 2191,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "cu\u00f2"
+										}
+									]
+								},
+								"words" : "\u9519"
+							},
+							{
+								"duration" : 414,
+								"offset_time" : 2657,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "gu\u00f2"
+										}
+									]
+								},
+								"words" : "\u8fc7"
+							}
+						]
+					},
+					"start_time" : 114073
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 486,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u01d2u"
+										}
+									]
+								},
+								"words" : "\u8d70"
+							},
+							{
+								"duration" : 482,
+								"offset_time" : 486,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "gu\u00f2"
+										}
+									]
+								},
+								"words" : "\u8fc7"
+							},
+							{
+								"duration" : 232,
+								"offset_time" : 1116,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00f9"
+										}
+									]
+								},
+								"words" : "\u8def"
+							},
+							{
+								"duration" : 441,
+								"offset_time" : 1348,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "gu\u00f2"
+										}
+									]
+								},
+								"words" : "\u8fc7"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 261,
+								"offset_time" : 2020,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0ng"
+										}
+									]
+								},
+								"words" : "\u8bf7"
+							},
+							{
+								"duration" : 214,
+								"offset_time" : 2281,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u00f9"
+										}
+									]
+								},
+								"words" : "\u4e0d"
+							},
+							{
+								"duration" : 168,
+								"offset_time" : 2495,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00e0o"
+										}
+									]
+								},
+								"words" : "\u8981"
+							},
+							{
+								"duration" : 463,
+								"offset_time" : 2663,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "cu\u00f2"
+										}
+									]
+								},
+								"words" : "\u9519"
+							},
+							{
+								"duration" : 326,
+								"offset_time" : 3126,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "gu\u00f2"
+										}
+									]
+								},
+								"words" : "\u8fc7"
+							}
+						]
+					},
+					"start_time" : 117144
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 133,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "t\u00e1i"
+										}
+									]
+								},
+								"words" : "\u62ac"
+							},
+							{
+								"duration" : 291,
+								"offset_time" : 133,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 399,
+								"offset_time" : 424,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "t\u00f3u"
+										}
+									]
+								},
+								"words" : "\u5934"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 213,
+								"offset_time" : 1101,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "h\u01ceo"
+										}
+									]
+								},
+								"words" : "\u597d"
+							},
+							{
+								"duration" : 241,
+								"offset_time" : 1314,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00f9n"
+										}
+									]
+								},
+								"words" : "\u8fd0"
+							},
+							{
+								"duration" : 169,
+								"offset_time" : 1555,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u00e0i"
+										}
+									]
+								},
+								"words" : "\u5728"
+							},
+							{
+								"duration" : 501,
+								"offset_time" : 1724,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "qi\u00e1n"
+										}
+									]
+								},
+								"words" : "\u524d"
+							},
+							{
+								"duration" : 972,
+								"offset_time" : 2225,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "t\u00f3u"
+										}
+									]
+								},
+								"words" : "\u5934"
+							}
+						]
+					},
+					"start_time" : 120760
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 237,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u01ce"
+										}
+									]
+								},
+								"words" : "\u628a"
+							},
+							{
+								"duration" : 225,
+								"offset_time" : 237,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "shu\u0101ng"
+										}
+									]
+								},
+								"words" : "\u53cc"
+							},
+							{
+								"duration" : 200,
+								"offset_time" : 462,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u01d2u"
+										}
+									]
+								},
+								"words" : "\u624b"
+							},
+							{
+								"duration" : 227,
+								"offset_time" : 662,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u01d4"
+										}
+									]
+								},
+								"words" : "\u4e3e"
+							},
+							{
+								"duration" : 264,
+								"offset_time" : 889,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 424,
+								"offset_time" : 1153,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							},
+							{
+								"duration" : 467,
+								"offset_time" : 1577,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ya"
+										}
+									]
+								},
+								"words" : "\u5440"
+							}
+						]
+					},
+					"start_time" : 124504
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 239,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "g\u0113n"
+										}
+									]
+								},
+								"words" : "\u8ddf"
+							},
+							{
+								"duration" : 217,
+								"offset_time" : 239,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 185,
+								"offset_time" : 456,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 233,
+								"offset_time" : 641,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 573,
+								"offset_time" : 874,
+								"phonetic" : null,
+								"words" : "HIGH"
+							}
+						]
+					},
+					"start_time" : 126548
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 331,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "s\u00f2ng"
+										}
+									]
+								},
+								"words" : "\u9001"
+							},
+							{
+								"duration" : 150,
+								"offset_time" : 331,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"duration" : 239,
+								"offset_time" : 481,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 189,
+								"offset_time" : 720,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "du\u01d2"
+										}
+									]
+								},
+								"words" : "\u6735"
+							},
+							{
+								"duration" : 405,
+								"offset_time" : 909,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "hu\u0101"
+										}
+									]
+								},
+								"words" : "\u82b1"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 334,
+								"offset_time" : 1793,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "h\u00f3ng"
+										}
+									]
+								},
+								"words" : "\u7ea2"
+							},
+							{
+								"duration" : 135,
+								"offset_time" : 2127,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u0101o"
+										}
+									]
+								},
+								"words" : "\u5305"
+							},
+							{
+								"duration" : 206,
+								"offset_time" : 2262,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u00e1"
+										}
+									]
+								},
+								"words" : "\u62ff"
+							},
+							{
+								"duration" : 244,
+								"offset_time" : 2468,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ch\u016b"
+										}
+									]
+								},
+								"words" : "\u51fa"
+							},
+							{
+								"duration" : 454,
+								"offset_time" : 2712,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 128279
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 219,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u01ce"
+										}
+									]
+								},
+								"words" : "\u628a"
+							},
+							{
+								"duration" : 240,
+								"offset_time" : 219,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "shu\u0101ng"
+										}
+									]
+								},
+								"words" : "\u53cc"
+							},
+							{
+								"duration" : 228,
+								"offset_time" : 459,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u01d2u"
+										}
+									]
+								},
+								"words" : "\u624b"
+							},
+							{
+								"duration" : 205,
+								"offset_time" : 687,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u01d4"
+										}
+									]
+								},
+								"words" : "\u4e3e"
+							},
+							{
+								"duration" : 230,
+								"offset_time" : 892,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 430,
+								"offset_time" : 1122,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 131631
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 238,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "zh\u00f9"
+										}
+									]
+								},
+								"words" : "\u795d"
+							},
+							{
+								"duration" : 190,
+								"offset_time" : 238,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"duration" : 229,
+								"offset_time" : 428,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "h\u01ceo"
+										}
+									]
+								},
+								"words" : "\u597d"
+							},
+							{
+								"duration" : 244,
+								"offset_time" : 657,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00f9n"
+										}
+									]
+								},
+								"words" : "\u8fd0"
+							},
+							{
+								"duration" : 210,
+								"offset_time" : 901,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u014du"
+										}
+									]
+								},
+								"words" : "\u90fd"
+							},
+							{
+								"duration" : 220,
+								"offset_time" : 1111,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ch\u00e1ng"
+										}
+									]
+								},
+								"words" : "\u5e38"
+							},
+							{
+								"duration" : 408,
+								"offset_time" : 1331,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u00e0i"
+										}
+									]
+								},
+								"words" : "\u5728"
+							}
+						]
+					},
+					"start_time" : 133183
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 265,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u00e0ng"
+										}
+									]
+								},
+								"words" : "\u4e0a"
+							},
+							{
+								"duration" : 212,
+								"offset_time" : 265,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 414,
+								"offset_time" : 477,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e0i"
+										}
+									]
+								},
+								"words" : "\u4ee3"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 241,
+								"offset_time" : 891,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u00e0"
+										}
+									]
+								},
+								"words" : "\u4e0b"
+							},
+							{
+								"duration" : 260,
+								"offset_time" : 1132,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 351,
+								"offset_time" : 1392,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e0i"
+										}
+									]
+								},
+								"words" : "\u4ee3"
+							}
+						]
+					},
+					"start_time" : 134933
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 171,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 246,
+								"offset_time" : 171,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 368,
+								"offset_time" : 417,
+								"phonetic" : null,
+								"words" : "YOUNG"
+							},
+							{
+								"duration" : 528,
+								"offset_time" : 785,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 648,
+								"offset_time" : 1313,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 136749
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 446,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 450,
+								"offset_time" : 446,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00e0o"
+										}
+									]
+								},
+								"words" : "\u8981"
+							},
+							{
+								"duration" : 380,
+								"offset_time" : 896,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 447,
+								"offset_time" : 1551,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u00e0o"
+										}
+									]
+								},
+								"words" : "\u7b11"
+							},
+							{
+								"duration" : 452,
+								"offset_time" : 1998,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "k\u01d2u"
+										}
+									]
+								},
+								"words" : "\u53e3"
+							},
+							{
+								"duration" : 201,
+								"offset_time" : 2450,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ch\u00e1ng"
+										}
+									]
+								},
+								"words" : "\u5e38"
+							},
+							{
+								"duration" : 727,
+								"offset_time" : 2651,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "k\u0101i"
+										}
+									]
+								},
+								"words" : "\u5f00"
+							}
+						]
+					},
+					"start_time" : 138977
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 410,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"duration" : 424,
+								"offset_time" : 410,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "k\u011bn"
+										}
+									]
+								},
+								"words" : "\u80af"
+							},
+							{
+								"duration" : 403,
+								"offset_time" : 834,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00ecng"
+										}
+									]
+								},
+								"words" : "\u5b9a"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 489,
+								"offset_time" : 1491,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u0101o"
+										}
+									]
+								},
+								"words" : "\u900d"
+							},
+							{
+								"duration" : 397,
+								"offset_time" : 1980,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00e1o"
+										}
+									]
+								},
+								"words" : "\u9065"
+							},
+							{
+								"duration" : 227,
+								"offset_time" : 2377,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u00ec"
+										}
+									]
+								},
+								"words" : "\u81ea"
+							},
+							{
+								"duration" : 878,
+								"offset_time" : 2604,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u00e0i"
+										}
+									]
+								},
+								"words" : "\u5728"
+							}
+						]
+					},
+					"start_time" : 142558
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 443,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 452,
+								"offset_time" : 443,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00e0o"
+										}
+									]
+								},
+								"words" : "\u8981"
+							},
+							{
+								"duration" : 402,
+								"offset_time" : 895,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 426,
+								"offset_time" : 1552,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "hu\u00f3"
+										}
+									]
+								},
+								"words" : "\u6d3b"
+							},
+							{
+								"duration" : 430,
+								"offset_time" : 1978,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e9"
+										}
+									]
+								},
+								"words" : "\u5f97"
+							},
+							{
+								"duration" : 251,
+								"offset_time" : 2408,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u012bng"
+										}
+									]
+								},
+								"words" : "\u7cbe"
+							},
+							{
+								"duration" : 391,
+								"offset_time" : 2659,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "c\u01cei"
+										}
+									]
+								},
+								"words" : "\u5f69"
+							}
+						]
+					},
+					"start_time" : 146088
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 208,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u00e0ng"
+										}
+									]
+								},
+								"words" : "\u4e0a"
+							},
+							{
+								"duration" : 220,
+								"offset_time" : 208,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 457,
+								"offset_time" : 428,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e0i"
+										}
+									]
+								},
+								"words" : "\u4ee3"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 203,
+								"offset_time" : 885,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u00e0"
+										}
+									]
+								},
+								"words" : "\u4e0b"
+							},
+							{
+								"duration" : 212,
+								"offset_time" : 1088,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 410,
+								"offset_time" : 1300,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e0i"
+										}
+									]
+								},
+								"words" : "\u4ee3"
+							}
+						]
+					},
+					"start_time" : 149206
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 186,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 237,
+								"offset_time" : 186,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 459,
+								"offset_time" : 423,
+								"phonetic" : null,
+								"words" : "YOUNG"
+							},
+							{
+								"duration" : 424,
+								"offset_time" : 882,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 683,
+								"offset_time" : 1306,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 150988
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 237,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u01ce"
+										}
+									]
+								},
+								"words" : "\u628a"
+							},
+							{
+								"duration" : 225,
+								"offset_time" : 237,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "shu\u0101ng"
+										}
+									]
+								},
+								"words" : "\u53cc"
+							},
+							{
+								"duration" : 200,
+								"offset_time" : 462,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u01d2u"
+										}
+									]
+								},
+								"words" : "\u624b"
+							},
+							{
+								"duration" : 227,
+								"offset_time" : 662,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u01d4"
+										}
+									]
+								},
+								"words" : "\u4e3e"
+							},
+							{
+								"duration" : 264,
+								"offset_time" : 889,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 424,
+								"offset_time" : 1153,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							},
+							{
+								"duration" : 467,
+								"offset_time" : 1577,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ya"
+										}
+									]
+								},
+								"words" : "\u5440"
+							}
+						]
+					},
+					"start_time" : 154712
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 239,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "g\u0113n"
+										}
+									]
+								},
+								"words" : "\u8ddf"
+							},
+							{
+								"duration" : 217,
+								"offset_time" : 239,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "w\u01d2"
+										}
+									]
+								},
+								"words" : "\u6211"
+							},
+							{
+								"duration" : 185,
+								"offset_time" : 456,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 233,
+								"offset_time" : 641,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 573,
+								"offset_time" : 874,
+								"phonetic" : null,
+								"words" : "HIGH"
+							}
+						]
+					},
+					"start_time" : 156756
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 331,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "s\u00f2ng"
+										}
+									]
+								},
+								"words" : "\u9001"
+							},
+							{
+								"duration" : 150,
+								"offset_time" : 331,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"duration" : 239,
+								"offset_time" : 481,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 189,
+								"offset_time" : 720,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "du\u01d2"
+										}
+									]
+								},
+								"words" : "\u6735"
+							},
+							{
+								"duration" : 405,
+								"offset_time" : 909,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "hu\u0101"
+										}
+									]
+								},
+								"words" : "\u82b1"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 334,
+								"offset_time" : 1793,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "h\u00f3ng"
+										}
+									]
+								},
+								"words" : "\u7ea2"
+							},
+							{
+								"duration" : 135,
+								"offset_time" : 2127,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u0101o"
+										}
+									]
+								},
+								"words" : "\u5305"
+							},
+							{
+								"duration" : 206,
+								"offset_time" : 2262,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u00e1"
+										}
+									]
+								},
+								"words" : "\u62ff"
+							},
+							{
+								"duration" : 228,
+								"offset_time" : 2468,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ch\u016b"
+										}
+									]
+								},
+								"words" : "\u51fa"
+							},
+							{
+								"duration" : 389,
+								"offset_time" : 2696,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 158487
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 219,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u01ce"
+										}
+									]
+								},
+								"words" : "\u628a"
+							},
+							{
+								"duration" : 240,
+								"offset_time" : 219,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "shu\u0101ng"
+										}
+									]
+								},
+								"words" : "\u53cc"
+							},
+							{
+								"duration" : 228,
+								"offset_time" : 459,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u01d2u"
+										}
+									]
+								},
+								"words" : "\u624b"
+							},
+							{
+								"duration" : 205,
+								"offset_time" : 687,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u01d4"
+										}
+									]
+								},
+								"words" : "\u4e3e"
+							},
+							{
+								"duration" : 230,
+								"offset_time" : 892,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 430,
+								"offset_time" : 1122,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 161839
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 238,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "zh\u00f9"
+										}
+									]
+								},
+								"words" : "\u795d"
+							},
+							{
+								"duration" : 190,
+								"offset_time" : 238,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "n\u01d0"
+										}
+									]
+								},
+								"words" : "\u4f60"
+							},
+							{
+								"duration" : 229,
+								"offset_time" : 428,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "h\u01ceo"
+										}
+									]
+								},
+								"words" : "\u597d"
+							},
+							{
+								"duration" : 244,
+								"offset_time" : 657,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u00f9n"
+										}
+									]
+								},
+								"words" : "\u8fd0"
+							},
+							{
+								"duration" : 210,
+								"offset_time" : 901,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u014du"
+										}
+									]
+								},
+								"words" : "\u90fd"
+							},
+							{
+								"duration" : 220,
+								"offset_time" : 1111,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ch\u00e1ng"
+										}
+									]
+								},
+								"words" : "\u5e38"
+							},
+							{
+								"duration" : 408,
+								"offset_time" : 1331,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "z\u00e0i"
+										}
+									]
+								},
+								"words" : "\u5728"
+							}
+						]
+					},
+					"start_time" : 163391
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 265,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u00e0ng"
+										}
+									]
+								},
+								"words" : "\u4e0a"
+							},
+							{
+								"duration" : 212,
+								"offset_time" : 265,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 414,
+								"offset_time" : 477,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e0i"
+										}
+									]
+								},
+								"words" : "\u4ee3"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 241,
+								"offset_time" : 891,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "xi\u00e0"
+										}
+									]
+								},
+								"words" : "\u4e0b"
+							},
+							{
+								"duration" : 260,
+								"offset_time" : 1132,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 351,
+								"offset_time" : 1392,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "d\u00e0i"
+										}
+									]
+								},
+								"words" : "\u4ee3"
+							}
+						]
+					},
+					"start_time" : 165141
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 171,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 246,
+								"offset_time" : 171,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 368,
+								"offset_time" : 417,
+								"phonetic" : null,
+								"words" : "YOUNG"
+							},
+							{
+								"duration" : 528,
+								"offset_time" : 785,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 648,
+								"offset_time" : 1313,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 166957
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 231,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u01ce"
+										}
+									]
+								},
+								"words" : "\u628a"
+							},
+							{
+								"duration" : 201,
+								"offset_time" : 231,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "shu\u0101ng"
+										}
+									]
+								},
+								"words" : "\u53cc"
+							},
+							{
+								"duration" : 235,
+								"offset_time" : 432,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u01d2u"
+										}
+									]
+								},
+								"words" : "\u624b"
+							},
+							{
+								"duration" : 201,
+								"offset_time" : 667,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u01d4"
+										}
+									]
+								},
+								"words" : "\u4e3e"
+							},
+							{
+								"duration" : 214,
+								"offset_time" : 868,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 442,
+								"offset_time" : 1082,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 168974
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 231,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u01ce"
+										}
+									]
+								},
+								"words" : "\u628a"
+							},
+							{
+								"duration" : 201,
+								"offset_time" : 231,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "shu\u0101ng"
+										}
+									]
+								},
+								"words" : "\u53cc"
+							},
+							{
+								"duration" : 235,
+								"offset_time" : 432,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u01d2u"
+										}
+									]
+								},
+								"words" : "\u624b"
+							},
+							{
+								"duration" : 201,
+								"offset_time" : 667,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u01d4"
+										}
+									]
+								},
+								"words" : "\u4e3e"
+							},
+							{
+								"duration" : 214,
+								"offset_time" : 868,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 442,
+								"offset_time" : 1082,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 172528
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 231,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "b\u01ce"
+										}
+									]
+								},
+								"words" : "\u628a"
+							},
+							{
+								"duration" : 201,
+								"offset_time" : 231,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "shu\u0101ng"
+										}
+									]
+								},
+								"words" : "\u53cc"
+							},
+							{
+								"duration" : 235,
+								"offset_time" : 432,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "sh\u01d2u"
+										}
+									]
+								},
+								"words" : "\u624b"
+							},
+							{
+								"duration" : 201,
+								"offset_time" : 667,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "j\u01d4"
+										}
+									]
+								},
+								"words" : "\u4e3e"
+							},
+							{
+								"duration" : 214,
+								"offset_time" : 868,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 442,
+								"offset_time" : 1082,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 176072
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 168,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "zh\u00e8"
+										}
+									]
+								},
+								"words" : "\u8fd9"
+							},
+							{
+								"duration" : 247,
+								"offset_time" : 168,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "x\u012bn"
+										}
+									]
+								},
+								"words" : "\u65b0"
+							},
+							{
+								"duration" : 451,
+								"offset_time" : 415,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ni\u00e1n"
+										}
+									]
+								},
+								"words" : "\u5e74"
+							},
+							{
+								"string" : " "
+							},
+							{
+								"duration" : 241,
+								"offset_time" : 866,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "m\u011bi"
+										}
+									]
+								},
+								"words" : "\u6bcf"
+							},
+							{
+								"duration" : 220,
+								"offset_time" : 1107,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 449,
+								"offset_time" : 1327,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "ti\u0101n"
+										}
+									]
+								},
+								"words" : "\u5929"
+							}
+						]
+					},
+					"start_time" : 179418
+				},
+				{
+					"actor" : 3,
+					"flag" : 0,
+					"lyric" : 
+					{
+						"element" : 
+						[
+							{
+								"duration" : 169,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "y\u012b"
+										}
+									]
+								},
+								"words" : "\u4e00"
+							},
+							{
+								"duration" : 233,
+								"offset_time" : 169,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 437,
+								"offset_time" : 402,
+								"phonetic" : null,
+								"words" : "YOUNG"
+							},
+							{
+								"duration" : 486,
+								"offset_time" : 839,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "q\u01d0"
+										}
+									]
+								},
+								"words" : "\u8d77"
+							},
+							{
+								"duration" : 913,
+								"offset_time" : 1325,
+								"phonetic" : 
+								{
+									"element" : 
+									[
+										{
+											"words" : "l\u00e1i"
+										}
+									]
+								},
+								"words" : "\u6765"
+							}
+						]
+					},
+					"start_time" : 181194
+				}
+			],
+			"style" : 
+			{
+				"background" : true,
+				"effects" : true,
+				"effects.instance" : 
+				[
+					{
+						"enabled" : true,
+						"guid" : "4DF19916-12CA-4d76-869B-D623F2F47D28",
+						"index" : 0
+					}
+				],
+				"font.aspect" : 1.0,
+				"font.family" : "\u65b9\u6b63\u7ec6\u5706\u7b80\u4f53",
+				"font.fill" : true,
+				"font.fill.color" : 
+				[
+					{
+						"color" : 4294967295,
+						"pos" : 0.20000000298023224
+					},
+					{
+						"color" : 4294967295,
+						"pos" : 0.80000001192092896
+					}
+				],
+				"font.shadow" : true,
+				"font.shadow.angle" : 45.0,
+				"font.shadow.color" : 
+				[
+					{
+						"color" : 4278190080,
+						"pos" : 0.0
+					}
+				],
+				"font.shadow.distance" : 4.0,
+				"font.size" : 90.0,
+				"font.specific.family" : "Arial",
+				"font.specific.style" : "Regular",
+				"font.specific.unicode_range.lower" : 0,
+				"font.specific.unicode_range.upper" : 1023,
+				"font.stroke" : true,
+				"font.stroke.color" : 
+				[
+					{
+						"color" : 4278190080,
+						"pos" : 0.0
+					}
+				],
+				"font.stroke.multi" : 
+				[
+					{
+						"index" : 0,
+						"stroke" : false,
+						"stroke.color" : 
+						[
+							{
+								"color" : 4278255615,
+								"pos" : 0.0
+							}
+						],
+						"stroke.width" : 2.0
+					},
+					{
+						"index" : 1,
+						"stroke" : false,
+						"stroke.color" : 
+						[
+							{
+								"color" : 4286578432,
+								"pos" : 0.0
+							}
+						],
+						"stroke.width" : 2.0
+					}
+				],
+				"font.stroke.width" : 2.0,
+				"font.style" : "Bold",
+				"font.tracking" : 8.0,
+				"foreground" : true,
+				"layout.mode" : 1,
+				"layout.right_to_left" : false,
+				"layout.row.align" : 1,
+				"layout.row.multi.align" : 1,
+				"layout.row.multi.group" : 2,
+				"layout.row.multi.group_spacing" : 64.0,
+				"layout.row.multi.line_spacing" : 16.0,
+				"layout.row.multi.number" : 4,
+				"layout.row.multi.offset.y" : 556.0,
+				"layout.row.offset.y" : 940.0,
+				"layout.row.scroll.align" : 1,
+				"layout.row.scroll.initial_line" : 1,
+				"layout.row.scroll.line_spacing" : 16.0,
+				"layout.row.scroll.number" : 4,
+				"layout.row.scroll.offset.y" : 556.0,
+				"layout.row.scroll.scroll_start_line" : 1,
+				"layout.row1.align" : 0,
+				"layout.row1.offset.x" : 100.0,
+				"layout.row1.offset.y" : 820.0,
+				"layout.row2.align" : 2,
+				"layout.row2.offset.x" : -100.0,
+				"layout.row2.offset.y" : 1000.0,
+				"layout.scale" : 1.0,
+				"layout.section_ending_mode" : 0,
+				"phonetic" : 
+				[
+					{
+						"enabled" : true,
+						"font.family" : "Arial",
+						"font.stroke.multi" : 
+						[
+							{
+								"index" : 0
+							},
+							{
+								"index" : 1
+							}
+						],
+						"font.style" : "Regular",
+						"index" : 0,
+						"minimum_spacing" : 5.0,
+						"scale" : 0.5
+					}
+				],
+				"signals" : true,
+				"signals.duration" : 4000.0,
+				"signals.instance" : 
+				[
+					{
+						"enabled" : true,
+						"guid" : "6B3FB3FE-0930-477d-9D69-97AA5F98258D",
+						"index" : 0
+					}
+				],
+				"time.step_in" : 2000,
+				"time.step_out" : 2000,
+				"trans-in" : true,
+				"trans-in.duration" : 500.0,
+				"trans-in.enable_overlap" : true,
+				"trans-in.instance" : 
+				[
+					{
+						"enabled" : true,
+						"guid" : "DF05E056-A1FE-43a4-8C8A-5E6B5395DF0D",
+						"index" : 0
+					}
+				],
+				"trans-out" : true,
+				"trans-out.duration" : 500.0,
+				"trans-out.enable_overlap" : true,
+				"trans-out.instance" : 
+				[
+					{
+						"enabled" : true,
+						"guid" : "@",
+						"index" : 0
+					}
+				],
+				"transition" : true,
+				"viewport.align" : 1,
+				"viewport.scale" : 1.0
+			}
+		}
+	],
+	"project_setting" : 
+	{
+		"duration" : 187269,
+		"media_script" : 
+		{
+			"playlists" : 
+			[
+				{
+					"audio_only" : false,
+					"hide_video" : false,
+					"id" : 0,
+					"mute" : false,
+					"producers" : 
+					[
+						{
+							"duration" : 187269,
+							"filename" : "C:\\Users\\user\\Desktop\\11\u670823\u65e5 (1).mp4",
+							"id" : 1
+						}
+					]
+				},
+				{
+					"audio_only" : true,
+					"hide_video" : false,
+					"id" : 1,
+					"mute" : false,
+					"producers" : null
+				}
+			]
+		}
+	}
+}
