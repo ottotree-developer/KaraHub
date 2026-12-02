@@ -13,11 +13,11 @@ import json, os, socket, subprocess, sys, threading, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PK = ROOT / "polykara"
-RACE = ROOT / "race"
+PK = ROOT / "engine" / "editor"
+RACE = ROOT / "engine" / "maker"
 PORT = 8777
 NOWIN = 0x08000000 if os.name == "nt" else 0
-LOG = ROOT / "studio" / "studio.log"
+LOG = ROOT / "app" / "studio.log"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 GENDER_WORDS = {"male": "男", "female": "女", "group": "男女组合"}
@@ -52,7 +52,7 @@ def start_polykara():
         if listening(PORT):
             return p
         time.sleep(0.25)
-    raise RuntimeError("PolyKara did not start (see polykara\\web.log)")
+    raise RuntimeError("PolyKara did not start (see engine\\editor\\web.log)")
 
 
 class Api:
@@ -282,7 +282,7 @@ class Api:
         return out
 
     def set_singer_gender(self, name, gender):
-        """The team's own answer for a singer (kept in race\\work\\song_facts.json: Project Race uses it too)."""
+        """The team's own answer for a singer (kept in engine\\maker\\work\\song_facts.json: the maker uses it too)."""
         g = gender if gender in ("male", "female", "group") else None
         self._rj.race._save_fact("gender:" + name.lower(), g)
         return True
@@ -392,8 +392,8 @@ def main():
 
     win.events.closing += closing
     win.events.loaded += loaded
-    icon = RACE / "branding" / "project_race.ico"
-    webview.start(private_mode=False, storage_path=str(ROOT / "studio" / "webview-data"),
+    icon = ROOT / "app" / "branding" / "project_race.ico"
+    webview.start(private_mode=False, storage_path=str(ROOT / "app" / "webview-data"),
                   icon=str(icon) if icon.exists() else None)
     # the window is closed: stop what runs behind it
     api._jobs.stop()

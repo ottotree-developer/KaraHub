@@ -10,8 +10,8 @@ import json, os, re, subprocess, sys, threading, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RACE = ROOT / "race"
-sys.path.insert(0, str(RACE))
+RACE = ROOT / "engine" / "maker"
+sys.path.insert(0, str(RACE))                  # at index 0 so the maker's app.py wins over the app/ folder
 import race                                    # noqa: E402  (names, look-ups)
 import app as race_app                         # noqa: E402  (guess_card, find_pair, has_sound, keep_awake)
 import polykara_link                           # noqa: E402
