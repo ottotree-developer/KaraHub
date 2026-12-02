@@ -589,6 +589,46 @@ def _japanese_units(line):
     return units
 
 
+_ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen " \
+        "seventeen eighteen nineteen".split()
+_TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def number_words(n):
+    """20 -> 'twenty', 1999 -> 'nineteen ninety nine' (as sung), 365 -> 'three hundred sixty five'."""
+    if n < 20:
+        return _ONES[n]
+    if n < 100:
+        return _TENS[n // 10] + ("" if n % 10 == 0 else " " + _ONES[n % 10])
+    if 1100 <= n <= 2099 and n % 100 and n // 100 != 20:            # years: 1999 nineteen ninety nine
+        return number_words(n // 100) + " " + number_words(n % 100)
+    if n < 1000:
+        return _ONES[n // 100] + " hundred" + ("" if n % 100 == 0 else " " + number_words(n % 100))
+    if n < 1000000:
+        return number_words(n // 1000) + " thousand" + ("" if n % 1000 == 0 else " " + number_words(n % 1000))
+    return " ".join(_ONES[int(c)] for c in str(n))
+
+
+def number_reading(core, line):
+    """How a number written in digits is sung, for the timing only (the screen keeps the digits):
+    English words, or Chinese numerals in a Chinese line. None when it is not a plain number."""
+    m = re.fullmatch(r"(\d{1,7})(s|th|st|nd|rd)?", core.strip().lower())
+    if not m:
+        return None
+    n = int(m.group(1))
+    if HAN_RE.search(line) and not JAPANESE:
+        digits = "零一二三四五六七八九"
+        if n < 10:
+            return digits[n]
+        if n < 100:
+            return ("" if n // 10 == 1 else digits[n // 10]) + "十" + ("" if n % 10 == 0 else digits[n % 10])
+        return "".join(digits[int(c)] for c in str(n))
+    w = number_words(n)
+    if m.group(2) == "s":                              # the 90s
+        w = w[:-1] + "ies" if w.endswith("y") else w + "s"
+    return w
+
+
 def split_units(line, vocab):
     """Split a lyric line into alignable units, keeping the original text for display."""
     if JAPANESE and (KANA_RE.search(line) or HAN_RE.search(line)):
@@ -608,6 +648,10 @@ def split_units(line, vocab):
     # attach units that can't be spoken (numbers, symbols) to a neighbour
     out, carry = [], ""
     for u in units:
+        if "reading" not in u and os.environ.get("RACE_NUMBERS", "1") == "1":
+            nr = number_reading(u["core"], line)        # "20" is sung "twenty": give the timing AI the sound
+            if nr:
+                u["reading"] = nr
         u["roman"] = romanize(u.get("reading", u["core"]), vocab)
         if not u["roman"]:
             if out:
@@ -813,7 +857,98 @@ class Aligner:
                 raise
             except Exception as ex:                    # never lose the plain result over a check
                 print(f"  (listening check skipped: {ex})")
+            if os.environ.get("RACE_ENDCHECK", "1") == "1":
+                try:
+                    res = self.row_end_fix(lines, res)
+                except ValueError:
+                    raise
+                except Exception as ex:
+                    print(f"  (line-end check skipped: {ex})")
         return res
+
+    def row_end_fix(self, lines, res):
+        """Second opinion on where each row ENDS (Project Race Studio, Dec 2026). The start check above only
+        looks at where a row begins; inside a row the matching can stretch a misheard part and push the rest
+        late (ADÉLA - RED BOTTOMS: "wear me out" heard as "worry about", so "too many times, too many times"
+        came 2 s late although the row started right). When the listening AI clearly heard the row's last
+        words and the row ends more than RACE_END_S (0.5 s) away from there, the row is matched again inside
+        [its start, where its last word was heard]."""
+        from difflib import SequenceMatcher
+        H = self.heard
+        if not H:
+            return res
+        lim = float(os.environ.get("RACE_END_S", "0.5"))
+        hkeys = []                                       # (key, heard index)
+        for hi, h in enumerate(H):
+            for k in anchor_keys(h[0]):
+                hkeys.append((k, hi))
+        hstart = [H[hi][1] for _, hi in hkeys]
+        import bisect
+        out, fixed = [], 0
+        for r in res:
+            ri = r["row"]
+            line = lines[ri]
+            keys = anchor_keys(line)
+            units = self.split(line)
+            W = r["words"]
+            if len(keys) < 3 or not (len(keys) == len(units) == len(W)):
+                out.append(r)
+                continue
+            # what was heard around this row, paired with its words IN ORDER (a phrase sung twice in one row
+            # pairs first with first, second with second)
+            a = bisect.bisect_left(hstart, W[0]["start"] - 2.5)
+            b = bisect.bisect_right(hstart, W[-1]["end"] + 2.5)
+            win = hkeys[a:b]
+            sm = SequenceMatcher(None, keys, [k for k, _ in win], autojunk=False)
+            anchors = []                                 # (word index, heard start) of strong runs
+            # 2-word runs (RACE_PAIR_P=0.8) were tried on DIIV / ADÉLA / THE STROKES: slightly worse, so off
+            min2 = float(os.environ.get("RACE_PAIR_P", "9"))
+            for blk in sm.get_matching_blocks():
+                if blk.size < 2:
+                    continue
+                hs = [H[win[blk.b + j][1]] for j in range(blk.size)]
+                p_ = sum(float(h[3]) if len(h) > 3 else 1.0 for h in hs) / blk.size
+                if p_ < 0.5 or (blk.size == 2 and p_ < min2):
+                    continue
+                off = [abs(W[blk.a + j]["start"] - hs[j][1]) for j in range(blk.size)]
+                anchors.append((blk.a, hs[0][1], hs[-1][2], sorted(off)[len(off) // 2], blk.a + blk.size))
+            bad = [x for x in anchors if x[3] > lim]
+            if not bad:
+                out.append(r)
+                continue
+            # cut the row at each strong heard run and match the pieces inside their heard time
+            cuts = sorted({x[0] for x in anchors if x[0] > 0})
+            bounds = [0] + cuts + [len(units)]
+            start_at = {x[0]: x[1] for x in anchors}
+            end_at = {x[4]: x[2] for x in anchors}
+            prev_end = out[-1]["words"][-1]["end"] if out and out[-1]["words"] else 0.0
+            words, ok = [], True
+            for x, y in zip(bounds, bounds[1:]):
+                txt = "".join(u["disp"] for u in units[x:y]).strip()
+                t0 = max(prev_end, (start_at[x] - 0.15) if x in start_at else (W[x]["start"] - 0.05 if x == 0 else prev_end))
+                t1 = (end_at[y] + 0.3) if y in end_at else (start_at[y] - 0.05 if y in start_at else W[-1]["end"] + 0.5)
+                if not txt or t1 - t0 < 0.12 * (y - x):
+                    ok = False
+                    break
+                try:
+                    part = self.align_window([txt], t0, t1)
+                except Exception:
+                    part = []
+                if not part or len(part[0]["words"]) != y - x:
+                    ok = False
+                    break
+                words += part[0]["words"]
+                prev_end = part[0]["words"][-1]["end"]
+            if ok and len(words) == len(W):
+                for w_new, w_old in zip(words, W):
+                    w_new["text"] = w_old["text"]        # keep the row's own spacing / spelling
+                out.append({**r, "words": words})
+                fixed += 1
+            else:
+                out.append(r)
+        if fixed:
+            print(f"  Word check: {fixed} row(s) had heard words more than {lim:g} s away inside the row — matched again in pieces")
+        return out
 
     def heard_hits(self, lines, res):
         """Which lyric keys the listening AI clearly heard, and when: (flat keys [(key, row)], {flat index:
@@ -870,6 +1005,9 @@ class Aligner:
             units = self.split(l)
             r = by_row.get(ri)
             cuts = []
+            if os.environ.get("RACE_SPLITDBG") == "1" and r and len(units) >= 2:
+                print(f"  [split] row {ri} units {len(units)} keys {len(keys)} words {len(r['words'])} "
+                      f"hits {sum(1 for i in idx if i in hit)}  {l[:40]}")
             if r and len(units) == len(keys) == len(r["words"]) and len(units) >= 2:
                 for j, i in enumerate(idx):
                     if j and i in hit and abs(r["words"][j]["start"] - H[hit[i]][1]) > 1.2:
@@ -917,7 +1055,9 @@ class Aligner:
         if not anchors:
             return res
         start_of = {r["row"]: r["words"][0]["start"] for r in res}
-        bad = [ri for ri, (t0, _) in anchors.items() if ri in start_of and abs(start_of[ri] - t0) > 1.0]
+        # a row more than RACE_ANCHOR_S seconds from where the listening AI heard it: match again around it
+        lim = float(os.environ.get("RACE_ANCHOR_S", "1.0"))
+        bad = [ri for ri, (t0, _) in anchors.items() if ri in start_of and abs(start_of[ri] - t0) > lim]
         if not bad:
             return res
         cuts = sorted(set([0] + list(anchors)))
@@ -945,7 +1085,7 @@ class Aligner:
             except Exception:
                 out += [old[ri] for ri in range(s, e) if ri in old]
         if not getattr(self, "_told", False):
-            print(f"  Listening check: {len(bad)} row(s) were off by more than 1 s — matched again around them")
+            print(f"  Listening check: {len(bad)} row(s) were off by more than {lim:g} s — matched again around them")
             self._told = True
         return out
 
@@ -1017,6 +1157,8 @@ def anchor_keys(text):
         t = m.group(0)
         if t[0].isascii():
             t = re.sub(r"['’]", "", t.lower())
+            if os.environ.get("RACE_INKEY", "1") == "1" and len(t) > 4 and t.endswith("in") and not t.endswith("ain"):
+                t += "g"                               # sung "fuckin'" = written "fucking" (both sides alike)
             if t:
                 keys.append(t)
         elif HAN_RE.match(t):
@@ -1081,6 +1223,84 @@ def align(lines, vocals, work, device, lang=None):
 
 
 # ---------------------------------------------------------------- lyrics repair
+def fill_repeats(lines, raw, al, max_block=4, min_ratio=0.75, min_p=0.4):
+    """Singing with no lyrics on it, where the listening AI heard lyric rows that ARE in the lyrics file
+    (a chorus written once but sung twice: DIIV - DARE ME "Who might / Who might / Dare me to try"):
+    those rows are put in again there. Only rows already in the lyrics are ever added (the listening AI
+    also 'hears' things that are not sung, e.g. a phrase looping over an outro), whole blocks of up to
+    max_block rows in a row, at least min_ratio of their words heard in order with average sureness >= min_p.
+    Returns (new lines, [(time, [rows added])])."""
+    from difflib import SequenceMatcher
+    H = getattr(al, "heard", None)
+    if not H or not raw:
+        return lines, []
+    spans = sorted((r["words"][0]["start"], r["words"][-1]["end"], r["row"]) for r in raw if r.get("words"))
+    covered = lambda t: any(a - 0.4 <= t <= b + 0.4 for a, b, _ in spans)
+    # heard words not under any lyric row, in runs (a pause of 1.5 s ends a run)
+    free = [(i, h) for i, h in enumerate(H) if not covered(h[1])]
+    runs, cur = [], []
+    for i, h in free:
+        if cur and (h[1] - cur[-1][1][2] > 1.5 or i != cur[-1][0] + 1):
+            runs.append(cur)
+            cur = []
+        cur.append((i, h))
+    if cur:
+        runs.append(cur)
+    # the blocks of the lyrics that may be sung again: 1-4 rows in a row, each block once
+    blocks, seen = [], set()
+    for s in range(len(lines)):
+        for n in range(1, max_block + 1):
+            b = tuple(lines[s:s + n])
+            if len(b) < n or b in seen:
+                continue
+            keys = [k for l in b for k in anchor_keys(l)]
+            if len(keys) >= 2:
+                seen.add(b)
+                blocks.append((b, keys))
+    added = []
+
+    def search(run):
+        if len(run) < 2:
+            return
+        rk, owner = [], []
+        for j, (_, h) in enumerate(run):
+            for k in anchor_keys(h[0]):
+                rk.append(k)
+                owner.append(j)
+        best = None
+        for b, keys in blocks:
+            if len(keys) > len(rk) + 2:
+                continue
+            sm = SequenceMatcher(None, keys, rk, autojunk=False)
+            m = [(blk.a + x, blk.b + x) for blk in sm.get_matching_blocks() for x in range(blk.size)]
+            if len(m) < max(2, min_ratio * len(keys)):
+                continue
+            ps = [float(run[owner[y]][1][3]) if len(run[owner[y]][1]) > 3 else 1.0 for _, y in m]
+            if sum(ps) / len(ps) < min_p:
+                continue
+            score = (len(m), -abs(len(keys) - len(rk)))
+            if best is None or score > best[0]:
+                best = (score, b, owner[m[0][1]], owner[m[-1][1]])
+        if not best:
+            return
+        _, b, j0, j1 = best
+        added.append((run[j0][1][1], list(b)))
+        search(run[:j0])                               # more singing before / after it in the same gap
+        search(run[j1 + 1:])
+
+    for run in runs:
+        search(run)
+    if not added:
+        return lines, []
+    # put each block in by time: after the last row that starts before it
+    starts = {r["row"]: r["words"][0]["start"] for r in raw if r.get("words")}
+    new = list(lines)
+    for t, b in sorted(added, key=lambda x: -x[0]):
+        after = max([ri for ri, s in starts.items() if s < t], default=-1)
+        new[after + 1:after + 1] = b
+    return new, sorted(added)
+
+
 def voice_activity(work):
     """Where someone is singing, 50 steps a second, from the separated vocals."""
     import wave
@@ -3131,7 +3351,9 @@ def esc(s):
 
 BREAK = 8.0    # a pause longer than this (instrumental part) clears the screen
 DOTS_PAUSE = 15.0   # countdown dots only before the first line and after a pause this long
-TEAM_LEAD = 0.06   # seconds the wipe starts before the sound, like the team's hand-timed files
+# seconds each word's wipe starts before its sound. Project Race Studio: 0.1 s, as the team asked (Dec 2026);
+# the team's older hand-timed files average 0.06 s. RACE_LEAD=0.06 (or any value) changes it.
+TEAM_LEAD = float(os.environ.get("RACE_LEAD", "0.10"))
 
 
 def line_voices(L, work, thr=None):
@@ -5694,6 +5916,18 @@ def main():
     fixes = []
     if not a.no_fix:
         lines, raw, fixes = auto_fix(lines, al, voice_activity(work), work, lang, a.max_line, a.listen)
+    if not a.no_fix and os.environ.get("RACE_FILL", "1") == "1":
+        try:                                      # a chorus written once but sung again: put in again there
+            lines2, _added = fill_repeats(lines, raw, al)
+            if _added:
+                raw = al.rows(lines2)
+                lines = lines2
+                for t_, b_ in _added:
+                    print(f"  Sung again but not in the lyrics: put in at {mmss(t_)}  {' / '.join(b_)[:60]}")
+                    fixes.append(f"🔧 Put in again at {mmss(t_)}: '{' / '.join(b_)[:50]}' — sung there, but written "
+                                 f"only once in the lyrics file")
+        except Exception as ex:
+            print(f"  (repeat check skipped: {ex})")
     try:
         raw = place_vocalise(raw, voice_activity(work))
     except Exception:
@@ -5773,7 +6007,7 @@ def main():
                 print(f"  Long lines / capital letters: {len(raw) - n0} extra line break(s) made")
         except Exception as ex:
             print(f"  (line-length check skipped: {ex})")
-    # the team's .kas start each word about 0.06 s before the AI hears it (19 hand-timed songs compared)
+    # each word starts TEAM_LEAD (0.1 s) before the AI hears it (the team's older .kas: about 0.06 s, 19 songs)
     L = finish_timing(raw, a.offset - TEAM_LEAD)
     # OFF: on soft songs (keshi - MISS ME orchestral) quiet singing counted as silence and 49 words ended
     # 0.4-1.2 s too early, so the wipe ran ahead of the singing; word starts never depended on it

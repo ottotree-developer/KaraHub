@@ -2,32 +2,31 @@
 github-token.txt
 *token*.txt
 web-password.txt
-engine/maker/cloud_settings.json
+race/cloud_settings.json
 
 # this computer only
-engine/maker/.venv/
-engine/maker/.ffmpeg_path
-engine/maker/.setup_done
-engine/maker/polykara_link.json
-app/webview-data/
-app/*.log
+race/.venv/
+race/.ffmpeg_path
+race/.setup_done
+race/polykara_link.json
+studio/webview-data/
+studio/*.log
 **/__pycache__/
 
 # songs and work (big, made again)
-engine/maker/work/
-engine/maker/Inbox/
-engine/maker/Done/
-engine/editor/work/
-engine/editor/uploads/
-engine/editor/songs.csv
-engine/editor/web.log
-engine/editor/web-link.log
+race/work/
+race/Inbox/
+race/Done/
+polykara/work/
+polykara/uploads/
+polykara/songs.csv
+polykara/web.log
+polykara/web-link.log
 
-# the subtitle-editor engine (polykara-cli) and AI models
-#   (built on the PolyKara PC; models point at G:\PolyKara\models)
-engine/editor/models
-engine/editor/bin/
-engine/editor/*.exe
+# PolyKara's programs and AI models (built on the PolyKara PC; models in G:\PolyKara\models)
+polykara/models
+polykara/bin/
+polykara/*.exe
 *.mp4
 *.mp3
 *.flac

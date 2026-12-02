@@ -16,7 +16,8 @@ page.innerHTML = `
     <div class="rc-grid">
       <label>MV 影片</label><input type="text" id="rc-video" placeholder="拖进来，或按「选择…」"><button id="rc-pick-video">选择…</button>
       <label>歌词 .txt / .kas</label><input type="text" id="rc-lyrics" placeholder="拖进来，或按「选择…」"><button id="rc-pick-lyrics">选择…</button>
-      <span></span><span class="rc-kind" id="rc-kind"></span><button id="rc-pick-folder" title="选一个或几个歌曲文件夹（里面有 MV 和歌词）">选文件夹…</button>
+      <span></span><span class="rc-kind" id="rc-kind"></span><span><button id="rc-pick-folder" title="选一个或几个歌曲文件夹（里面有 MV 和歌词）">选文件夹…</button>
+        <button id="rc-batch" class="primary" title="选一个大文件夹：里面每首歌一个文件夹（MV + 歌词），全部加入列表，一首接一首做">批量…</button></span>
     </div>
   </div>
   <div class="rc-box">
@@ -84,6 +85,22 @@ $("rc-lyrics").addEventListener("change", filesChanged);
 $("rc-pick-video").onclick = async () => takePaths(await api().pick("video"));
 $("rc-pick-lyrics").onclick = async () => takePaths(await api().pick("lyrics"));
 $("rc-pick-folder").onclick = async () => takePaths(await api().pick("folder"));
+// Batch: one big folder, a folder per song inside it (MV + lyrics .txt), all made one after another
+$("rc-batch").onclick = async () => {
+  const [folder] = await api().pick("folder");
+  if (!folder) return;
+  setStatus("正在找歌曲文件夹…");
+  const got = await api().scan_batch(folder);
+  setStatus("");
+  if (!got.pairs.length) return info(`这个文件夹里找不到要做的歌。${got.done.length ? `\n（${got.done.length} 首已经做过）` : ""}${got.missing.length ? `\n缺 MV 或歌词：${got.missing.slice(0, 8).join("、")}` : ""}`);
+  const note = [got.done.length ? `已经做过、跳过：${got.done.length} 首` : "", got.missing.length ? `缺 MV 或歌词、跳过：${got.missing.slice(0, 6).join("、")}${got.missing.length > 6 ? "…" : ""}` : ""].filter(Boolean).join("\n");
+  if (!(await window.PK.confirmBox(`找到 ${got.pairs.length} 首要做的歌。\n${note}\n\n全部加入列表，现在开始做？（谁制作：${(MAKERS.find(([k]) => k === maker()) || ["", ""])[1]}；做的时候电脑不会睡眠）`))) return;
+  setStatus(`正在加入 ${got.pairs.length} 首（每首会上网找作曲 / 作词）…`);
+  const n = await api().add_folders(got.pairs, maker(), $("rc-cover").checked);
+  await api().start(maker());
+  setStatus(`批量：${n} 首加入列表，开始制作。`);
+  refresh();
+};
 // the drop zone shows itself; the files arrive through Python (with their full paths)
 for (const name of ["dragenter", "dragover"]) document.addEventListener(name, () => { if (app.tab === "race") $("rc-drop").classList.add("over"); });
 for (const name of ["dragleave", "drop"]) document.addEventListener(name, () => $("rc-drop").classList.remove("over"));

@@ -13,11 +13,11 @@ import json, os, socket, subprocess, sys, threading, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PK = ROOT / "engine" / "editor"
-RACE = ROOT / "engine" / "maker"
+PK = ROOT / "polykara"
+RACE = ROOT / "race"
 PORT = 8777
 NOWIN = 0x08000000 if os.name == "nt" else 0
-LOG = ROOT / "app" / "studio.log"
+LOG = ROOT / "studio" / "studio.log"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 GENDER_WORDS = {"male": "男", "female": "女", "group": "男女组合"}
@@ -52,7 +52,7 @@ def start_polykara():
         if listening(PORT):
             return p
         time.sleep(0.25)
-    raise RuntimeError("PolyKara did not start (see engine\\editor\\web.log)")
+    raise RuntimeError("PolyKara did not start (see polykara\\web.log)")
 
 
 class Api:
@@ -96,6 +96,31 @@ class Api:
                 out["problems"].append(f"不认识这个文件：{p.name}")
         if len(out["pairs"]) == 1 and not out["video"]:
             out["video"], out["lyrics"] = out["pairs"].pop()
+        return out
+
+    def scan_batch(self, folder):
+        """Batch: every song folder inside `folder` (and `folder` itself) that has an MV and lyrics.
+        Songs already made (a "... karaoke.mp4" in the folder or in its song folder, or a folder with only a
+        .kas and no lyrics .txt: a finished song) are left out.
+        Returns {"pairs": [[video, lyrics], ...], "done": [names], "missing": [names]}."""
+        ra = self._rj.race_app
+        root = Path(folder)
+        out = {"pairs": [], "done": [], "missing": []}
+        if not root.is_dir():
+            return out
+        cands = [root] + sorted([d for d in root.iterdir() if d.is_dir()], key=lambda p: p.name.lower())
+        for d in cands:
+            try:
+                made = any(d.glob("* karaoke*.mp4")) or any(d.glob("*/* karaoke*.mp4"))
+                v, t = ra.find_pair(d)
+            except Exception:
+                continue
+            if v and t and Path(t).suffix.lower() == ".kas":
+                made = True                              # only a .kas: a finished song (its video has our lyrics)
+            if v and t:
+                (out["done"].append(d.name) if made else out["pairs"].append([str(v), str(t)]))
+            elif d != root and not made:
+                out["missing"].append(d.name)
         return out
 
     def guess(self, video, lyrics):
@@ -282,7 +307,7 @@ class Api:
         return out
 
     def set_singer_gender(self, name, gender):
-        """The team's own answer for a singer (kept in engine\\maker\\work\\song_facts.json: the maker uses it too)."""
+        """The team's own answer for a singer (kept in race\\work\\song_facts.json: Project Race uses it too)."""
         g = gender if gender in ("male", "female", "group") else None
         self._rj.race._save_fact("gender:" + name.lower(), g)
         return True
@@ -392,8 +417,8 @@ def main():
 
     win.events.closing += closing
     win.events.loaded += loaded
-    icon = ROOT / "app" / "branding" / "project_race.ico"
-    webview.start(private_mode=False, storage_path=str(ROOT / "app" / "webview-data"),
+    icon = RACE / "branding" / "project_race.ico"
+    webview.start(private_mode=False, storage_path=str(ROOT / "studio" / "webview-data"),
                   icon=str(icon) if icon.exists() else None)
     # the window is closed: stop what runs behind it
     api._jobs.stop()

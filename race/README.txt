@@ -1,14 +1,4 @@
-# The video maker (component reference)
-
-This is the **maker** engine of **Project Race Studio** — the part that turns an MV + lyrics into the
-karaoke video. In the Studio you never run it directly: the app (`app/studio.py`) drives `race.py` for
-you from the **制作 Project Race** tab, and `polykara_link.py` carries fixes between the video and the
-subtitle editor. The notes below describe the maker on its own (its old standalone `.bat` launchers are
-not shipped with the Studio; `setup.ps1` here still builds its Python `.venv`).
-
----
-
-PROJECT RACE  —  video maker, version 3.4 (Nov 2026)  —  Mac and Windows
+PROJECT RACE  —  version 3.4 (Nov 2026)  —  Mac and Windows
 An up-to-date song database is the key success factor.
 ==========================================================
 
