@@ -9,10 +9,10 @@
 </head>
 <body>
 <nav class="tabs" id="tabs">
-  <div class="tab race-tab" data-tab="race">制作 Project Race</div>
-  <div class="tab on" data-tab="songs">Songs</div>
-  <div class="tab" data-tab="settings">Settings</div>
-  <div class="tab" data-tab="help">Help</div>
+  <div class="tab race-tab" data-tab="race" data-i18n="tab.race">制作 Project Race</div>
+  <div class="tab on" data-tab="songs" data-i18n="tab.songs">Songs</div>
+  <div class="tab" data-tab="settings" data-i18n="tab.settings">Settings</div>
+  <div class="tab" data-tab="help" data-i18n="tab.help">Help</div>
 </nav>
 
 <main>
@@ -22,21 +22,21 @@
   <!-- Songs -->
   <section class="page" id="page-songs">
     <div class="toolbar">
-      <button id="s-add">Add songs ▾</button>
-      <button id="s-subtitles">Edit subtitles</button>
-      <button id="s-play">Play video</button>
-      <button id="s-details">Details</button>
-      <button id="s-remove">Remove</button>
+      <button id="s-add" data-i18n="songs.add">Add songs ▾</button>
+      <button id="s-subtitles" data-i18n="songs.subtitles">Edit subtitles</button>
+      <button id="s-play" data-i18n="songs.play">Play video</button>
+      <button id="s-details" data-i18n="songs.details">Details</button>
+      <button id="s-remove" data-i18n="songs.remove">Remove</button>
       <span class="grow"></span>
-      <button id="s-all" class="primary" title="Every step for the ticked songs: languages, vocals, lyrics, word timing, on-screen text, the video and the KTV files">&#9654; Run all steps</button>
-      <input type="search" id="s-search" placeholder="Search">
+      <button id="s-all" class="primary" data-i18n="songs.runall" data-i18n-title="songs.runall.title" title="Every step for the ticked songs: languages, vocals, lyrics, word timing, on-screen text, the video and the KTV files">&#9654; Run all steps</button>
+      <input type="search" id="s-search" data-i18n-ph="common.search" placeholder="Search">
       <select id="s-lang"></select>
       <select id="s-status">
-        <option value="">All statuses</option>
-        <option value="made">Made (has video)</option>
-        <option value="todo">Still to make</option>
+        <option value="" data-i18n="songs.status.all">All statuses</option>
+        <option value="made" data-i18n="songs.status.made">Made (has video)</option>
+        <option value="todo" data-i18n="songs.status.todo">Still to make</option>
       </select>
-      <label><input type="checkbox" id="s-showlog"> Show log</label>
+      <label><input type="checkbox" id="s-showlog"> <span data-i18n="songs.showlog">Show log</span></label>
     </div>
     <div class="split">
       <div class="listbox" id="s-listbox">
@@ -58,9 +58,9 @@
       <strong id="set-file" class="muted"></strong>
       <span class="grow"></span>
       <span id="set-changed" class="muted"></span>
-      <button id="set-raw">Edit the file</button>
-      <button id="set-undo">Undo changes</button>
-      <button id="set-save" class="primary">Save</button>
+      <button id="set-raw" data-i18n="settings.raw">Edit the file</button>
+      <button id="set-undo" data-i18n="settings.undo">Undo changes</button>
+      <button id="set-save" class="primary" data-i18n="settings.save">Save</button>
     </div>
     <div class="error" id="set-error"></div>
     <div class="settings" id="set-form">
@@ -73,11 +73,11 @@
   <!-- Help -->
   <section class="page hidden" id="page-help">
     <div class="toolbar">
-      <button id="h-setup">Set up tools</button>
-      <button id="h-check">Check installation</button>
+      <button id="h-setup" data-i18n="help.setup">Set up tools</button>
+      <button id="h-check" data-i18n="help.check">Check installation</button>
       <span class="grow"></span>
       <span class="muted" id="h-version"></span>
-      <button id="h-logout" class="hidden">Sign out</button>
+      <button id="h-logout" class="hidden" data-i18n="help.logout">Sign out</button>
     </div>
     <pre class="help-text" id="h-text"></pre>
   </section>
@@ -126,12 +126,13 @@
 <footer class="statusbar">
   <span class="text" id="status">Ready</span>
   <progress id="progress" max="100" class="hidden"></progress>
-  <button id="stop" class="hidden">Stop</button>
+  <button id="stop" class="hidden" data-i18n="status.stop">Stop</button>
 </footer>
 
 <dialog id="dialog"></dialog>
 <input type="file" id="picker" class="hidden">
 
+<script src="/static/i18n.js"></script>
 <script src="/static/web-app.js"></script>
 <script src="/static/web-editor.js"></script>
 <script src="/static/race.js"></script>

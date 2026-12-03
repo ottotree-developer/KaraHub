@@ -1,55 +1,62 @@
 // Project Race Studio: the 制作 page. Project Race 单曲 inside the app: drop the MV and the lyrics, check the
 // opening card, make the songs one by one. A finished song can be opened in the subtitle editor at once;
 // Make video there has Project Race make it again (see makeVideo in web-editor.js).
+// Strings go through window.I18N (i18n.js) so this page follows the EN / 中文 switch.
 "use strict";
 (() => {
 const { $, escapeHtml, setStatus, warn, info, songs, openSongTab, showTab, app } = window.PK;
+const t = (key, vars) => window.I18N.t(key, vars);
+const tstat = (text) => window.I18N.status(text);
 const page = $("page-race");
 const MAKERS = [["1", "XIAO QING"], ["2", "XIAO JIN"], ["3", "XIAO TIAN"]];
 const api = () => window.pywebview && window.pywebview.api;
 let since = 0, timer = null, guessId = 0, watching = null, lastSids = "";
 
 page.innerHTML = `
-  <div class="rc-drop" id="rc-drop">把 <b>MV</b> 和 <b>歌词 .txt</b>（或改好的 <b>.kas</b>）拖进这个窗口，也可以拖整个歌曲文件夹（几个文件夹 = 一次加入列表）</div>
+  <div class="rc-drop" id="rc-drop" data-i18n-html="rc.drop"></div>
   <div class="rc-box">
-    <h4>1. 文件</h4>
+    <h4 data-i18n="rc.sec1"></h4>
     <div class="rc-grid">
-      <label>MV 影片</label><input type="text" id="rc-video" placeholder="拖进来，或按「选择…」"><button id="rc-pick-video">选择…</button>
-      <label>歌词 .txt / .kas</label><input type="text" id="rc-lyrics" placeholder="拖进来，或按「选择…」"><button id="rc-pick-lyrics">选择…</button>
-      <span></span><span class="rc-kind" id="rc-kind"></span><span><button id="rc-pick-folder" title="选一个或几个歌曲文件夹（里面有 MV 和歌词）">选文件夹…</button>
-        <button id="rc-batch" class="primary" title="选一个大文件夹：里面每首歌一个文件夹（MV + 歌词），全部加入列表，一首接一首做">批量…</button></span>
+      <label data-i18n="rc.mv"></label><input type="text" id="rc-video" data-i18n-ph="rc.ph"><button id="rc-pick-video" data-i18n="rc.pick"></button>
+      <label data-i18n="rc.lyrics"></label><input type="text" id="rc-lyrics" data-i18n-ph="rc.ph"><button id="rc-pick-lyrics" data-i18n="rc.pick"></button>
+      <span></span><span class="rc-kind" id="rc-kind"></span><span><button id="rc-pick-folder" data-i18n="rc.pickFolder" data-i18n-title="rc.pickFolder.title"></button>
+        <button id="rc-batch" class="primary" data-i18n="rc.batch" data-i18n-title="rc.batch.title"></button></span>
     </div>
   </div>
   <div class="rc-box">
-    <h4>2. 抬头文字（自动填好，可以改；几个人用逗号 , 隔开）</h4>
+    <h4 data-i18n="rc.sec2"></h4>
     <div class="rc-card">
-      <label>歌星 Singer</label><input type="text" id="rc-singer">
-      <label>歌名 Song</label><input type="text" id="rc-song">
-      <label>语言</label><input type="text" id="rc-lang">
-      <label>作曲 Composer</label><input type="text" id="rc-composer">
-      <label>作词 Lyricist</label><input type="text" id="rc-lyricist" style="grid-column: span 3">
+      <label data-i18n="rc.singer"></label><input type="text" id="rc-singer">
+      <label data-i18n="rc.song"></label><input type="text" id="rc-song">
+      <label data-i18n="rc.lang"></label><input type="text" id="rc-lang">
+      <label data-i18n="rc.composer"></label><input type="text" id="rc-composer">
+      <label data-i18n="rc.lyricist"></label><input type="text" id="rc-lyricist" style="grid-column: span 3">
     </div>
     <div class="rc-note" id="rc-note"></div>
   </div>
   <div class="rc-box rc-row">
-    <span>谁制作：</span>
+    <span data-i18n="rc.who"></span>
     ${MAKERS.map(([k, n]) => `<label><input type="radio" name="rc-maker" value="${k}"> ${n}</label>`).join("")}
-    <label style="margin-left: 20px"><input type="checkbox" id="rc-cover"> 原 MV 有自己的歌词字幕（模糊掉）</label>
+    <label style="margin-left: 20px"><input type="checkbox" id="rc-cover"> <span data-i18n="rc.cover"></span></label>
     <span class="grow"></span>
-    <button id="rc-add">＋ 加入列表</button>
-    <button id="rc-clear">清空表格</button>
-    <button id="rc-stop" disabled>■ 停止</button>
-    <button id="rc-start" class="primary rc-big">▶ 开始制作</button>
+    <button id="rc-add" data-i18n="rc.addToList"></button>
+    <button id="rc-clear" data-i18n="rc.clearForm"></button>
+    <button id="rc-stop" disabled data-i18n="rc.stop"></button>
+    <button id="rc-start" class="primary rc-big" data-i18n="rc.start"></button>
   </div>
   <div class="rc-box">
-    <div class="rc-row"><h4 style="margin:0">歌曲列表</h4><span class="grow"></span><button id="rc-clear-done">清除做好的</button></div>
-    <table class="rc-list"><thead><tr><th>歌曲</th><th>类型</th><th>状态</th><th>时间</th><th></th></tr></thead><tbody id="rc-rows"></tbody></table>
-    <div class="rc-empty" id="rc-empty">列表是空的。把 MV 和歌词拖进来。</div>
+    <div class="rc-row"><h4 style="margin:0" data-i18n="rc.listTitle"></h4><span class="grow"></span><button id="rc-clear-done" data-i18n="rc.clearDone"></button></div>
+    <table class="rc-list"><thead><tr><th data-i18n="rc.col.song"></th><th data-i18n="rc.col.kind"></th><th data-i18n="rc.col.status"></th><th data-i18n="rc.col.time"></th><th></th></tr></thead><tbody id="rc-rows"></tbody></table>
+    <div class="rc-empty" id="rc-empty" data-i18n="rc.empty"></div>
   </div>
   <div class="rc-step" id="rc-step"></div>
-  <details open><summary class="rc-step">制作记录</summary><pre class="rc-log" id="rc-log"></pre></details>`;
+  <details open><summary class="rc-step" data-i18n="rc.logTitle"></summary><pre class="rc-log" id="rc-log"></pre></details>`;
+window.I18N.apply(page);
 
 const v = (id) => $(id).value.trim();
+const kindKey = () => { const s = v("rc-lyrics").toLowerCase(); return !s ? "" : s.endsWith(".kas") ? "rc.hint.remake" : s.endsWith(".ass") ? "rc.hint.ass" : "rc.hint.new"; };
+const relabelKind = () => { const k = kindKey(); $("rc-kind").textContent = k ? t(k) : ""; };
+const kindLabel = (kind) => kind === "新歌" ? t("rc.kind.new") : kind === "重做" ? t("rc.kind.remake") : kind;
 
 // ------------------------------------------------------------------ files in
 async function setFiles(video, lyrics) {
@@ -58,11 +65,10 @@ async function setFiles(video, lyrics) {
   filesChanged();
 }
 async function filesChanged() {
-  const t = v("rc-lyrics").toLowerCase();
-  $("rc-kind").textContent = !t ? "" : t.endsWith(".kas") ? "重做：照你改好的 .kas timing 制作" : t.endsWith(".ass") ? "用改好的 .ass，不自动对 timing" : "新歌：自动对 timing";
+  relabelKind();
   if (!v("rc-video") || !v("rc-lyrics") || !api()) return;
   const id = ++guessId;
-  $("rc-note").textContent = "正在找歌星 / 作曲 / 作词…";
+  $("rc-note").textContent = t("rc.finding");
   const g = await api().guess(v("rc-video"), v("rc-lyrics"));
   if (id !== guessId) return;
   for (const k of ["singer", "song", "lang", "composer", "lyricist"]) $(`rc-${k}`).value = g[k] || "";
@@ -74,12 +80,13 @@ async function takePaths(paths) {
   for (const p of got.problems) warn(p);
   if (got.pairs.length) {
     const n = await api().add_folders(got.pairs, maker(), $("rc-cover").checked);
-    setStatus(`加入列表：${n} 首`);
+    setStatus(t("rc.added", { n }));
     refresh();
   }
   if (got.video || got.lyrics) setFiles(got.video, got.lyrics);
 }
 const maker = () => (page.querySelector("input[name=rc-maker]:checked") || {}).value || "1";
+const makerName = () => (MAKERS.find(([k]) => k === maker()) || ["", ""])[1];
 $("rc-video").addEventListener("change", filesChanged);
 $("rc-lyrics").addEventListener("change", filesChanged);
 $("rc-pick-video").onclick = async () => takePaths(await api().pick("video"));
@@ -89,16 +96,21 @@ $("rc-pick-folder").onclick = async () => takePaths(await api().pick("folder"));
 $("rc-batch").onclick = async () => {
   const [folder] = await api().pick("folder");
   if (!folder) return;
-  setStatus("正在找歌曲文件夹…");
+  setStatus(t("rc.scanning"));
   const got = await api().scan_batch(folder);
   setStatus("");
-  if (!got.pairs.length) return info(`这个文件夹里找不到要做的歌。${got.done.length ? `\n（${got.done.length} 首已经做过）` : ""}${got.missing.length ? `\n缺 MV 或歌词：${got.missing.slice(0, 8).join("、")}` : ""}`);
-  const note = [got.done.length ? `已经做过、跳过：${got.done.length} 首` : "", got.missing.length ? `缺 MV 或歌词、跳过：${got.missing.slice(0, 6).join("、")}${got.missing.length > 6 ? "…" : ""}` : ""].filter(Boolean).join("\n");
-  if (!(await window.PK.confirmBox(`找到 ${got.pairs.length} 首要做的歌。\n${note}\n\n全部加入列表，现在开始做？（谁制作：${(MAKERS.find(([k]) => k === maker()) || ["", ""])[1]}；做的时候电脑不会睡眠）`))) return;
-  setStatus(`正在加入 ${got.pairs.length} 首（每首会上网找作曲 / 作词）…`);
+  if (!got.pairs.length) {
+    const extra = [got.done.length ? "\n（" + t("rc.batchDone", { n: got.done.length }) + "）" : "",
+      got.missing.length ? "\n" + t("rc.batchMissing", { names: got.missing.slice(0, 8).join("、") }) : ""].join("");
+    return info(t("rc.batchNone") + extra);
+  }
+  const note = [got.done.length ? t("rc.batchSkipDone", { n: got.done.length }) : "",
+    got.missing.length ? t("rc.batchSkipMissing", { names: got.missing.slice(0, 6).join("、") + (got.missing.length > 6 ? "…" : "") }) : ""].filter(Boolean).join("\n");
+  if (!(await window.PK.confirmBox(t("rc.batchConfirm", { n: got.pairs.length, note, maker: makerName() })))) return;
+  setStatus(t("rc.batchAdding", { n: got.pairs.length }));
   const n = await api().add_folders(got.pairs, maker(), $("rc-cover").checked);
   await api().start(maker());
-  setStatus(`批量：${n} 首加入列表，开始制作。`);
+  setStatus(t("rc.batchStarted", { n }));
   refresh();
 };
 // the drop zone shows itself; the files arrive through Python (with their full paths)
@@ -110,7 +122,7 @@ function clearForm() {
   $("rc-note").textContent = $("rc-kind").textContent = "";
 }
 async function addFromForm(quiet) {
-  if (!v("rc-video") && !v("rc-lyrics")) return quiet ? true : (warn("请先放 MV 影片和歌词。"), false);
+  if (!v("rc-video") && !v("rc-lyrics")) return quiet ? true : (warn(t("rc.needFiles")), false);
   const r = await api().add({ video: v("rc-video"), lyrics: v("rc-lyrics"), singer: v("rc-singer"), song: v("rc-song"),
     lang: v("rc-lang"), composer: v("rc-composer"), lyricist: v("rc-lyricist"), maker: maker(), cover: $("rc-cover").checked });
   if (r.error) { warn(r.error); return false; }
@@ -124,17 +136,17 @@ $("rc-start").onclick = async () => {
   if (!(await addFromForm(true))) return;
   if (!(await api().start(maker()))) {
     const st = await api().state(since);
-    if (!st.jobs.some((j) => j.status === "等待中")) info("列表里没有要做的歌。先把 MV 和歌词拖进来。");
+    if (!st.jobs.some((j) => j.status === "等待中")) info(t("rc.noneToMake"));
   }
   refresh();
 };
-$("rc-stop").onclick = async () => { if (await window.PK.confirmBox("停止正在制作的歌？（这首要重新做）")) { await api().stop(); refresh(); } };
+$("rc-stop").onclick = async () => { if (await window.PK.confirmBox(t("rc.stopConfirm"))) { await api().stop(); refresh(); } };
 $("rc-clear-done").onclick = async () => { await api().clear_done(); refresh(); };
 
 // ------------------------------------------------------------------ the list
 async function openInEditor(sid) {
   await songs.load().catch(() => {});
-  if (!app.songs.some((row) => row.id === sid)) return warn("PolyKara 的歌曲列表里还没有这首歌。");
+  if (!app.songs.some((row) => row.id === sid)) return warn(t("rc.notInList"));
   openSongTab(sid);
 }
 $("rc-rows").addEventListener("click", async (event) => {
@@ -145,9 +157,9 @@ $("rc-rows").addEventListener("click", async (event) => {
   const j = st.jobs.find((x) => x.id === id);
   if (!j) return;
   if (what === "edit") openInEditor(j.sid);
-  if (what === "folder") { if (!(await api().open_path(j.out || j.video.replace(/[\\/][^\\/]*$/, "")))) warn("找不到这个文件夹。"); }
-  if (what === "check") { if (!(await api().open_path(j.check))) info("这首歌没有 check 文件（还没做好，或是用 .kas 重做的）。"); }
-  if (what === "remove") { if (!(await api().remove(id))) info("这首歌正在制作，先按「停止」。"); refresh(); }
+  if (what === "folder") { if (!(await api().open_path(j.out || j.video.replace(/[\\/][^\\/]*$/, "")))) warn(t("rc.noFolder")); }
+  if (what === "check") { if (!(await api().open_path(j.check))) info(t("rc.noCheck")); }
+  if (what === "remove") { if (!(await api().remove(id))) info(t("rc.makingNow")); refresh(); }
 });
 $("rc-rows").addEventListener("dblclick", async (event) => {
   const tr = event.target.closest("tr");
@@ -163,12 +175,12 @@ function draw(st) {
   $("rc-rows").innerHTML = rows.map((j) => {
     const cls = j.tag === "ok" ? "st-ok" : j.tag === "warn" ? "st-warn" : j.tag === "bad" ? "st-bad" : "";
     const done = j.status.startsWith("✔") || j.status.startsWith("⚠");
-    return `<tr data-id="${j.id}"><td>${escapeHtml(j.label)}</td><td>${escapeHtml(j.kind)}</td><td class="${cls}">${escapeHtml(j.status)}</td>
-      <td>${j.secs ? `${Math.round(j.secs / 60)} 分钟` : ""}</td>
-      <td class="act">${done && j.sid ? `<button data-x="edit" class="primary" title="在字幕编辑器里修改（像 SAYATOO）">✏ 修改</button>` : ""}
-        <button data-x="folder">文件夹</button>${j.check ? `<button data-x="check">check</button>` : ""}<button data-x="remove" title="从列表删除">✕</button></td></tr>`;
+    return `<tr data-id="${j.id}"><td>${escapeHtml(j.label)}</td><td>${escapeHtml(kindLabel(j.kind))}</td><td class="${cls}">${escapeHtml(tstat(j.status))}</td>
+      <td>${j.secs ? t("rc.min", { n: Math.round(j.secs / 60) }) : ""}</td>
+      <td class="act">${done && j.sid ? `<button data-x="edit" class="primary" title="${escapeHtml(t("rc.edit.title"))}">${escapeHtml(t("rc.edit"))}</button>` : ""}
+        <button data-x="folder">${escapeHtml(t("rc.folder"))}</button>${j.check ? `<button data-x="check">${escapeHtml(t("rc.check"))}</button>` : ""}<button data-x="remove" title="${escapeHtml(t("rc.del.title"))}">${escapeHtml(t("rc.del"))}</button></td></tr>`;
   }).join("");
-  $("rc-step").textContent = st.step || "";
+  $("rc-step").textContent = tstat(st.step || "");
   $("rc-start").disabled = st.running;
   $("rc-stop").disabled = !st.running;
   if (st.log.length) {
@@ -188,7 +200,7 @@ function draw(st) {
   if (sids !== lastSids) { lastSids = sids; songs.load().catch(() => {}); }
   if (watching) {
     const j = st.jobs.find((x) => x.id === watching.job);
-    if (j && !["等待中", "制作中…"].includes(j.status)) { watching.log(`Project Race：${j.status}`); setStatus(`重做好了：${j.label} — ${j.status}`); watching = null; }
+    if (j && !["等待中", "制作中…"].includes(j.status)) { watching.log(`Project Race：${j.status}`); setStatus(t("rc.remade", { label: j.label, status: tstat(j.status) })); watching = null; }
   }
 }
 async function refresh() {
@@ -200,6 +212,9 @@ function loop() {
   refresh().finally(() => { timer = setTimeout(loop, app.tab === "race" || watching ? 1000 : 4000); });
 }
 
+// re-label when the language is switched (no re-binding: the DOM structure stays)
+window.I18N.onChange(() => { window.I18N.apply(page); relabelKind(); if (api()) refresh(); });
+
 window.RaceTab = {
   shown() { refresh(); },
   dropped(paths) { if (app.tab !== "race") showTab("race"); takePaths(paths); },
@@ -208,7 +223,8 @@ window.RaceTab = {
 // pywebview's bridge arrives a moment after the page
 function ready() {
   if (!api()) {
-    $("rc-drop").innerHTML = "这一页要在 <b>Project Race Studio</b> 的窗口里用（双击桌面上的 Project Race Studio）。";
+    $("rc-drop").dataset.i18nHtml = "rc.needWindow";
+    window.I18N.apply(page);
     return;
   }
   loop();
