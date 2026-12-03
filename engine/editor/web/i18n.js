@@ -61,6 +61,12 @@
       "rc.st.rendering": "rendering", "rc.st.minElapsed": "[{m} min] {label}: {text}",
       "rc.st.noCredits": "no composer / lyricist", "rc.st.mismatch": "lyrics may not match — see the check file",
       "rc.kind.new": "New", "rc.kind.remake": "Remake",
+      // messages the backend (studio.py / race_jobs.py) returns to the 制作 tab
+      "msg.allDonePrefix": "All done: ", "msg.seeLog": "(see the making log)",
+      "msg.needMv": "Add an MV video first.", "msg.needLyrics": "Add the lyrics .txt (or an edited .kas) first.",
+      "msg.folderNeeds": "needs an MV and lyrics .txt (or .kas) in the folder",
+      "msg.kaxFile": "this is a SAYATOO (卡拉字幕精灵) .kax project file — save it as .kas in SAYATOO",
+      "msg.unknownFile": "Unknown file: ", "msg.autofillFail": "auto-fill failed",
     },
     zh: {
       "tab.race": "制作 Project Race", "tab.songs": "歌曲", "tab.settings": "设置", "tab.help": "帮助",
@@ -109,6 +115,11 @@
       "rc.st.rendering": "出片中", "rc.st.minElapsed": "[{m} 分钟] {label}：{text}",
       "rc.st.noCredits": "没有作曲／作词", "rc.st.mismatch": "歌词可能对不上，请看 check 文件",
       "rc.kind.new": "新歌", "rc.kind.remake": "重做",
+      "msg.allDonePrefix": "全部做完：", "msg.seeLog": "（看制作记录）",
+      "msg.needMv": "请先放 MV 影片。", "msg.needLyrics": "请先放歌词 .txt（或改好的 .kas）。",
+      "msg.folderNeeds": "文件夹里要有 MV 和 歌词 .txt（或 .kas）",
+      "msg.kaxFile": "这是 卡拉字幕精灵 的项目文件（.kax），请在 SAYATOO 里另存成 .kas",
+      "msg.unknownFile": "不认识这个文件：", "msg.autofillFail": "自动填写失败",
     },
   };
 
@@ -117,7 +128,9 @@
   const STATUS_PHRASES = ["rc.st.stoppedClosed", "rc.st.waiting", "rc.st.making", "rc.st.done",
     "rc.st.notStarted", "rc.st.stopped"];
   const STATUS_PREFIXES = ["rc.st.checkPrefix", "rc.st.failPrefix"];
-  const FRAGMENTS = ["rc.st.noCredits", "rc.st.mismatch", "rc.st.rendering"];
+  const FRAGMENTS = ["rc.st.noCredits", "rc.st.mismatch", "rc.st.rendering",
+    "msg.allDonePrefix", "msg.seeLog", "msg.needMv", "msg.needLyrics", "msg.folderNeeds",
+    "msg.kaxFile", "msg.unknownFile", "msg.autofillFail"];
 
   let lang = "en";
   try { const saved = localStorage.getItem("prs.lang"); if (saved === "en" || saved === "zh") lang = saved; } catch (_) { /* no storage */ }

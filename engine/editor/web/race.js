@@ -72,12 +72,12 @@ async function filesChanged() {
   const g = await api().guess(v("rc-video"), v("rc-lyrics"));
   if (id !== guessId) return;
   for (const k of ["singer", "song", "lang", "composer", "lyricist"]) $(`rc-${k}`).value = g[k] || "";
-  $("rc-note").textContent = g.note || "";
+  $("rc-note").textContent = tstat(g.note || "");
 }
 async function takePaths(paths) {
   if (!api() || !paths || !paths.length) return;
   const got = await api().sort_files(paths);
-  for (const p of got.problems) warn(p);
+  for (const p of got.problems) warn(tstat(p));
   if (got.pairs.length) {
     const n = await api().add_folders(got.pairs, maker(), $("rc-cover").checked);
     setStatus(t("rc.added", { n }));
@@ -125,7 +125,7 @@ async function addFromForm(quiet) {
   if (!v("rc-video") && !v("rc-lyrics")) return quiet ? true : (warn(t("rc.needFiles")), false);
   const r = await api().add({ video: v("rc-video"), lyrics: v("rc-lyrics"), singer: v("rc-singer"), song: v("rc-song"),
     lang: v("rc-lang"), composer: v("rc-composer"), lyricist: v("rc-lyricist"), maker: maker(), cover: $("rc-cover").checked });
-  if (r.error) { warn(r.error); return false; }
+  if (r.error) { warn(tstat(r.error)); return false; }
   clearForm();
   refresh();
   return true;
