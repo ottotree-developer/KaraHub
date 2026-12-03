@@ -14,6 +14,8 @@ crf = 18
 pixel_format = "yuv420p"
 audio_codec = "aac"
 audio_bitrate = "192k"
+# Two sound tracks in the video: the music only (played first), then the whole song.
+instrumental_track = true
 extra_args = []
 # Output frame: the video is brought to [video] play_res_x x play_res_y. A video of another
 # shape (4:3, vertical, ...) is filled out with a blurred copy of itself ("blur"), black
@@ -40,6 +42,15 @@ opacity = 0.6
 # has been sung. "single": one centred line at a time, with the [title]/[credit] cards
 # (the earlier PolyKara layout).
 mode = "pairs"
+# A line wider than this share of the picture is shown as two lines, split near the
+# middle, best at a comma, a change of language or a pause (as KTV videos do: "So much
+# trash on my phone" stays whole, "Don't you think I've had enough?" is split); 0 keeps
+# every line whole.
+max_line_width = 0.62
+# Rows of lyrics on screen. 2 as the KTV team's videos: a pair still showing when the
+# next arrives leaves once its singing ends. More (up to 8) gives lines sung over each
+# other (several singers, ad-libs) rows of their own above the upper row.
+max_rows = 2
 margin_l = 105
 margin_r = 105
 top_margin_v = 230
@@ -57,6 +68,9 @@ bottom_alignment = 3
 # The opening card of the KTV layouts: the title centred, the credits (singer, composer,
 # lyricist, subtitles) as a block below it, labelled in the song's language.
 enabled = true
+# The name on the card's "Subtitles by" line for every song whose own Subtitles by
+# column on the Songs tab is empty (a song's own name wins). Empty leaves the line out.
+subtitles_by = "Rex"
 font = "Calibri"
 start_ms = 200
 duration_ms = 5000
@@ -86,7 +100,6 @@ credit_line_spacing = 1.32
 credit_max_width = 1300
 rise = 130
 rise_ms = 400
-subtitles_by = "Rex"
 
 [countdown]
 # Dots before the first line and after long pauses, one fewer each beat.
@@ -153,6 +166,8 @@ font = "Calibri"
 size = 120
 # Lines in Chinese, Japanese or Korean use this size: those fonts draw characters smaller.
 cjk_size = 145
+# ...and this font, which has their characters (the handbook's is 方正细圆简体; an empty value
+# keeps the font above, which then has to have them).
 cjk_font = "Microsoft YaHei"
 color = "&H000000FC"
 secondary_color = "&H00FFFFFF"
@@ -175,13 +190,19 @@ sung_outline_color = "&H00FFFFFF"
 tag = "kf"
 
 [romanization]
-# Lyrics in a non-Latin script get a romanized row above the original line.
+# Lyrics in a script other than Latin letters (Mandarin, Cantonese, Japanese, Korean,
+# Thai, Hindi...) get a romanized reading over each word, or under it (position).
 # Engines are built in: the pinyin, Jyutping, Hepburn and ITRANS data is downloaded to data/.
-# "auto" romanizes every line written in a non-Latin script; a list such as
+# "auto" romanizes every line written in such a script; a list such as
 # ["zh", "ja"] limits it to those song languages. Words the engines misread are
 # corrected from the word library (readings/ and <PolyKara folder>/readings).
 enabled = true
 languages = "auto"
+# Where the reading goes: "above" the words (the default) or "below" them.
+position = "above"
+# Korean: "spelled" writes each syllable as written (놓지 noh ji, as the KTV team does);
+# "linked" moves a final consonant on as it is sung (먹어 meo geo).
+korean = "spelled"
 font = "Arial"
 size = 44
 color = "&H00FFFFFF"
@@ -197,7 +218,7 @@ bold = false
 italic = false
 outline = 2
 shadow = 1
-# Mandarin pinyin: marks (nǐ hǎo), numbers (ni3 hao3) or none (ni hao).
+# Mandarin pinyin: marks (nǐ hǎo, as the KTV team writes it), numbers (ni3 hao3) or none (ni hao).
 tone = "none"
 layout = "ruby"
 ruby_spacing = 0.04
@@ -208,6 +229,11 @@ gap = 8
 [lyrics]
 # Provider order. Use an empty list to disable automatic external lookup.
 sources = ["lrclib", "netease", "lyrics.ovh", "webpage"]
+# Where the lyrics come from (a song's own "Lyrics" choice in Details wins): "compare"
+# finds them online and compares them with what is heard in the singing (the lyrics
+# model reads both); "online" only searches online; "ai" only writes down the singing;
+# "manual" only uses the song's lyrics file or what is typed in the subtitle editor.
+mode = "compare"
 # Write the lyrics of Mandarin songs (language zh) in Simplified characters, whichever
 # characters the source used. Songs marked zh-TW or yue keep theirs.
 simplified_chinese = true
@@ -221,13 +247,33 @@ agreement_threshold = 0.6
 # true skips songs whose lyrics are not verified instead of rendering them with a warning.
 require_verified = false
 
+[reasoning]
+# The definitive lyrics: a language model reads the lyrics found online and what was heard
+# in the singing, and writes the lyrics as sung, each line timed. "auto" is the suggested
+# model (Qwen3 8B on this computer, downloaded once by setup); "claude" asks Anthropic's
+# Claude (needs api_key or ANTHROPIC_API_KEY; the lyrics are sent to Anthropic); "off"
+# only compares the online lyrics with the singing by rules.
+model = "auto"
+# The local model reasons step by step before answering: slower (a minute or two a
+# song), more careful.
+think = true
+claude_model = "claude-sonnet-5-5"
+api_key = ""
+
+[text]
+# Text in the video's own picture (lyrics, captions): "auto" is the AI text detector
+# (PP-OCRv5, 5 MB, downloaded once); "edges" is the earlier rule without AI.
+detector = "auto"
+# The text marked to go (the editor's Text row): "blur" covers it while it shows,
+# softly, fading out at the edges; "ai" removes it with LaMa on the graphics card
+# (DirectML, about 410 MB downloaded once; not working on every card yet); "off"
+# leaves it.
+remove = "ai"
+
 [alignment]
 # auto reserves reserve_memory_gib for the system and selects a model from the thresholds.
 # Set model to tiny/base/small/medium/large-v3 to disable automatic selection.
 model = "auto"
-recognizer = "auto"
-firered_languages = "nan"
-qwen_model = "1.7b"
 device = "auto"
 compute_type = "int8"
 reserve_memory_gib = 2
@@ -242,6 +288,34 @@ dtw = true
 # Time words on the isolated vocal: "always" isolates it first (a minute or two per song;
 # much more accurate), "auto" only uses one an earlier step made, "never" uses the full mix.
 vocals = "always"
+# After whisper.cpp, force-align the lyric text itself on the isolated vocal with
+# Meta's MMS forced aligner (onnx-community/mms-300m-1130-forced-aligner-ONNX,
+# 0.3 GB, CC-BY-NC-4.0), as ctc-forced-aligner, lyric-align and MiliKara do: every
+# lyric word gets a time, including those whisper misheard. Lines it does not
+# match well keep whisper's times. Setup downloads the model; false turns it off.
+forced_alignment = true
+# How the words are placed on the vocal: "best" aligns the whole song (twice) and each
+# line in a window around where it was heard, and keeps for each line the placement that
+# fits the vocal best; "whole" only the whole song (lines the recognizer missed find
+# their place too); "window" only line by line.
+method = "best"
+# Before there was a method: false meant "window" (used when method is not set).
+whole_song = true
+# What hears the sung words: "whisper" (whisper.cpp, every language), "qwen3-asr"
+# (Qwen3-ASR through transcribe.cpp; heard more of the lyrics on most songs tested,
+# and runs on a graphics card through Vulkan), "firered" (FireRedASR2-AED, Mandarin,
+# Chinese dialects and English, on the processor) or "auto": FireRedASR2-AED for the
+# languages in firered_languages, Qwen3-ASR for the others. Songs in a language the
+# chosen one does not know keep whisper. Settings > AI models recommends one.
+recognizer = "auto"
+# The song languages "auto" gives to FireRedASR2-AED, space-separated: of the models
+# tested it was the only one that heard Hokkien (nan). Mandarin (zh) and Cantonese
+# (yue) it heard about as well as Qwen3-ASR, which timed them better.
+firered_languages = "nan"
+# Qwen3-ASR size: "1.7b" (2.2 GB, more accurate) or "0.6b" (0.9 GB, faster).
+qwen_model = "1.7b"
+# Where Qwen3-ASR runs: "auto" (a graphics card when there is one), "gpu" or "cpu".
+qwen_device = "auto"
 
 [editor]
 # How Space times words in the subtitle editor: "hold" (press when a word starts,
@@ -251,7 +325,17 @@ keys = "hold"
 reaction_delay_ms = 150
 
 [separation]
-# Vocal/instrument separation for `generate` (UVR-style). PolyKara shells out to a
+# The model that isolates the vocal before words are timed, run on this computer:
+# "mdx"     — UVR-MDX-NET-Voc_FT (66 MB, about a minute a song): every voice.
+# "karaoke" — Mel-Band RoFormer Karaoke by aufr33 and viperx (0.9 GB; about 13 minutes
+#             and 8 GB of memory for a 4-minute song on a 20-core PC): the lead singer only. Harmonies and backing vocals
+#             stay in the instrumental, like a KTV backing track, and whisper.cpp
+#             hears one voice. Setup downloads it when it is chosen.
+vocal_model = "mdx"
+# mdx_model = ""     # another MDX-Net .onnx file
+# karaoke_model = "" # another copy of the Mel-Band RoFormer Karaoke .onnx file
+#
+# Without either model, PolyKara can shell out to a
 # bundled separator (stems.cpp — HTDemucs on ggml), the way it uses ffmpeg and
 # whisper.cpp. Leave these empty to use the bundled program and model.
 # program = ""      # the separator program; found next to PolyKara or on PATH by default
@@ -326,6 +410,3 @@ audio_device = "default"
 # with the same name (.krc .qrc .ksc .lrc .ass .srt .vtt .txt), else looked up on LRCLIB.
 # [player]
 # library = ["~/Music", "work/output"]
-
-[text]
-remove = "ai"
