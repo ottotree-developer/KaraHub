@@ -1319,7 +1319,7 @@ class Aligner:
         return out
 
     def row_end_fix(self, lines, res):
-        """Second opinion on where each row ENDS (Project Race Studio, Dec 2026). The start check above only
+        """Second opinion on where each row ENDS (KaraHub, Dec 2026). The start check above only
         looks at where a row begins; inside a row the matching can stretch a misheard part and push the rest
         late (ADÉLA - RED BOTTOMS: "wear me out" heard as "worry about", so "too many times, too many times"
         came 2 s late although the row started right). When the listening AI clearly heard the row's last
@@ -3853,7 +3853,7 @@ def esc(s):
 
 BREAK = 8.0    # a pause longer than this (instrumental part) clears the screen
 DOTS_PAUSE = 15.0   # countdown dots only before the first line and after a pause this long
-# seconds each word's wipe starts before its sound. Project Race Studio: 0.1 s, as the team asked (Dec 2026);
+# seconds each word's wipe starts before its sound. KaraHub: 0.1 s, as the team asked (Dec 2026);
 # the team's older hand-timed files average 0.06 s. RACE_LEAD=0.06 (or any value) changes it.
 TEAM_LEAD = float(os.environ.get("RACE_LEAD", "0.10"))
 

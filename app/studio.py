@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Project Race Studio - Project Race and PolyKara in one app.
+KaraHub - Project Race and PolyKara in one app.
 
 One window (Windows' own WebView2). Inside it:
   制作      Project Race 单曲: drop the MV and lyrics, check the opening card, make the songs one by one
@@ -715,13 +715,13 @@ def main():
             pl.make_wave_audio(PK, sid, link["video"], link["kas"])
     except Exception as ex:
         log(f"wave: {ex}")
-    win = webview.create_window("Project Race Studio", f"http://127.0.0.1:{PORT}/#race", js_api=api,
+    win = webview.create_window("KaraHub", f"http://127.0.0.1:{PORT}/#race", js_api=api,
                                 width=1440, height=920, min_size=(1000, 680), text_select=True)
     api._window = win
 
     def closing():
         if api._jobs.running:
-            return win.create_confirmation_dialog("Project Race Studio", "还在制作中。真的要关掉吗？（正在做的歌会停止）")
+            return win.create_confirmation_dialog("KaraHub", "还在制作中。真的要关掉吗？（正在做的歌会停止）")
         return True
 
     def on_drop(event):

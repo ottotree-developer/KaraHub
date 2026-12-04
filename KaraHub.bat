@@ -1,5 +1,5 @@
 @echo off
-rem Project Race Studio - Project Race + PolyKara in one app. Double-click to open.
+rem KaraHub - Project Race + PolyKara in one app. Double-click to open.
 chcp 65001 >nul
 cd /d "%~dp0"
 if not exist "engine\maker\.venv\Scripts\pythonw.exe" (

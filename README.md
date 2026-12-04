@@ -1,4 +1,4 @@
-# Project Race Studio
+# KaraHub
 
 One icon, one window: make the song and fix it in the same place.
 Project Race makes the video; PolyKara's subtitle editor fixes the timing. They are two
@@ -6,7 +6,7 @@ engines under one app — you never leave the window.
 
 ## Open it
 
-1. Double-click **`Project Race Studio.bat`** once: a *Project Race Studio* icon appears on the Desktop.
+1. Double-click **`KaraHub.bat`** once: a *KaraHub* icon appears on the Desktop.
 2. After that, double-click the icon. Closing the window stops everything behind it.
 
 (First time on a new PC: run `engine\maker\setup.ps1` to build the Python environment, and put the
@@ -141,7 +141,7 @@ THE TABS
 ## Layout
 
 ```
-Project Race Studio.bat     double-click to open
+KaraHub.bat     double-click to open
 app/                        the app itself — one window over both engines
   studio.py                   the window (WebView2) + the bridge to Python
   race_jobs.py                the 制作 song list

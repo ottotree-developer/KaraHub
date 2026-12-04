@@ -1,5 +1,5 @@
 """
-Project Race Studio - the song list of Project Race 单曲, without its window.
+KaraHub - the song list of Project Race 单曲, without its window.
 
 Songs wait in a list and are made one after another by race.py (same settings as Project Race 单曲:
 1080p, Track 1 vocal / Track 2 instrumental, auto singer, opening card, ...). A finished song is put
