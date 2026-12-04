@@ -979,7 +979,14 @@ def split_units(line, vocab):
         units = _japanese_units(line)
     else:
         units, pos, pending = [], 0, ""
-        for a_, b_ in token_spans(line):
+        spans_ = list(token_spans(line))
+        if "*" in line and os.environ.get("RACE_MASKED", "1") == "1":
+            # censored words ("****", "f**k") are words too: their letters are hidden, the singing is not
+            for m_ in re.finditer(r"[\w'’]*\*[\w*'’]*", line):
+                a_, b_ = m_.span()
+                spans_ = [s_ for s_ in spans_ if s_[1] <= a_ or s_[0] >= b_] + [(a_, b_)]
+            spans_.sort()
+        for a_, b_ in spans_:
             between = line[pos:a_]
             if units:
                 units[-1]["disp"] += between
@@ -997,6 +1004,11 @@ def split_units(line, vocab):
             if nr:
                 u["reading"] = nr
         u["roman"] = romanize(u.get("reading", u["core"]), vocab)
+        if "*" in u["core"] and re.fullmatch(r"[\w*'’]+", u["core"]) and os.environ.get("RACE_MASKED", "1") == "1":
+            # a censored word ("****", "f**k") is still SUNG: it keeps its own place, matched to "anything"
+            # (the star) — joined to the word before it, the next words were pulled onto it and came early
+            # (ALEX WARREN - YARD SALE "All the **** that I tried to save": "that I" 0.6 s early)
+            u["roman"], u["masked"] = "*", True
         if not u["roman"]:
             if out:
                 out[-1]["disp"] += u["disp"]
@@ -1141,6 +1153,9 @@ class Aligner:
         import torch
         sc = []
         for s in sp:
+            if s.token >= self.em_ns.shape[2]:              # the star (a censored word): its own score
+                sc.append(float(torch.exp(torch.tensor(s.score))) if s.score <= 0 else float(s.score))
+                continue
             seg = self.em_ns[0, f0 + s.start:f0 + max(s.end, s.start + 1), s.token]
             sc.append(float(torch.exp(seg).mean()))
         return sum(sc) / len(sc)
@@ -1557,7 +1572,8 @@ class Aligner:
                 words.append("*")
                 index.append(None)
             for ui, u in enumerate(us):
-                words.append(u["roman"])
+                # a censored word: "anything" (star) when the timing AI has it, else a short neutral sound
+                words.append(u["roman"] if star or not u.get("masked") else "a")
                 index.append((li, ui))
         if star:
             words.append("*")
@@ -2849,7 +2865,7 @@ def fill_missing(lines, ids, al, v, work, lang, max_len=14, log=print):
     cur = al.rows(lines)
     st = judge(cur, v, max_len)
     changes, done = [], []
-    roman = lambda t: "".join(u["roman"] for u in al.split(t))
+    roman = lambda t: "".join(u["roman"] for u in al.split(t) if not u.get("masked"))
     for _ in range(6):
         # neighbouring stretches of unmatched singing belong together (one missing section)
         regions = []
