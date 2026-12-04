@@ -61,7 +61,8 @@ def _save_links(d):
 
 # ------------------------------------------------------------------ PolyKara's songs.csv and web server
 def _add_song(pk, sid, video, kas):
-    """The song's row in PolyKara's songs.csv (the MV on this computer), added once."""
+    """The song's row in PolyKara's songs.csv (the video the editor plays), added once; a row already there
+    gets the new video when it changed (a start cut off: the editor then plays the shorter video)."""
     path = pk / "songs.csv"
     text = path.read_text(encoding="utf-8-sig") if path.exists() else ""
     rows = list(csv.reader(io.StringIO(text)))
@@ -69,6 +70,16 @@ def _add_song(pk, sid, video, kas):
         raise RuntimeError(f"PolyKara songs.csv not found or empty: {path}")
     head = rows[0]
     if any(r and r[0] == sid for r in rows[1:]):
+        ui = head.index("url") if "url" in head else 1
+        want = str(Path(video).resolve())
+        changed = False
+        for r in rows[1:]:
+            if r and r[0] == sid and len(r) > ui and r[ui] != want:
+                r[ui], changed = want, True
+        if changed:
+            out = io.StringIO()
+            csv.writer(out, lineterminator="\n").writerows(rows)
+            path.write_text(out.getvalue(), encoding="utf-8")
         return
     parts = [p.strip() for p in re.split(r"\s+[-–]\s+", re.sub(r"\s*\((auto|edited)\)$", "", Path(kas).stem))]
     singer, song, lang = (parts + ["", "", ""])[:3] if len(parts) >= 3 else ("", Path(kas).stem, "")
@@ -109,10 +120,13 @@ def ensure_server(pk, port):
 
 
 # ------------------------------------------------------------------ 1. open
-def open_in_polykara(video, kas, browser=True):
-    """Opens the song in PolyKara's subtitle editor. Returns (song id, url, note)."""
+def open_in_polykara(video, kas, browser=True, media=None):
+    """Opens the song in PolyKara's subtitle editor. Returns (song id, url, note).
+    media: the video the editor plays when it is not the MV itself — Project Race's "(无字幕)" video when the
+    MV's start was cut off, so the editor's timeline is the .kas's. `video` stays the MV (for remakes)."""
     pk, port = config()
     video, kas = Path(video), Path(kas)
+    media = Path(media) if media else None
     sid = song_id(kas)
     lyr = pk / "work" / "lyrics"
     lyr.mkdir(parents=True, exist_ok=True)
@@ -126,10 +140,13 @@ def open_in_polykara(video, kas, browser=True):
         note = "PolyKara 里还有上次改好、还没拿回来的 timing，继续用它。"
     else:
         shutil.copyfile(kas, dst)
-    _add_song(pk, sid, video, kas)
-    links[sid] = {**old, "video": str(video.resolve()), "kas": str(kas.resolve()), "given": dst.stat().st_mtime}
+    if media is None and old.get("media") and Path(old["media"]).exists() and old.get("video") == str(video.resolve()):
+        media = Path(old["media"])                     # opened again: still the shorter video
+    _add_song(pk, sid, media or video, kas)
+    links[sid] = {**old, "video": str(video.resolve()), "kas": str(kas.resolve()), "given": dst.stat().st_mtime,
+                  "media": str(media.resolve()) if media else ""}
     _save_links(links)
-    make_wave_audio(pk, sid, video, kas)
+    make_wave_audio(pk, sid, media or video, kas)
     ensure_server(pk, port)
     url = f"http://127.0.0.1:{port}/#song={sid}"
     if browser:

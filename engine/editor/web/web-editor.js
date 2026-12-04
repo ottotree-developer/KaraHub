@@ -1997,10 +1997,35 @@ async function openLyricsFile() {
   try {
     const { path } = await upload(file, false);
     const value = await engine("import_lyrics", { path });
+    // Studio: an LRC with only line times (or lyrics with no times) -> Project Race times every word
+    const studio = window.pywebview && window.pywebview.api;
+    const wordTimed = value.lines.some((line) => line.tokens.filter(timed).length >= 2);
+    if (studio && s.info && !wordTimed && /\.(lrc|txt)$/i.test(file.name) &&
+        (await confirmBox(`${file.name} 只有每一行的时间（或没有时间）。\n\n要用 Project Race 逐字对时间吗？\n（LRC 的时间当参考，跟歌声核对过；作词 / 作曲行和翻译行会去掉。用过 AI 的歌大约 20–60 秒。）`))) {
+      await wordTimeFile(path, file.name);
+      return;
+    }
     replaceLines(value.lines);
     applySingerLabels(true);
     $("e-source").textContent = `Lyrics: ${value.label}`;
   } catch (error) { warn(error.message); }
+}
+/** Project Race times every word of lyrics that have only line times (Studio). */
+async function wordTimeFile(path, name) {
+  const studio = window.pywebview.api, sid = s.sid;
+  setStatus(`Project Race 正在逐字对时间：${name}…`);
+  logLine(`— Project Race 逐字对时间：${name} —`);
+  const r = await studio.word_time(sid, path);
+  setStatus("");
+  if (!r || r.error) return warn((r && r.error) || "对时间失败");
+  for (const n of r.notes || []) logLine(n);
+  const value = await engine("import_lyrics", { path: r.kas });
+  if (s.sid !== sid) return;
+  normalizeSingers(value.lines);
+  replaceLines(value.lines);
+  $("e-source").textContent = `Lyrics: ${name}，Project Race 逐字对好（还没存）`;
+  const words = value.lines.reduce((n, l) => n + l.tokens.filter(timed).length, 0);
+  setStatus(`逐字对好了：${value.lines.length} 行、${words} 个字。看一下，按 Save 存，或 Ctrl+Z 还原。`);
 }
 async function readings() {
   let value;

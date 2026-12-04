@@ -121,7 +121,8 @@ def guess_card(video, lyr):
 
 
 def find_pair(folder):
-    """A song folder -> (video, lyrics): the biggest video that is not a karaoke one; a fixed .kas beats the .txt."""
+    """A song folder -> (video, lyrics): the biggest video that is not a karaoke one; lyrics: a .txt, else an
+    .lrc (Studio, Dec 2026), else the .kas (a finished song)."""
     folder = Path(folder)
     vids = [p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in VIDEO_EXT
             and not re.search(r" karaoke|\(无字幕\)", p.stem)]
@@ -129,10 +130,11 @@ def find_pair(folder):
         return None, None
     v = max(vids, key=lambda p: p.stat().st_size)
     kas = sorted(folder.glob("*.kas"), key=lambda p: p.stat().st_mtime, reverse=True)
-    txts = [p for p in folder.glob("*.txt") if not re.search(r"karaoke check|lyrics used|制作记录|log", p.name, re.I)]
-    if txts:
-        same = [p for p in txts if p.stem == v.stem]
-        return v, (same[0] if same else max(txts, key=lambda p: p.stat().st_size))
+    for ext in ("*.txt", "*.lrc"):
+        lyr = [p for p in folder.glob(ext) if not re.search(r"karaoke check|lyrics used|制作记录|log", p.name, re.I)]
+        if lyr:
+            same = [p for p in lyr if p.stem == v.stem]
+            return v, (same[0] if same else max(lyr, key=lambda p: p.stat().st_size))
     return v, (kas[0] if kas else None)
 
 

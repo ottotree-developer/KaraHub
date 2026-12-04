@@ -125,6 +125,7 @@ def token_spans(line):
 
 CREDIT_RE = re.compile(
     r"^\s*(作词|作詞|作曲|编曲|編曲|制作人?|製作人?|监制|監製|演唱|原唱|词|詞|曲|和声|和聲|混音|"
+    r"歌名|歌曲名[称稱]?|歌曲|歌手|专辑|專輯|"
     r"lyrics?|lyricist|lyrics by|composer|composed by|music( by)?|written by|arrange[dr]?( by)?|"
     r"producer|produced by|singer|penulis lirik|lirik|komposer|gubahan|penyanyi)\s*[:：/]", re.I)
 LABEL_RE = re.compile(
@@ -175,15 +176,186 @@ def censor_lines(L):
     return L, n
 
 
+def read_text(path):
+    """A lyrics file as text: UTF-8 / UTF-16, or GBK / Big5 as LRC files from Chinese sites often are.
+    None when it cannot be read."""
+    raw = Path(path).read_bytes()
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return raw.decode("utf-16")
+    for enc in ("utf-8-sig", "gb18030", "big5"):
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return None
+
+
+LRC_TIME_RE = re.compile(r"\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]")
+
+
+def _name_tokens(s):
+    """Words of a title / singer, for comparing: lower case, simplified Chinese, one token per Chinese
+    character, what is in brackets kept apart."""
+    try:
+        from opencc import OpenCC
+        s = OpenCC("t2s").convert(s)
+    except Exception:
+        pass
+    # accents off (ADÉLA = adela), Thai / Tamil words as whole runs
+    s = "".join(c for c in unicodedata.normalize("NFKD", s.lower()) if not unicodedata.combining(c))
+    s = unicodedata.normalize("NFC", s)
+    return re.findall(r"[a-z0-9]+|[฀-๿]+|[஀-௿]+|[぀-ヿ㐀-鿿가-힯]", s)
+
+
+# words a title row can have that are neither title nor singer
+TITLE_FILLER = {"explicit", "feat", "ft", "featuring", "official", "music", "video", "mv", "live", "remix", "version",
+                "ver", "audio", "lyrics", "lyric", "edit", "radio", "clean", "acoustic", "拼", "音", "华", "语", "英",
+                "x", "with", "and", "the", "演", "唱", "歌", "词"}
+
+
+def is_title_row(s, names):
+    """Is this LRC row only the song's name and singer ("CAN'T SAY (Explicit) - Travis Scott", "The Good Life -
+    Weezer (威瑟乐队)", "飞瀑而下 - 孙燕姿")? names: the LRC's [ti:] / [ar:] / [al:] and the file name. Such a row
+    is put at 0:00 by lyric sites; it is not sung."""
+    known = set()
+    for n in names:
+        known.update(_name_tokens(n or ""))
+    if not known:
+        return False
+    toks = _name_tokens(re.sub(r"[(（\[【][^)）\]】]*[)）\]】]", " ", s))      # (Explicit) (威瑟乐队) left out
+    toks = [t for t in toks if t not in TITLE_FILLER or t in known]
+    if not toks:
+        return False
+    hit = sum(t in known for t in toks)
+    # "歌名 - 歌手" always has the dash ("求真(…)-周深" without spaces too): a first sung line that is just
+    # the title ("The good life") stays
+    return bool(re.search(r"[-–—]", s)) and hit >= 2 and hit / len(toks) >= 0.85
+
+
+def lrc_rows(text, file_name=""):
+    """An LRC file's sung rows in time order: [(seconds, text)]. A row with several time tags
+    ("[00:30.10][01:45.20]chorus", how LRC writes a repeat) comes once per tag; word tags (<00:12.34>,
+    [00:12.34] inside a row) and tags like [ti:…] / [offset:…] are left out; a second row under the
+    same time in another script (a translation) is left out. None when the text is not an LRC."""
+    rows, n_timed, off = [], 0, 0.0
+    m = re.search(r"\[offset:\s*([+-]?\d+)\s*\]", text, re.I)
+    if m:
+        off = int(m.group(1)) / 1000.0
+    for line in text.splitlines():
+        tags, rest = [], line.strip()
+        while True:
+            m = LRC_TIME_RE.match(rest)
+            if not m:
+                break
+            tags.append(int(m.group(1)) * 60 + float(m.group(2).replace(":", ".")))
+            rest = rest[m.end():].lstrip()
+        if not tags:
+            continue
+        n_timed += 1
+        rest = re.sub(r"<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>", "", rest)          # word times (enhanced LRC)
+        rest = LRC_TIME_RE.sub("", rest).strip()
+        if not rest:
+            continue                                                             # an instrumental marker
+        for t in tags:
+            rows.append((max(0.0, t - off), rest))
+    if n_timed < 3:
+        return None
+    rows.sort(key=lambda r: r[0])
+    # the song's name and singer as the first row(s) (lyric sites put "歌名 - 歌手" at 0:00): not sung
+    names = [m.group(1) for m in re.finditer(r"\[(?:ti|ar|al)\s*:\s*([^\]]*)\]", text, re.I)]
+    if file_name:
+        names += [p for p in re.split(r"\s+-\s+", file_name) if p.strip()]
+    # ... and the info block lyric sites put before the song: "专辑名称：…", "吉他：…", "项目统筹：…",
+    # "shi :…" (a romanized 詞). Only at the very start; singer marks (男：/ 女：/ 合：) stay.
+    info = re.compile(r"^\s*([^\s：:]{1,12}|[A-Za-z][A-Za-z ./&]{0,24})\s*(：|\s:)\s*\S")
+    singer_mark = re.compile(r"^\s*[(（]?\s*(男|女|合|男女|男\+女|all|both|m|f)\s*[)）]?\s*[：:]", re.I)
+    while rows and len(rows) > 3 and (is_title_row(rows[0][1], names)
+                                      or (info.match(rows[0][1]) and not singer_mark.match(rows[0][1]))):
+        rows = rows[1:]
+    # the LRC's own romanization is never used: Project Race makes its own (Studio, Dec 2026)
+    rows = [(t, strip_rom_brackets(s)) for t, s in rows]                         # 君の声 (kimi no koe)
+    script = lambda s: "han" if HAN_RE.search(s) else ("latin" if re.search(r"[A-Za-z]", s) else "other")
+    out = []
+    for t, s in rows:
+        if out and abs(out[-1][0] - t) < 0.01 and script(out[-1][1]) != script(s):
+            continue                                                             # a translation / romanization under it
+        if out and not native_script(s) and native_script(out[-1][1]) and t - out[-1][0] < 15 \
+                and looks_like_rom(s, out[-1][1]):
+            continue                                                             # its romanization, with a time of its own
+        out.append((t, s))
+    return out
+
+
+def native_script(s):
+    """True when a lyric line is written in a script that gets a romanization (Chinese, Japanese, Korean, Thai,
+    Tamil), not in Latin letters."""
+    return bool(HAN_RE.search(s) or KANA_RE.search(s) or HANGUL_RE.search(s) or THAI_RE.search(s) or TAMIL_RE.search(s))
+
+
+def own_rom(s):
+    """Project Race's own romanizations of a line (letters only, for comparing): [] when it has none. A line
+    of kanji / hanzi only gets both the Japanese reading and the pinyin (which one it is cannot be told)."""
+    out = []
+
+    def ja():
+        global _kakasi
+        if _kakasi is None:
+            import pykakasi
+            _kakasi = pykakasi.kakasi()
+        return " ".join(p["hepburn"] for p in _kakasi.convert(s))
+    try:
+        if KANA_RE.search(s):
+            out.append(ja())
+        elif HANGUL_RE.search(s):
+            out.append(" ".join(korean_rr(c) or c for c in s))
+        elif THAI_RE.search(s):
+            out.append(" ".join(thai_rom(x) for x in thai_syllables(s)))
+        elif TAMIL_RE.search(s):
+            out.append(" ".join(tamil_rom(x) for x in s.split()))
+        elif HAN_RE.search(s):
+            out.append(" ".join(p for p in line_pinyin(s) if p))
+            try:
+                out.append(ja())
+            except Exception:
+                pass
+    except Exception:
+        pass
+    # tone marks off (gēn wǒ -> gen wo), and the line's own Latin words kept in place (跟我一起HIGH)
+    plain = lambda r: re.sub(r"[^a-z]", "", "".join(c for c in unicodedata.normalize("NFKD", r.lower())
+                                                    if not unicodedata.combining(c)))
+    latin = re.sub(r"[^a-z]", "", s.lower())
+    return [plain(r) + latin for r in out if r]
+
+
+def looks_like_rom(latin, src):
+    """Is this Latin-letter text a romanization of src (sounds like Project Race's own, at least 60 %)?"""
+    from difflib import SequenceMatcher
+    a = re.sub(r"[^a-z]", "", latin.lower())
+    if len(a) < 2:
+        return False
+    return any(SequenceMatcher(None, a, b, autojunk=False).ratio() >= 0.6 for b in own_rom(src))
+
+
+def strip_rom_brackets(s):
+    """'君の声 (kimi no koe)' -> '君の声': a bracketed romanization after a line in another script goes."""
+    if not native_script(s):
+        return s
+    m = re.search(r"\s*[（(\[]\s*([A-Za-z][A-Za-z\s'’\-.,!?]*)\s*[)）\]]\s*$", s)
+    if m and looks_like_rom(m.group(1), s[:m.start()]):
+        return s[:m.start()].rstrip()
+    return s
+
+
 def read_credits(path):
     """Composer / lyricist from credit lines at the top of a lyrics file ("作词：…", "Composer: …",
-    "Lirik: …"), for the opening card."""
+    "Lirik: …"), for the opening card. LRC time tags in front of them are fine."""
     try:
-        text = Path(path).read_bytes().decode("utf-8-sig", errors="ignore")
+        text = read_text(path) or ""
     except Exception:
         return {}
     got = {}
     for l in text.splitlines()[:40]:
+        l = LRC_TIME_RE.sub("", l)
         m = re.match(r"^\s*(作词|作詞|词|詞|lyrics?( by)?|lyricist|lirik|penulis lirik|作曲|曲|composer|composed by|"
                      r"music( by)?|komposer|gubahan)\s*[:：/]\s*(.+?)\s*$", l, re.I)
         if not m:
@@ -449,21 +621,22 @@ def review_card(a):
 
 
 def read_lyrics(path):
-    raw = Path(path).read_bytes()
-    text = None
-    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
-        text = raw.decode("utf-16")
-    else:
-        for enc in ("utf-8-sig", "gb18030", "big5"):
-            try:
-                text = raw.decode(enc)
-                break
-            except UnicodeDecodeError:
-                continue
+    text = read_text(path)
     if text is None:
         sys.exit("✖ Couldn't read the lyrics file. Save it as UTF-8 text and try again.")
+    # an LRC (from KuGou, NetEase, QQ Music, LRCLIB…): its rows in time order, a repeated chorus written
+    # with two time tags becomes two rows
+    global LRC_TIMES
+    LRC_TIMES = None
+    lrc = lrc_rows(text, Path(path).stem)
+    times = []
+    if lrc:
+        text = "\n".join(s for _, s in lrc)
+        if Path(path).suffix.lower() == ".lrc" or len(lrc) >= 5:
+            print(f"  LRC lyrics: {len(lrc)} timed rows read (in time order, repeats written out)")
     lines, repeats = [], []
-    for l in text.splitlines():
+    for k, l in enumerate(text.splitlines()):
+        t_lrc = lrc[k][0] if lrc and k < len(lrc) else None
         l = re.sub(r"\[\d+:\d+(?:[.:]\d+)?\]", "", l).strip()      # drop LRC timestamps
         # apostrophe look-alikes copied from websites (It′s, it´s, itʼs) -> a real apostrophe, so "It′s"
         # stays one word on screen and for the AI
@@ -471,6 +644,10 @@ def read_lyrics(path):
         if l.startswith("#"):                                       # notes, e.g. in "... lyrics used.txt"
             continue
         if not l or CREDIT_RE.match(l) or LABEL_RE.match(l) or re.fullmatch(r"[\[【][^\]】]*[\]】]", l):
+            continue
+        # "Halsey：" / "Big Sean:" alone on a row: who sings the next part (a singer of this song), not sung
+        m_ = re.fullmatch(r"[\[(（【]?\s*([^：:\])）】]{1,30}?)\s*[\])）】]?\s*[：:]", l)
+        if m_ and set(_name_tokens(m_.group(1))) <= set(_name_tokens(Path(path).stem)):
             continue
         if REPEAT_RE.search(l):
             repeats.append(l)
@@ -480,8 +657,15 @@ def read_lyrics(path):
             if not has_words(l) or LABEL_RE.match(l):
                 continue
         lines.append(l)
+        times.append(t_lrc)
+    # a .txt that starts with "歌手 - 歌名" (copied from a lyrics site): that row is not sung
+    if not lrc and len(lines) > 3 and is_title_row(lines[0], re.split(r"\s+-\s+", Path(path).stem)):
+        print(f"  Left out the first row (the song's name, not sung): {lines[0]}")
+        lines, times = lines[1:], times[1:]
     if not lines:
         sys.exit("✖ The lyrics file is empty.")
+    if lrc and all(t is not None for t in times):
+        LRC_TIMES = list(zip(lines, times))           # each row with when the LRC says it is sung
     if repeats:
         print("\n⚠ These lyric rows mention a repeat. Sections that are sung again must be written out in full,")
         print("  otherwise the timing after them will be wrong:")
@@ -491,6 +675,33 @@ def read_lyrics(path):
 
 
 JAPANESE = False          # set by align() when the lyrics contain kana
+LRC_TIMES = None          # [(row, seconds)] when the lyrics came from an LRC (set by read_lyrics)
+
+
+def lrc_times_for(lines):
+    """The LRC time of each of these lines, or None for a line that has none: the LRC's own rows keep their
+    time; a row split into screen lines gives its time to the first part only; a row put in again (a
+    repeat filled in) takes the time of the same row's next unused LRC time. None when they don't fit."""
+    if not LRC_TIMES:
+        return None
+    rows = list(LRC_TIMES)
+    out, k, rest = [], 0, ""
+    norm = lambda s: re.sub(r"\s+", " ", s).strip()
+    for l in lines:
+        nl = norm(l)
+        if rest and rest.startswith(nl):                  # the next part of a row split for the screen
+            out.append(None)
+            rest = norm(rest[len(nl):])
+            continue
+        rest = ""
+        j = next((j for j in range(k, min(len(rows), k + 4)) if norm(rows[j][0]).startswith(nl)), None)
+        if j is None:
+            out.append(None)
+            continue
+        out.append(rows[j][1])
+        rest = norm(norm(rows[j][0])[len(nl):])
+        k = j + 1
+    return out if sum(1 for t in out if t is not None) >= max(4, 0.5 * len(lines)) else None
 STAR = os.environ.get("RACE_STAR", "1") == "1"   # alignment with room for singing not in the lyrics
 
 
@@ -627,6 +838,139 @@ def number_reading(core, line):
     if m.group(2) == "s":                              # the 90s
         w = w[:-1] + "ies" if w.endswith("y") else w + "s"
     return w
+
+
+# ---- syllables inside a word, so the wipe follows the voice (Studio, Dec 2026): "gembira" sung gem-bi-raaaa
+# is wiped gem, bi, then ra held, not evenly over the whole word (which was still on "gem" during "bi")
+_SYL_VOW = set("aeiouáàâäéèêëíìîïóòôöúùûüy")
+_SYL_DIGRAPHS = ("ng", "ny", "sy", "kh", "gh", "sh", "ch", "th", "ph", "wh")
+
+
+def syllable_starts(s):
+    """Where each syllable of a word in Latin letters starts (indices into s, lower case): gembira -> [0, 3, 5]
+    (gem | bi | ra), dengar -> [0, 2] (de | ngar), love -> [0] (a final silent e is not a syllable)."""
+    s = s.lower()
+    vow = [c in _SYL_VOW and not (c == "y" and (k == 0 or (k + 1 < len(s) and s[k + 1] in _SYL_VOW)))
+           for k, c in enumerate(s)]
+    nuclei, k = [], 0
+    while k < len(s):
+        if vow[k]:
+            j = k
+            while j < len(s) and vow[j]:
+                j += 1
+            nuclei.append((k, j))
+            k = j
+        else:
+            k += 1
+    # English final silent e (love, time, make): not a syllable of its own
+    if len(nuclei) >= 2 and nuclei[-1] == (len(s) - 1, len(s)) and s[-1] == "e" and len(s) > 3 \
+            and not vow[len(s) - 2] and s[-2] != "l":
+        nuclei.pop()
+    if len(nuclei) < 2:
+        return [0]
+    starts = [0]
+    for (a0, a1), (b0, b1) in zip(nuclei, nuclei[1:]):
+        cons = s[a1:b0]
+        if not cons:
+            starts.append(b0)                                  # two vowels apart (se-ra-u)
+        elif len(cons) == 1:
+            starts.append(b0 - 1)                              # bi | ra
+        elif cons[-2:] in _SYL_DIGRAPHS:
+            starts.append(b0 - 2)                              # de | ngar
+        else:
+            starts.append(b0 - 1)                              # gem | bi
+    return starts
+
+
+def syllable_pieces_text(text):
+    """A displayed word cut into its syllables, keeping every character (spaces / marks stay on the piece
+    beside them): 'gembira ' -> ['gem', 'bi', 'ra ']. [text] when it is one syllable or not Latin letters."""
+    letters = [(k, c) for k, c in enumerate(text) if c.isalpha()]
+    if len(letters) < 3 or not all(ord(c) < 0x250 for _, c in letters):
+        return [text]
+    st = syllable_starts("".join(c for _, c in letters))
+    if len(st) < 2:
+        return [text]
+    cuts = [letters[i][0] for i in st[1:]]
+    out, prev = [], 0
+    for c in cuts:
+        out.append(text[prev:c])
+        prev = c
+    out.append(text[prev:])
+    return out
+
+
+def syllable_fracs(roman, spans, ratio):
+    """From the timing AI's letter-by-letter spans of a word: how many seconds after the word's start each
+    syllable after the first begins. In seconds, not shares, so a word whose end is held longer later (to
+    the next word) gives that extra time to its last syllable, where the note is held. None when the word
+    has one syllable or the letters don't match."""
+    if not roman or len(spans) != len(roman) or not re.fullmatch(r"[a-z']+", roman):
+        return None
+    letters = [(k, c) for k, c in enumerate(roman) if c.isalpha()]
+    st = syllable_starts("".join(c for _, c in letters))
+    if len(st) < 2:
+        return None
+    a = spans[0].start
+    if spans[-1].end - a < 3:
+        return None
+    return [round((spans[letters[i][0]].start - a) * ratio, 3) for i in st[1:]]
+
+
+def syllable_pieces(w):
+    """[(piece, start, end)] of a timed word whose syllables the timing AI placed (see syllable_fracs), or
+    None. The pieces follow the voice: a held last syllable gets the long time."""
+    fr = w.get("syloff")
+    if not fr or os.environ.get("RACE_SYLLABLES", "1") != "1":
+        return None
+    pcs = syllable_pieces_text(w["text"])
+    if len(pcs) != len(fr) + 1:
+        return None
+    s, e = w["start"], w["end"]
+    b = [s] + [s + o for o in fr] + [e]
+    if any(b[k + 1] <= b[k] + 0.02 for k in range(len(b) - 1)):
+        return None
+    return [(p, b[k], b[k + 1]) for k, p in enumerate(pcs)]
+
+
+def held_syllable(pcs, min_s=0.6, ratio=2.0):
+    """Is one syllable held much longer than the others (a long note: gem-bi-raaaa)?"""
+    if not pcs or len(pcs) < 2:
+        return False
+    d = [e - s for _, s, e in pcs]
+    m = max(d)
+    rest = (sum(d) - m) / (len(d) - 1)
+    return m >= min_s and m >= ratio * max(rest, 0.05)
+
+
+def fit_held_ends(L, min_cut=0.15):
+    """A word whose LAST syllable is a long note (gembi-raaaa): the .kas wipes a word evenly from its start to
+    its end, so a long end makes the start late (still on "gem" while "bi" is sung). The start matters more:
+    the word ends where an even wipe reaches the last syllable just as it is sung, and the held note is not
+    drawn out (the team's rule, Dec 2026). A long note in the middle of a word is left alone (cutting the end
+    would make the syllables after it early). Returns (lines, how many words)."""
+    n = 0
+    out = []
+    for l in L:
+        ws = []
+        for w in l["words"]:
+            pcs = syllable_pieces(w)
+            if pcs and len(pcs) >= 2:
+                d = [e - s for _, s, e in pcs]
+                if d[-1] == max(d) and held_syllable(pcs):
+                    word = w["text"].rstrip()
+                    before = len("".join(p for p, _, _ in pcs[:-1]))
+                    frac = before / max(1, len(word))
+                    if 0 < frac < 1:
+                        new_end = w["start"] + (pcs[-1][1] - w["start"]) / frac
+                        new_end = max(new_end, pcs[-1][1] + 0.12)
+                        if new_end < w["end"] - min_cut:
+                            w = dict(w, end=round(new_end, 3))
+                            n += 1
+            ws.append(w)
+        # the LINE stays on screen for the whole held note (only the word's wipe finishes sooner)
+        out.append(dict(l, words=ws))
+    return out, n
 
 
 def split_units(line, vocab):
@@ -857,6 +1201,15 @@ class Aligner:
                 raise
             except Exception as ex:                    # never lose the plain result over a check
                 print(f"  (listening check skipped: {ex})")
+        T_ = lrc_times_for(lines) if LRC_TIMES and os.environ.get("RACE_LRC", "1") == "1" else None
+        if T_:
+            try:
+                res = self.lrc_fix(lines, res, T_)
+            except ValueError:
+                raise
+            except Exception as ex:
+                print(f"  (LRC time check skipped: {ex})")
+        if getattr(self, "heard", None):
             if os.environ.get("RACE_ENDCHECK", "1") == "1":
                 try:
                     res = self.row_end_fix(lines, res)
@@ -865,6 +1218,105 @@ class Aligner:
                 except Exception as ex:
                     print(f"  (line-end check skipped: {ex})")
         return res
+
+    lrc_notes = []                                     # [(LRC time, row, where it is sung)] where they disagree
+
+    def _heard_share(self, text, a, b):
+        """How much of a row the listening AI heard between a and b (0-1), or None without it."""
+        from difflib import SequenceMatcher
+        H = getattr(self, "heard", None)
+        keys = anchor_keys(text)
+        if not H or not keys:
+            return None
+        hk = [k for h in H if a - 0.5 <= h[1] <= b + 0.5 for k in anchor_keys(h[0])]
+        sm = SequenceMatcher(None, keys, hk, autojunk=False)
+        return sum(m.size for m in sm.get_matching_blocks()) / len(keys)
+
+    def _lrc_better(self, text, old, new):
+        """Is the row placed by its LRC time (new) at least as good as where the matching put it (old)?"""
+        sc = lambda r: sum(w.get("score", 0) for w in r["words"]) / max(1, len(r["words"]))
+        if sc(new) < sc(old) - 0.05:
+            return False
+        h_old = self._heard_share(text, old["words"][0]["start"], old["words"][-1]["end"])
+        h_new = self._heard_share(text, new["words"][0]["start"], new["words"][-1]["end"])
+        if h_old is not None and h_new is not None and h_new < h_old:
+            return False
+        return True
+
+    def lrc_fix(self, lines, res, T):
+        """The lyrics came from an LRC, which says when each row is sung (Studio, Dec 2026). First the
+        shift between the LRC and this video is found (the median difference: an MV often has a longer
+        intro than the audio the LRC was timed to). A row more than RACE_LRC_S (1.5 s) from its LRC time
+        (+ shift) is matched again inside its own LRC time window (DIIV - DARE ME: the outro "Who might"
+        repeats had been squeezed 10-25 s early). An LRC that does not fit this video is not used."""
+        import statistics
+        starts = {r["row"]: r["words"][0]["start"] for r in res if r.get("words")}
+        diffs = [starts[ri] - T[ri] for ri in starts if T[ri] is not None]
+        if len(diffs) < 4:
+            return res
+        off = statistics.median(diffs)
+        fit = sum(1 for d in diffs if abs(d - off) <= 1.0) / len(diffs)
+        if fit < 0.4:
+            if not getattr(self, "_lrc_told", False):
+                print(f"  LRC times don't fit this video (only {fit:.0%} of rows near them) — not used")
+                self._lrc_told = True
+            return res
+        lim = float(os.environ.get("RACE_LRC_S", "1.5"))
+        n = len(lines)
+        # rows without an LRC time of their own (the 2nd part of a row split for the screen) are not judged
+        bad = {ri for ri in range(n) if T[ri] is not None and (ri not in starts or abs(starts[ri] - (T[ri] + off)) > lim)}
+        # the window of a bad row runs to the next row that has an LRC time
+        nxt_t = [None] * n
+        later = None
+        for ri in range(n - 1, -1, -1):
+            nxt_t[ri] = later
+            if T[ri] is not None:
+                later = T[ri]
+        if not bad:
+            return res
+        by = {r["row"]: r for r in res}
+        end = self.em.shape[1] * self.ratio
+        out, fixed = [], 0
+        for ri in range(n):
+            if ri not in bad:
+                if ri in by:
+                    out.append(by[ri])
+                continue
+            prev_end = out[-1]["words"][-1]["end"] if out and out[-1]["words"] else 0.0
+            t0 = max(prev_end, T[ri] + off - 0.8)
+            # up to the next row's LRC time; never past the next row that is already right
+            nxt = next((j for j in range(ri + 1, n) if j not in bad and j in starts), None)
+            t1 = nxt_t[ri] + off - 0.05 if nxt_t[ri] is not None else min(end, T[ri] + off + 10.0)
+            if nxt is not None and nxt == ri + 1:
+                t1 = min(t1, starts[nxt] - 0.05)
+            t1 = min(t1, end)
+            part = []
+            if t1 - t0 > 0.3:
+                try:
+                    part = self.align_window([lines[ri]], t0, t1)
+                except Exception:
+                    part = []
+            # the LRC is only a guide: the move is kept only when the singing agrees with it (the timing AI is
+            # at least as sure there, and the listening AI heard at least as many of the row's words there);
+            # otherwise the row stays where it is sung and the LRC time is reported as doubtful
+            if part and part[0]["words"]:
+                part[0]["row"] = ri
+                old = by.get(ri)
+                if old is None or self._lrc_better(lines[ri], old, part[0]):
+                    out.append(part[0])
+                    fixed += 1
+                else:
+                    out.append(old)
+                    note = (T[ri] + off, lines[ri], old["words"][0]["start"])
+                    if note[1] not in {n_[1] for n_ in self.lrc_notes if abs(n_[0] - note[0]) < 0.5}:
+                        self.lrc_notes.append(note)
+            elif ri in by:
+                out.append(by[ri])
+        if fixed and not getattr(self, "_lrc_said", False):
+            print(f"  LRC times: video is {off:+.1f} s from the LRC; {fixed} row(s) more than {lim:g} s from their "
+                  f"LRC time matched again there")
+            self._lrc_said = True
+        return out
 
     def row_end_fix(self, lines, res):
         """Second opinion on where each row ENDS (Project Race Studio, Dec 2026). The start check above only
@@ -1124,10 +1576,14 @@ class Aligner:
                 continue
             li, ui = ix
             u = per_line[li][ui]
-            result[li]["words"].append({
+            wd_ = {
                 "text": u["disp"], "start": off + sp[0].start * self.ratio, "end": off + sp[-1].end * self.ratio,
                 "score": self.span_score(sp, f0),
-            })
+            }
+            fr_ = syllable_fracs(u["roman"], sp, self.ratio)   # where its syllables begin: the wipe follows the voice
+            if fr_ and len(syllable_pieces_text(u["disp"])) == len(fr_) + 1:
+                wd_["syloff"] = fr_
+            result[li]["words"].append(wd_)
         return [r for r in result if r["words"]]
 
 
@@ -1210,6 +1666,7 @@ def align(lines, vocals, work, device, lang=None):
     em, ratio = get_emission(vocals, work, device)
     al = Aligner(em, ratio)
     al.heard = None
+    al.lrc_notes = []
     if os.environ.get("RACE_ANCHOR", "1") == "1":
         try:
             al.heard = heard_keys(work, lang)
@@ -2683,6 +3140,47 @@ def finish_timing(lines, offset):
     return lines
 
 
+def ease_short_lines(lines, min_line=0.8, per_word=0.22):
+    """Lines the AI could not really place (backing vocals, "Ooooh", quick ad-libs) came out squeezed into a
+    tenth of a second: in 卡拉字幕精灵 the wipe then seems not to move at all (ADÉLA - SUPERSCAR "Ooooh"
+    0.12 s). Such a line gets a sensible length: first from the free time before it, then after it, then a
+    little of the previous line's held last word; its words keep their order and proportions."""
+    import copy
+    lines = copy.deepcopy(lines)
+    fixed = 0
+    for i, L in enumerate(lines):
+        W = L.get("words") or []
+        if not W:
+            continue
+        s0, e0 = W[0]["start"], W[-1]["end"]
+        d = e0 - s0
+        n = len(W)
+        want = max(min_line, per_word * n)
+        if d >= 0.5 and d / n >= 0.12:
+            continue                                   # a normal line
+        need = want - d
+        prev = lines[i - 1]["words"] if i and lines[i - 1].get("words") else None
+        nxt = lines[i + 1]["words"][0]["start"] if i + 1 < len(lines) and lines[i + 1].get("words") else e0 + 5.0
+        lo = (prev[-1]["end"] + 0.05) if prev else 0.0
+        # the start the AI heard is kept where it can be: the line first runs on into free time after it,
+        # then starts earlier only into free time before it (never taken from a neighbour line: quick
+        # shouted words like "Stop / Pose / Drop" would then come too early)
+        e = e0 + max(0.0, min(need, nxt - 0.05 - e0))
+        need -= e - e0
+        s = min(s0, max(lo, s0 - max(0.0, need)))
+        if e - s <= d + 0.05:
+            continue
+        k = (e - s) / max(d, 1e-3)
+        for w in W:
+            w["start"] = s + (w["start"] - s0) * k if d > 1e-3 else s + (e - s) * W.index(w) / n
+            w["end"] = s + (w["end"] - s0) * k if d > 1e-3 else s + (e - s) * (W.index(w) + 1) / n
+        L["start"], L["end"] = W[0]["start"], W[-1]["end"]
+        fixed += 1
+    if fixed:
+        print(f"  {fixed} squeezed line(s) (backing vocals, ad-libs) given time to sing")
+    return lines
+
+
 def voice_ends(lines, work, off, thr=-8.0, gapmin=0.15, pad=0.1, minlen=0.15):
     """End each word where the singer's voice drops away, as the team does by hand (CINTANYA AKU:
     the team leave a natural gap after a held word; AYRA STARR "baby", "insanity": the last word of a
@@ -3135,6 +3633,11 @@ def handbook_font(group):
             if p.exists():
                 return p
         return None
+    if group in ("asian_trad", "asian_ja"):
+        # 粤语 / 闽南语 / 日语: a Traditional (繁体) font — 方正细圆繁体, else Microsoft JhengHei
+        p = trad_font()[1]
+        if p:
+            return p
     found = {}
     try:
         import winreg
@@ -3178,9 +3681,8 @@ def lyric_font(group, text):
     Tamil): then a Windows font that has them. Measuring and drawing with the same font keeps the
     colour wipe and the pinyin / romaji exactly over the letters."""
     from fontTools.ttLib import TTFont
-    if KANA_RE.search(text) and Path("C:/Windows/Fonts/msyh.ttc").exists():
-        # Japanese: the team's .kas uses Calibri, which SAYATOO shows with Windows' Microsoft YaHei for the
-        # kana and kanji (thin letters, as in the finished BoA video), so the video uses that too
+    if KANA_RE.search(text) and group != "asian_ja" and Path("C:/Windows/Fonts/msyh.ttc").exists():
+        # (Japanese now has its own group with a Traditional font; this is only for kana in another group)
         return Path("C:/Windows/Fonts/msyh.ttc")
     need = {ord(c) for c in text if not c.isspace() and unicodedata.category(c)[0] in "LM"}
 
@@ -3743,11 +4245,15 @@ def build_ass(lines, W, H, fam, meas, a):
             x0 += lab_w                                    # the sung words (and pinyin) start after the label
             cx = x0
             for j, wd in enumerate(L["words"]):
-                cx += meas.width(wd["text"], fs) * sc / 100
-                xe = cx + (pad if j == len(L["words"]) - 1 else 0)
-                t1 = max(0, int(round((wd["start"] - d) * 1000)))
-                t2 = max(t1 + 10, int(round((wd["end"] - d) * 1000)))
-                tags.append(f"\\t({t1},{t2},\\clip({int(x0 - lab_w - pad)},0,{int(round(xe))},{H}))")
+                # syllable by syllable where the timing AI placed them (gem, bi, then a held "ra" gets the long
+                # time), so the wipe is never behind the voice on a long note; else the whole word evenly
+                pcs = syllable_pieces(wd) or [(wd["text"], wd["start"], wd["end"])]
+                for q, (ptxt, ps, pe) in enumerate(pcs):
+                    cx += meas.width(ptxt, fs) * sc / 100
+                    xe = cx + (pad if j == len(L["words"]) - 1 and q == len(pcs) - 1 else 0)
+                    t1 = max(0, int(round((ps - d) * 1000)))
+                    t2 = max(t1 + 10, int(round((pe - d) * 1000)))
+                    tags.append(f"\\t({t1},{t2},\\clip({int(x0 - lab_w - pad)},0,{int(round(xe))},{H}))")
             if L.get("color"):                     # this line's own singer colour (男 / 女 / 合 in the .kas)
                 tags.insert(0, ass_color(L["color"]).replace("&H00", "\\1c&H", 1) + "&")
             if bold_w:
@@ -3826,9 +4332,10 @@ def build_ass(lines, W, H, fam, meas, a):
                         x += ww
                         q = r_
                     chars = []                            # done
-                elif phon == "th":
+                elif phon in ("th", "ta"):
                     # Thai: one romanization per syllable, centred over the whole syllable (its vowels and
-                    # tone marks are separate letters) — ying wan way laa paan bpai, as in GAWIN - GONE AWAY
+                    # tone marks are separate letters) — ying wan way laa paan bpai, as in GAWIN - GONE AWAY.
+                    # Tamil: the same, one romanization per word (its vowel signs are separate letters too)
                     q, items = 0, []
                     pm = meas
                     try:                                  # the readings are drawn in Arial: measure them in Arial
@@ -4334,7 +4841,7 @@ def sync_offset(ref, other, seconds=130):
     return late if abs(late) < 10 else 0.0
 
 
-def find_sub_box(video, W, H, frames=90):
+def find_sub_box(video, W, H, frames=90, fast=False):
     """Where the music video's own lyrics are: (x, y, w, h) in video pixels, or None.
     Text = sharp edges that keep coming back in the same rows while the picture behind them changes."""
     import numpy as np
@@ -4346,9 +4853,16 @@ def find_sub_box(video, W, H, frames=90):
         dur = float(r.stdout.strip())
     except ValueError:
         return None
-    raw = subprocess.run([FFMPEG, "-v", "error", "-i", str(video), "-vf",
-                          f"fps={frames / max(dur, 1):.5f},scale={sw}:{sh},format=gray",
-                          "-frames:v", str(frames), "-f", "rawvideo", "-"], env=ENV, capture_output=True).stdout
+    fps_ = f"fps={frames / max(dur, 1):.5f}"
+    raw = b""
+    if fast and os.environ.get("RACE_GPU", "1") == "1":
+        # the graphics card reads the video and makes it small (a 4K AV1 video: ~18 s instead of ~110 s)
+        raw = subprocess.run([FFMPEG, "-v", "error", "-hwaccel", "cuda", "-hwaccel_output_format", "cuda",
+                              "-i", str(video), "-vf", f"{fps_},scale_cuda={sw}:{sh},hwdownload,format=nv12,format=gray",
+                              "-frames:v", str(frames), "-f", "rawvideo", "-"], env=ENV, capture_output=True).stdout
+    if len(raw) // (sw * sh) < 10:
+        raw = subprocess.run([FFMPEG, "-v", "error", "-i", str(video), "-vf", f"{fps_},scale={sw}:{sh},format=gray",
+                              "-frames:v", str(frames), "-f", "rawvideo", "-"], env=ENV, capture_output=True).stdout
     n = len(raw) // (sw * sh)
     if n < 10:
         return None
@@ -4409,6 +4923,217 @@ def cover_filter(W, H, box=None, frac=0.28):
     return (f"split[cv0][cv1];[cv1]crop={bw}:{bh}:{x}:{y},boxblur=luma_radius={r}:luma_power=3:"
             f"chroma_radius={cr}:chroma_power=3,eq=brightness=-0.12[cvb];"
             f"[cv0][cvb]overlay={x}:{y},")
+
+
+def our_text_rect(work, sub_file, cw, ch, dur):
+    """Where OUR lyric lines (with pinyin / romaji) ever appear on the finished screen: (x0, y0, x1, y1) in
+    canvas pixels, or None. The subtitles are drawn on a black screen once a second and every lit pixel is
+    kept — exact for any size, position or layout (the opening card / title are left out)."""
+    import numpy as np
+    src = (Path(work) / sub_file).read_text(encoding="utf-8").splitlines()
+    keep = [l for l in src if not re.match(r"Dialogue: \d+,[^,]*,[^,]*,(Card|Title),", l)]
+    probe = Path(work) / "band_probe.ass"
+    probe.write_text("\n".join(keep) + "\n", encoding="utf-8")
+    sw = 480
+    sh = int(round(ch * sw / cw / 2)) * 2
+    raw = subprocess.run([FFMPEG, "-v", "error", "-f", "lavfi", "-i", f"color=c=black:s={cw}x{ch}:r=1:d={max(1.0, dur):.1f}",
+                          "-vf", f"subtitles={probe.name}:fontsdir=fonts,scale={sw}:{sh},format=gray",
+                          "-f", "rawvideo", "-"], env=ENV, capture_output=True, cwd=str(work)).stdout
+    n = len(raw) // (sw * sh)
+    if n < 1:
+        return None
+    lit = np.zeros((sh, sw), bool)
+    for i in range(n):
+        lit |= np.frombuffer(raw[i * sw * sh:(i + 1) * sw * sh], np.uint8).reshape(sh, sw) > 24
+    ys, xs = np.where(lit)
+    if len(ys) == 0:
+        return None
+    k = cw / sw
+    return int(xs.min() * k), int(ys.min() * k), int((xs.max() + 1) * k), int((ys.max() + 1) * k)
+
+
+def canvas_to_src(rect, W, H, bars, cw, ch):
+    """A canvas rectangle back in the music video's own pixels (through the bar crop and the fit)."""
+    pw, ph, bx, by = bars if bars else (W, H, 0, 0)
+    if abs(pw / ph - cw / ch) > 0.01:
+        s = min(cw / pw, ch / ph)
+    else:
+        s = cw / pw
+    ox, oy = (cw - pw * s) / 2, (ch - ph * s) / 2
+    x0, y0, x1, y1 = rect
+    sx0, sx1 = bx + (x0 - ox) / s, bx + (x1 - ox) / s
+    sy0, sy1 = by + (y0 - oy) / s, by + (y1 - oy) / s
+    return (max(bx, sx0), max(by, sy0), min(bx + pw, sx1), min(by + ph, sy1))
+
+
+def video_rate(video):
+    r = subprocess.run([FFPROBE, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=avg_frame_rate,r_frame_rate",
+                        "-of", "csv=p=0", str(video)], env=ENV, capture_output=True, text=True).stdout
+    for f_ in re.findall(r"(\d+)/(\d+)", r):
+        a_, b_ = int(f_[0]), int(f_[1])
+        if a_ and b_ and 5 < a_ / b_ < 121:
+            return f"{a_}/{b_}"
+    return "30"
+
+
+def erase_patch(video, work, box, strict=True, hw=True):
+    """The music video's own lyrics ERASED (not blurred) inside box (x, y, w, h, video pixels): a small video
+    of just that box, laid over the music video when rendering. Each frame: the letters (sharp strokes much
+    brighter or darker than what is around them, that stay put for a moment while the picture moves) are
+    found, made a little bigger for their edge / glow, and filled in from the picture around them (push-pull
+    fill), so the picture between and around the letters stays sharp. Made once and kept in the work folder.
+    Returns the patch file, or None."""
+    import numpy as np
+    import torch
+    import torch.nn.functional as F_
+    x, y, bw, bh = box
+    out = Path(work) / f"erase_{x}_{y}_{bw}_{bh}.mp4"
+    try:
+        if out.exists() and out.stat().st_size > 1000 and out.stat().st_mtime >= Path(video).stat().st_mtime:
+            return out
+    except OSError:
+        pass
+    rate = video_rate(video)
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    hw = hw and os.environ.get("RACE_GPU", "1") == "1"
+    rd = subprocess.Popen([FFMPEG, "-v", "error", *(["-hwaccel", "cuda"] if hw else []), "-i", str(video),
+                           "-vf", f"fps={rate},crop={bw}:{bh}:{x}:{y}",
+                           "-pix_fmt", "yuv444p", "-f", "rawvideo", "-"], env=ENV, stdout=subprocess.PIPE)
+    tmp = out.with_suffix(".part.mp4")
+    enc = subprocess.run([FFMPEG, "-hide_banner", "-encoders"], env=ENV, capture_output=True, text=True).stdout
+    vc = ["-c:v", "libx264", "-crf", "12", "-preset", "veryfast"] if "libx264" in enc else ["-c:v", "mpeg4", "-q:v", "2"]
+    # the patch carries the music video's own colour tags, else it is laid over with other colours (a darker box)
+    tags = subprocess.run([FFPROBE, "-v", "error", "-select_streams", "v:0", "-show_entries",
+                           "stream=color_range,color_space,color_transfer,color_primaries", "-of", "default=nw=1",
+                           str(video)], env=ENV, capture_output=True, text=True).stdout
+    tg = dict(l.split("=", 1) for l in tags.splitlines() if "=" in l)
+    col = []
+    for key, opt in (("color_range", "-color_range"), ("color_space", "-colorspace"),
+                     ("color_transfer", "-color_trc"), ("color_primaries", "-color_primaries")):
+        val = tg.get(key, "unknown")
+        if val not in ("", "unknown", "unspecified", "reserved"):     # untagged video: patch untagged too
+            col += [opt, val]
+    wr = subprocess.Popen([FFMPEG, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "yuv444p", *col, "-s", f"{bw}x{bh}",
+                           "-r", rate, "-i", "-", *vc, "-pix_fmt", "yuv444p" if "libx264" in enc else "yuv420p",
+                           *col, str(tmp)], env=ENV, stdin=subprocess.PIPE)
+    k = max(1.0, bh / 120)                                   # stroke sizes grow with the picture
+    r_loc = max(4, int(round(7 * k)))                        # "around the letter": local average this wide
+    grow = max(2, int(round(3 * k)))                         # edge / glow taken with the letter
+    win = 5                                                  # a letter stays put this many frames (≈0.2 s)
+    need = 4
+
+    def letters(rgb):
+        g = rgb[:1].float()[None] / 255.0                                   # brightness (Y): 1,1,h,w
+        loc = F_.avg_pool2d(F_.pad(g, (r_loc,) * 4, mode="replicate"), 2 * r_loc + 1, 1)
+        d = g - loc
+        gx = F_.pad((g[..., :, 1:] - g[..., :, :-1]).abs(), (0, 1, 0, 0))
+        gy = F_.pad((g[..., 1:, :] - g[..., :-1, :]).abs(), (0, 0, 0, 1))
+        edge = F_.max_pool2d(((gx + gy) > 0.16).float(), 5, 1, 2) > 0
+        bright = (d > 0.13) & (g > 0.55) & edge
+        dark = (d < -0.18) & (g < 0.35) & edge
+        return (bright | dark)[0, 0]
+
+    def pushpull(img, known):
+        imgs, ws = [img * known], [known]
+        while min(imgs[-1].shape[-2:]) > 2:
+            imgs.append(F_.avg_pool2d(imgs[-1], 2, ceil_mode=True))
+            ws.append(F_.avg_pool2d(ws[-1], 2, ceil_mode=True))
+        est = imgs[-1] / ws[-1].clamp(min=1e-6)
+        for lv in range(len(imgs) - 2, -1, -1):
+            up = F_.interpolate(est, size=imgs[lv].shape[-2:], mode="bilinear", align_corners=False)
+            a_ = (ws[lv] * 4).clamp(max=1.0) if lv else ws[lv]
+            est = imgs[lv] / ws[lv].clamp(min=1e-6) * a_ + up * (1 - a_)
+        return est
+
+    fsz = bw * bh * 3
+    buf, masks = [], []
+    erased = 0
+    total = 0
+
+    def flush(i):
+        nonlocal erased
+        rgb = buf[i]
+        st = torch.stack(masks[max(0, i - win // 2):i + win // 2 + 1]).float().sum(0)
+        m = (st >= min(need, len(masks[max(0, i - win // 2):i + win // 2 + 1]))) & masks[i]
+        if strict and m.float().mean() < 0.002:
+            res = rgb
+        else:
+            m = F_.max_pool2d(m[None, None].float(), 2 * grow + 1, 1, grow)
+            if m.sum() > 0:
+                erased += 1
+                img = rgb.float()[None]
+                res = pushpull(img, 1 - m)[0]
+                res = torch.where(m[0].bool().expand_as(res), res, img[0]).round().clamp(0, 255).byte()
+            else:
+                res = rgb
+        wr.stdin.write(res.contiguous().cpu().numpy().tobytes())
+
+    with torch.no_grad():
+        done = 0
+        while True:
+            b = rd.stdout.read(fsz)
+            if len(b) < fsz:
+                break
+            t_ = torch.from_numpy(np.frombuffer(b, np.uint8).reshape(3, bh, bw).copy()).to(dev)
+            buf.append(t_)
+            masks.append(letters(t_))
+            total += 1
+            if len(buf) > win // 2:
+                flush(len(buf) - 1 - win // 2)
+                done += 1
+                if len(buf) > win:
+                    buf.pop(0)
+                    masks.pop(0)
+        start = len(buf) - (total - done)
+        for i in range(max(0, start), len(buf)):
+            flush(i)
+    rd.wait()
+    wr.stdin.close()
+    wr.wait()
+    if wr.returncode != 0 or total == 0:
+        tmp.unlink(missing_ok=True)
+        return erase_patch(video, work, box, strict, hw=False) if hw else None
+    tmp.replace(out)
+    print(f"  The video's own lyrics erased in {erased} of {total} frames")
+    return out
+
+
+def erase_box(video, work, sub_file, W, H, bars, cw, ch, asked=False):
+    """The music video's own lyrics that OUR two lines would sit on: their box (video pixels) to erase, or None.
+    Checked for every song (asked = the "video has its own lyrics" tick: then the box is searched more
+    willingly). Lyrics of the music video elsewhere on the screen are left alone."""
+    if os.environ.get("RACE_ERASE", "1") != "1":
+        return None
+    try:
+        dur = float(subprocess.run([FFPROBE, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                    str(video)], env=ENV, capture_output=True, text=True).stdout.strip())
+        ours = our_text_rect(work, sub_file, cw, ch, dur)
+        if not ours:
+            return None
+        # a little room around our lines: the video's own lyrics right against them (FUJI, MILI - BIRTHDAY KID:
+        # 8 px under our lower line) are just as much in the way
+        m_ = round(ch * 0.03)
+        ours = (ours[0] - m_, ours[1] - m_, ours[2] + m_, ours[3] + m_)
+        sx0, sy0, sx1, sy1 = canvas_to_src(ours, W, H, bars, cw, ch)
+        box = find_sub_box(video, W, H, fast=True)
+    except Exception as ex:
+        print(f"  (couldn't check the video's own lyrics: {ex})")
+        return None
+    if not box:
+        if asked:
+            print("  Couldn't find the video's own lyrics: left as they are")
+        return None
+    x, y, bw, bh = box
+    # only where it is still in the picture (black bars are cut off anyway)
+    px0, py0, pw_, ph_ = (bars[2], bars[3], bars[0], bars[1]) if bars else (0, 0, W, H)
+    if y + bh <= py0 or y >= py0 + ph_:
+        return None
+    over_y = min(y + bh, sy1) - max(y, sy0)
+    over_x = min(x + bw, sx1) - max(x, sx0)
+    if over_y <= 0 or over_x <= 0:
+        print(f"  The video has its own lyrics ({bw}x{bh} at {x},{y}) but not under our lines: left as they are")
+        return None
+    return box
 
 
 def detect_bars(video, W, H):
@@ -4538,16 +5263,24 @@ def clean_ass(work, sub_file="lyrics.ass", name="card_only.ass"):
 
 
 def render(video, work, audio_mode, inst, orig, out_path, inst_late=0.0, orig_late=0.0, cover=False, max_height=0,
-           sub_file="lyrics.ass", no_logo=False, clean_out=None, trim_end=None):
+           sub_file="lyrics.ass", no_logo=False, clean_out=None, trim_end=None, trim_start=None):
     """clean_out: also write a second video in the same pass — opening card + logo, 1920x1080, black bars
-    blurred, but NO lyrics — for the team to put their own corrected .kas on in 卡拉字幕精灵."""
+    blurred, but NO lyrics — for the team to put their own corrected .kas on in 卡拉字幕精灵.
+    trim_start: the music video's start that is not the song is cut off (every input starts that much later;
+    the lyrics are already timed for the shorter video)."""
     step("Rendering the karaoke video" + (" (and the version without lyrics)" if clean_out else ""))
     enc = subprocess.run([FFMPEG, "-hide_banner", "-encoders"], env=ENV, capture_output=True, text=True).stdout
-    vcodec = ["-c:v", "libx264", "-crf", "18", "-preset", "medium"] if "libx264" in enc \
+    cpu_codec = ["-c:v", "libx264", "-crf", "18", "-preset", "medium"] if "libx264" in enc \
         else ["-c:v", "h264_videotoolbox", "-b:v", "8M"]
-    cmd = [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-stats", "-i", Path(video).resolve()]
+    vcodec = gpu_codec(enc) or cpu_codec
+    ts = float(trim_start or 0.0)
+    cmd = [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-stats",
+           *(["-ss", f"{ts:.3f}"] if ts else []), "-i", Path(video).resolve()]
+    if ts:
+        print(f"  Start before the song cut off: the video starts at {mmss(ts)} of the music video")
 
     def add_input(path, late):
+        late = late + ts                          # (the audio starts where the shorter video starts)
         if late > 0.005:
             cmd.extend(["-ss", f"{late:.4f}"])
         cmd.extend(["-i", Path(path).resolve()])
@@ -4559,17 +5292,21 @@ def render(video, work, audio_mode, inst, orig, out_path, inst_late=0.0, orig_la
     mono = "pan=mono|c0=0.5*c0+0.5*c1"
     pre = ""
     W, H = probe_size(video)
-    if cover:
-        box = find_sub_box(video, W, H)
-        if box:
-            print(f"  Blurring the video's own lyrics only: {box[2]}x{box[3]} at ({box[0]},{box[1]})")
-        else:
-            print("  Couldn't find the video's own lyrics exactly: blurring the bottom of the picture")
-        pre = cover_filter(W, H, box)
     cw, ch = ktv_canvas(W, H, max_height)
     # every video 1920x1080 (16:9): black bars burned into the video are cut off, and wherever the picture
     # doesn't fill the frame, a blurred, enlarged copy of the video fills it (no black bars)
     bars = detect_bars(video, W, H) if os.environ.get("RACE_NO_BARS") != "1" else None
+    # the music video's own lyrics under OUR two lines are erased (not blurred); others are left alone
+    patch = None
+    box = erase_box(video, work, sub_file, W, H, bars, cw, ch, asked=cover)
+    if box:
+        print(f"  Erasing the video's own lyrics under our lines: {box[2]}x{box[3]} at ({box[0]},{box[1]})")
+        try:
+            patch = erase_patch(video, work, box)
+        except Exception as ex:
+            print(f"  (couldn't erase them: {ex})")
+        if not patch and cover:
+            pre = cover_filter(W, H, box)
     pw, ph = W, H
     if bars:
         pw, ph = bars[0], bars[1]
@@ -4604,6 +5341,12 @@ def render(video, work, audio_mode, inst, orig, out_path, inst_late=0.0, orig_la
         else:
             cmd.extend(["-i", Path(lg).resolve()])
             lgf = f"[3:v]format=rgba,scale={lw}:-1:flags=lanczos,colorchannelmixer=aa=0.30[lg];"
+    if patch:
+        # the erased box, laid over the music video before anything else (same start as the video)
+        pidx = 4 if lg else 3
+        cmd.extend([*(["-ss", f"{ts:.3f}"] if ts else []), "-i", Path(patch).resolve()])
+        pre = f"[{pidx}:v]overlay={box[0]}:{box[1]}:eof_action=pass:format=auto," + pre
+    if lg:
         vchain = (f"{lgf}[0:v]{pre}null[base];[base][lg]overlay=x={cx:.0f}-w/2:y={cy:.0f}-h/2:format=auto:"
                   f"shortest=1,")
     else:
@@ -4651,14 +5394,58 @@ def render(video, work, audio_mode, inst, orig, out_path, inst_late=0.0, orig_la
                 "-disposition:a:0", "default", "-disposition:a:1", "0",
                 *vcodec, "-pix_fmt", "yuv420p", *tlim, "-c:a", "aac", "-b:a", "192k",
                 "-shortest", "-movflags", "+faststart", Path(clean_out).resolve()]
+    if vcodec is not cpu_codec:
+        print("  Making the video with the graphics card (NVIDIA)")
+        r = subprocess.run([str(c) for c in cmd], env=ENV, cwd=str(work))
+        if r.returncode == 0:
+            return
+        print("  (graphics card could not make the video — making it the usual way instead)")
+        cmd = swap_codec(cmd, vcodec, cpu_codec)
     run(cmd, "Rendering", cwd=str(work))
+
+
+def swap_codec(cmd, old, new):
+    """The same ffmpeg command with every video-codec block `old` replaced by `new`."""
+    out, i, n = [], 0, len(old)
+    while i < len(cmd):
+        if cmd[i:i + n] == old:
+            out += new
+            i += n
+        else:
+            out.append(cmd[i])
+            i += 1
+    return out
+
+
+_GPU_OK = None
+
+
+def gpu_codec(enc):
+    """NVIDIA's video encoder (much faster than the processor, same look at this quality), when this PC has
+    a working one; None otherwise (or RACE_GPU=0). Checked once with a tiny test encode."""
+    global _GPU_OK
+    if os.environ.get("RACE_GPU", "1") != "1" or "h264_nvenc" not in enc:
+        return None
+    if _GPU_OK is None:
+        try:
+            r = subprocess.run([FFMPEG, "-hide_banner", "-v", "error", "-f", "lavfi", "-i",
+                                "color=c=black:s=640x360:d=0.2", "-c:v", "h264_nvenc", "-f", "null", "-"],
+                               env=ENV, capture_output=True, timeout=30)
+            _GPU_OK = r.returncode == 0
+        except Exception:
+            _GPU_OK = False
+    if not _GPU_OK:
+        return None
+    return ["-c:v", "h264_nvenc", "-preset", "p5", "-tune", "hq", "-rc", "vbr", "-cq", os.environ.get("RACE_CQ", "23"), "-b:v", "0",
+            "-maxrate", "25M", "-bufsize", "50M", "-spatial-aq", "1", "-temporal-aq", "1", "-profile:v", "high"]
 
 
 def render_with_audio(a, video, work, audio, inst, out_path, sub_file="lyrics.ass", clean_out=None):
     """Pick the audio sources (official 伴奏 / 原唱 files next to the video win) and render."""
     inst_src, orig_src, il, ol_ = choose_audio(a, video, audio, inst)
     render(video, work, a.audio, inst_src, orig_src, out_path, il, ol_, a.cover_subs, a.max_height, sub_file,
-           no_logo=getattr(a, "no_logo", False), clean_out=clean_out, trim_end=getattr(a, "trim_end", None))
+           no_logo=getattr(a, "no_logo", False), clean_out=clean_out, trim_end=getattr(a, "trim_end", None),
+           trim_start=getattr(a, "trim_start", None))
 
 
 def choose_audio(a, video, audio, inst):
@@ -4749,6 +5536,17 @@ def kas_units(w, row_start):
         # (Thai stays whole: its vowels and tone marks are separate characters; build_kas joins syllables)
         step_ = (e - s) / len(chars)
         return [(c, int(round(s + i * step_)), int(round(s + (i + 1) * step_))) for i, c in enumerate(chars)]
+    # (off: the team keeps every word whole in the .kas; the syllable times are used inside Project Race for
+    # the video's wipe. RACE_KAS_SYL=1 would cut a held word into syllable elements: gem | bi | ra)
+    pcs = syllable_pieces(w) if os.environ.get("RACE_KAS_SYL", "0") == "1" else None
+    if pcs and held_syllable(pcs):
+        out = []
+        for p, ps, pe in pcs:
+            p = p.strip()
+            if p:
+                out.append((p, int(round(ps * 1000)), int(round(pe * 1000))))
+        if len(out) >= 2:
+            return out
     return [(txt, s, e)] if txt else []
 
 
@@ -4892,12 +5690,43 @@ def strip_punct(L):
 
 
 # CLD Knowledge Handbook 8.4 — Subtitle Font & Position Settings / Subtitle Colour Settings
+def trad_font():
+    """(family name, font file) for Traditional-character songs (粤语 / 闽南语 / 日语, the team's rule Dec 2026):
+    方正细圆繁体 when this PC has it, else Windows' Microsoft JhengHei (微软正黑体)."""
+    try:
+        import winreg
+        for root in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+            try:
+                key = winreg.OpenKey(root, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts")
+            except OSError:
+                continue
+            i = 0
+            while True:
+                try:
+                    name, val, _ = winreg.EnumValue(key, i)
+                except OSError:
+                    break
+                i += 1
+                if re.search(r"XiYuan-M01T|细圆繁|細圓繁", name + " " + str(val)):
+                    p = Path(val) if Path(val).is_absolute() else Path("C:/Windows/Fonts") / val
+                    if p.exists():
+                        return "方正细圆繁体", p
+    except ImportError:
+        pass
+    p = Path("C:/Windows/Fonts/msjh.ttc")
+    return "Microsoft JhengHei", (p if p.exists() else None)
+
+
+TRAD_FONT = trad_font()[0] if os.name == "nt" else "Microsoft JhengHei"
 KAS_STYLE = {
     # Chinese / Korean / Thai / Tamil, as in the team's finished (PINYIN) .kas files (DREAMER, VOICELESS,
     # KALAI, 新年好YOUNG): 方正细圆简体, size 100, top X100 Y820, bottom X-100 Y1000
     "asian": {"font": "方正细圆简体", "size": 100, "row1": (100, 820), "row2": (-100, 1000)},
-    # Japanese, as in the team's BoA file: Calibri, top X100 Y800, bottom X-100 Y980
-    "asian_ja": {"font": "Calibri", "size": 100, "row1": (100, 800), "row2": (-100, 980)},
+    # 粤语 / 闽南语: the same places, in a Traditional (繁体) font (the team's rule, Dec 2026)
+    "asian_trad": {"font": TRAD_FONT, "size": 100, "row1": (100, 820), "row2": (-100, 1000)},
+    # Japanese, places as in the team's BoA file (top X100 Y800, bottom X-100 Y980); font Traditional (繁体)
+    # since Dec 2026 (was Calibri, which SAYATOO drew with Microsoft YaHei)
+    "asian_ja": {"font": TRAD_FONT, "size": 100, "row1": (100, 800), "row2": (-100, 980)},
     # Malay / English (and other Latin-script songs): Calibri, size 100, top X100 Y840, bottom X-100 Y970
     "latin": {"font": "Calibri", "size": 100, "row1": (100, 840), "row2": (-100, 970)},
 }
@@ -4939,13 +5768,21 @@ def chinese_script(lines, name):
 
 
 def kas_language(name, L):
-    """'asian' or 'latin' font group, and which pronunciation to add: zh / ja / ko / th / None."""
+    """Font group — 'asian' (华语 etc., 简体 font), 'asian_trad' (粤语 / 闽南语, 繁体 font), 'asian_ja'
+    (日语, 繁体 font) or 'latin' — and which pronunciation to add: zh / ja / ko / th / None."""
     text = " ".join(l["text"] for l in L)
     low = name.lower()
     script = ("ja" if KANA_RE.search(text) else "ko" if HANGUL_RE.search(text) else "th" if THAI_RE.search(text)
               else "zh" if HAN_RE.search(text) else "ta" if TAMIL_RE.search(text) else None)
     asian = bool(script) or any(w in low for w in ASIAN_LANG_WORDS)
-    return ("asian" if asian else "latin"), (script if script != "ta" else None)
+    group = "asian" if asian else "latin"
+    lang = ([p.strip() for p in re.split(r"\s+[-–]\s+", name or "")] or [""])[-1]
+    if script == "ja" or re.search(r"日语|日語|japanese", lang, re.I):
+        group = "asian_ja"
+    elif asian and script in ("zh", None) and TRAD_LANG_RE.search(lang or name):
+        group = "asian_trad"
+    # Tamil gets its romanization too (Studio, Dec 2026; it used to have none)
+    return group, script
 
 
 def abgr(rgb):
@@ -5125,6 +5962,20 @@ def phonetic_for_chars(chars, kind):
     out = [None] * len(chars)
     if not kind:
         return out
+    if kind == "ta":
+        # Tamil: one romanization per word, on the word's first letter ("" = the rest of that word)
+        i = 0
+        while i < len(chars):
+            if not TAMIL_RE.match(chars[i]):
+                i += 1
+                continue
+            j = i
+            while j < len(chars) and TAMIL_RE.match(chars[j]):
+                j += 1
+            rd = tamil_rom("".join(chars[i:j]))
+            out[i:j] = [rd or None] + [""] * (j - i - 1)
+            i = j
+        return out
     i = 0
     while i < len(chars):
         if not is_cluster_char(chars[i]):
@@ -5154,6 +6005,97 @@ def phonetic_for_chars(chars, kind):
     return out
 
 
+# Tamil -> the romanization singers read on Tamil lyric sites ("naan unnai kaadhalikkiraen"): long vowels
+# doubled, ழ = zh, and the stops sounded as they are sung (க k / g, ச s / ch / j, ட t / d, த th / dh, ப p / b,
+# ற்ற tr, ன்ற ndr). Studio, Dec 2026.
+_TA_VOWEL = {"அ": "a", "ஆ": "aa", "இ": "i", "ஈ": "ee", "உ": "u", "ஊ": "oo", "எ": "e", "ஏ": "ae", "ஐ": "ai",
+             "ஒ": "o", "ஓ": "o", "ஔ": "au"}
+_TA_SIGN = {"ா": "aa", "ி": "i", "ீ": "ee", "ு": "u", "ூ": "oo", "ெ": "e", "ே": "ae", "ை": "ai", "ொ": "o",
+            "ோ": "o", "ௌ": "au", "ௗ": "au"}
+_TA_CONS = {"க": "k", "ங": "ng", "ச": "s", "ஜ": "j", "ஞ": "nj", "ட": "t", "ண": "n", "த": "th", "ந": "n",
+            "ன": "n", "ப": "p", "ம": "m", "ய": "y", "ர": "r", "ற": "r", "ல": "l", "ள": "l", "ழ": "zh", "வ": "v",
+            "ஶ": "sh", "ஷ": "sh", "ஸ": "s", "ஹ": "h"}
+
+
+def tamil_rom(word):
+    """One Tamil word in Latin letters, as it is sung: நான் naan, உன்னை unnai, காதலிக்கிறேன் kaadhalikkiraen,
+    பஞ்சம் panjam, தங்கம் thangam, சொல்லு sollu, கற்று katru, என்று endru."""
+    # syllables: (consonant or None, vowel text; "" = a dead consonant with ்), or a plain character
+    syl, i, w = [], 0, word
+    while i < len(w):
+        c = w[i]
+        if c in _TA_CONS:
+            nxt = w[i + 1] if i + 1 < len(w) else ""
+            if nxt == "்":
+                syl.append((c, ""))
+                i += 2
+            elif nxt in _TA_SIGN:
+                syl.append((c, _TA_SIGN[nxt]))
+                i += 2
+            else:
+                syl.append((c, "a"))
+                i += 1
+        elif c in _TA_VOWEL:
+            syl.append((None, _TA_VOWEL[c]))
+            i += 1
+        elif c == "ஃ":
+            syl.append((None, "h"))
+            i += 1
+        else:
+            syl.append((None, c.lower()))                       # Latin letters, digits, marks: as they are
+            i += 1
+    out = []
+    for k, (c, v) in enumerate(syl):
+        if c is None:
+            out.append(v)
+            continue
+        prev = syl[k - 1] if k else None
+        first = prev is None
+        dead_prev = prev[0] if prev and prev[0] and prev[1] == "" else None    # the consonant before, with ்
+        voiced_after = prev is not None and (prev[1] != "" or prev[0] is None)  # between vowels
+        s = _TA_CONS[c]
+        after_nasal = dead_prev in ("ங", "ஞ", "ண", "ந", "ம", "ன")          # அன்பே anbae, தங்கம் thangam
+        if after_nasal and c in ("க", "ச", "ட", "த", "ப"):
+            out_s = {"க": "g", "ச": "j", "ட": "d", "த": "dh", "ப": "b"}[c]
+            out.append(out_s + v if v else out_s)
+            continue
+        if c == "க":
+            s = "g" if dead_prev == "ங" or (voiced_after and not first) else "k"
+        elif c == "ச":
+            s = "j" if dead_prev == "ஞ" else ("ch" if dead_prev in ("ச", "ட", "ற", "த") else "s")
+        elif c == "ட":
+            s = "d" if dead_prev == "ண" or (voiced_after and not first) else "t"
+        elif c == "த":
+            s = "dh" if dead_prev == "ந" or (voiced_after and not first) else "th"
+            if dead_prev == "த":
+                s = "th"
+        elif c == "ப":
+            s = "b" if dead_prev == "ம" or (voiced_after and not first) else "p"
+        elif c == "ற":
+            if dead_prev == "ற":
+                s = "r"                                         # ற்ற: "tr" (the dead ற gave the t)
+            elif dead_prev == "ன":
+                s = "dr"                                        # ன்ற: "ndr"
+        elif c == "ஞ":
+            s = "gn" if first else ("n" if v == "" else "nj")
+        if v == "":                                             # a dead consonant
+            nxt = syl[k + 1][0] if k + 1 < len(syl) else None
+            if c == "ற" and nxt == "ற":
+                s = "t"
+            elif c in ("ங", "ஞ") and nxt in ("க", "ச"):
+                s = "n"
+            elif c == "த" and nxt == "த":
+                s = "th"                                        # முத்தம் muththam, as lyric sites write it
+            elif c in ("க", "ட", "ப") and nxt == c:
+                s = {"க": "k", "ட": "t", "ப": "p"}[c]
+            elif c == "ச" and nxt == "ச":
+                s = "c"
+            out.append(s)
+        else:
+            out.append(s + v)
+    return "".join(out)
+
+
 def kas_phonetic(txt, kind):
     """Pinyin (Chinese) or romanization (Japanese / Korean / Thai) for one .kas element."""
     global _kakasi
@@ -5176,14 +6118,18 @@ def kas_phonetic(txt, kind):
                 return None
             parts = [thai_rom(s) for s in thai_syllables(txt)]
             return " ".join(p for p in parts if p) or None
+        if kind == "ta":
+            if not TAMIL_RE.search(txt):
+                return None
+            return " ".join(tamil_rom(p) for p in txt.split()) or None
     except Exception:
         return None
     return None
 
 
-def build_kas(L, video, name="", voice="male"):
+def build_kas(L, video, name="", voice="male", media=None, media_dur=None):
     group, phon = kas_language(name or Path(video).stem, L)
-    tpl = HERE / "templates" / ("kas_template_pinyin.kas" if group == "asian" else "kas_template.kas")
+    tpl = HERE / "templates" / ("kas_template_pinyin.kas" if group != "latin" else "kas_template.kas")
     if not tpl.exists():
         tpl = HERE / "templates" / "kas_template.kas"
     doc = json.loads(tpl.read_text(encoding="utf-8-sig"))
@@ -5212,7 +6158,7 @@ def build_kas(L, video, name="", voice="male"):
                     act["element"]["element"] = [{"words": word}] + ([{"string": colon}] if colon else [])
                 except (KeyError, TypeError):
                     pass
-    st, cfg = lyr["style"], KAS_STYLE["asian_ja" if phon == "ja" else group]
+    st, cfg = lyr["style"], KAS_STYLE[group]
     st["font.family"], st["font.size"] = cfg["font"], float(cfg["size"])
     st["layout.row1.offset.x"], st["layout.row1.offset.y"] = map(float, cfg["row1"])
     st["layout.row2.offset.x"], st["layout.row2.offset.y"] = map(float, cfg["row2"])
@@ -5280,12 +6226,16 @@ def build_kas(L, video, name="", voice="male"):
         dur = int(round(float(r.stdout.strip()) * 1000))
     except ValueError:
         dur = int(round(L[-1]["end"] * 1000)) + 5000
+    if media_dur:
+        dur = int(round(media_dur * 1000))
     doc["project_race"] = "made automatically by Project Race 3.4"
     ps = doc.setdefault("project_setting", {})
     ps["duration"] = dur
     try:
+        # the video 卡拉字幕精灵 opens with this .kas: the MV, or — when the MV's start was cut off — the
+        # "(无字幕)" video, which has the same (shorter) timeline as these lyrics
         prod = ps["media_script"]["playlists"][0]["producers"][0]
-        prod["duration"], prod["filename"] = dur, str(Path(video).resolve())
+        prod["duration"], prod["filename"] = dur, str(Path(media or video).resolve())
     except (KeyError, IndexError, TypeError):
         pass
     # written like the hand-made files: tab indents, "key" : value, \u escapes, BOM
@@ -5364,6 +6314,70 @@ def delivery_name(video, lyr_path, lines=None):
     return f"{clean.upper()} - {lang}"
 
 
+def song_start(work, L, music_db=-30.0, min_gap=1.0, min_cut=2.0, lead=0.3):
+    """Where the song itself begins in a music video that has something else first (Studio, Dec 2026): a
+    story scene, people talking, silence, a label's logo jingle. Only that goes; the song's own intro (前奏)
+    always stays. The song's music is followed back from the first sung line through the separated
+    instrumental track: short dips are part of the song, a gap of min_gap s without music (music_db under
+    the song's loudness) ends it. Music playing under talking counts as the song. Never later than just
+    before the first sung word (a song that opens a cappella is never cut into). None = nothing to cut.
+    (DIIV - DARE ME: 0-7.7 s voices with no music, cut; 7.7-48 s 前奏, kept.)"""
+    import wave
+    import numpy as np
+    if not L or not L[0]["words"]:
+        return None
+    inst = Path(work) / "htdemucs" / "audio" / "no_vocals.wav"
+    if not inst.exists():
+        return None
+    with wave.open(str(inst)) as f:
+        sr, ch = f.getframerate(), f.getnchannels()
+        x = np.frombuffer(f.readframes(f.getnframes()), np.int16).astype(np.float32)
+    if ch > 1:
+        x = x.reshape(-1, ch).mean(1)
+    hop = sr // 10                                             # 0.1 s steps
+    n = len(x) // hop
+    if not n:
+        return None
+    e = np.sqrt((x[:n * hop].reshape(n, hop) ** 2).mean(1))
+    db = 20 * np.log10(e / (np.sqrt((x ** 2).mean()) + 1e-9) + 1e-9)
+    music = db > music_db
+    first = min(w["start"] for w in L[0]["words"])
+    k = min(n - 1, int(first * 10))
+    need = int(min_gap * 10)
+    start = k
+    quiet = 0
+    while k > 0:
+        k -= 1
+        if music[k]:
+            start, quiet = k, 0
+        else:
+            quiet += 1
+            if quiet >= need:
+                break
+    t = max(0.0, min(start / 10 - lead, first - 0.5))
+    return round(t, 2) if t >= min_cut else None
+
+
+def shift_report_times(rows, dt):
+    """Report lines with their m:ss times moved dt seconds earlier (into the video with its start cut off)."""
+    if not dt:
+        return rows
+
+    def fix(m):
+        t = max(0.0, int(m.group(1)) * 60 + int(m.group(2)) + (float("0." + m.group(3)) if m.group(3) else 0) - dt)
+        return f"{int(t // 60)}:{int(t % 60):02d}" + (f".{int(t % 1 * 10)}" if m.group(3) else "")
+    return [re.sub(r"\b(\d{1,2}):(\d{2})(?:\.(\d))?\b", fix, r) for r in rows]
+
+
+def shift_lines(L, dt):
+    """Screen lines with every time moved by dt seconds."""
+    out = []
+    for l in L:
+        ws = [dict(w, start=w["start"] + dt, end=w["end"] + dt) for w in l["words"]]
+        out.append(dict(l, words=ws, start=l["start"] + dt, end=l["end"] + dt))
+    return out
+
+
 def song_end(work, L, quiet_db=-25.0, min_quiet=1.0, min_after=3.0):
     """Where the song is over in a music video that goes on after it (end credits with other music, story
     scenes): the first real silence (1 s, 25 dB under the song) after the last lyric line — the team cut
@@ -5388,6 +6402,36 @@ def song_end(work, L, quiet_db=-25.0, min_quiet=1.0, min_after=3.0):
     last = max(w["end"] for l in L for w in l["words"])
     f0 = int(last * 10)
     need = int(min_quiet * 10)
+    alt = song_end_music(work, last, db)
+    first = _song_end_silence(db, n, dur, f0, need, quiet_db, min_after)
+    cuts = [c for c in (first, alt) if c]
+    return min(cuts) if cuts else None
+
+
+def song_end_music(work, last, full_db, quiet_db=-38.0, min_after=8.0, after_word=1.0, loud_share=0.05):
+    """A music video that goes on almost silent after the song (a quiet closing scene, an empty frame):
+    from the last sung word on, the first moment after which the sound stays nearly silent (38 dB under the song,
+    allowing a few short noises: under loud_share of the rest) to the end, for at least 8 s — cut just after it (a song's soft fade-out is louder and stays).
+    (RICKY MONTGOMERY - MR LOVERMAN: 58 s nearly silent after the song.) The song's own 尾奏, loud music
+    to the end (FLORENCE - NEVER LET ME GO, TOOL - SCHISM), is never cut."""
+    import numpy as np
+    n = len(full_db)
+    dur = n / 10
+    k0 = int((last + after_word) * 10)
+    if k0 >= n:
+        return None
+    loud = (full_db[k0:] > quiet_db).astype(np.float32)
+    # share of loud moments from each point to the end
+    tail_share = np.cumsum(loud[::-1])[::-1] / np.arange(len(loud), 0, -1)
+    ok = np.where(tail_share <= loud_share)[0]
+    if not len(ok):
+        return None
+    k = k0 + int(ok[0])
+    cut = k / 10 + 0.3
+    return round(cut, 2) if dur - cut >= min_after else None
+
+
+def _song_end_silence(db, n, dur, f0, need, quiet_db, min_after):
     k = f0
     while k < n:
         if db[k] < quiet_db:
@@ -5410,12 +6454,26 @@ def write_ktv_files(a, L, video, audio, inst, outdir, name):
     step("Making the KTV files (.kas lyrics + 1/2 mp3)")
     stem = name
     kas = kas_name(outdir / f"{stem}.kas")
-    kas.write_text(build_kas(L, video, name, a.voice), encoding="utf-8")
+    # 卡拉字幕精灵 opens the "(无字幕)" video: the same timeline as the .kas (also when the MV's start was
+    # cut off), and H.264, which it can play — many downloaded MVs are AV1 / VP9, which it shows as nothing
+    media = media_dur = None
+    ts_ = float(getattr(a, "trim_start", None) or 0.0)
+    if not getattr(a, "no_render", False) and os.environ.get("RACE_CLEAN", "1") == "1":
+        media = Path(outdir) / f"{name} (无字幕).mp4"
+        try:
+            r_ = subprocess.run([FFPROBE, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                 str(video)], env=ENV, capture_output=True, text=True)
+            full = float(r_.stdout.strip())
+        except Exception:
+            full = L[-1]["end"] + ts_ + 5.0
+        media_dur = getattr(a, "trim_end", None) or max(1.0, full - ts_)
+    kas.write_text(build_kas(L, video, name, a.voice, media=media, media_dur=media_dur), encoding="utf-8")
     print(f"  Lyric colour: {a.voice} ({'blue' if a.voice == 'male' else 'red' if a.voice == 'female' else 'green'})")
     made = [kas]
     inst_src, orig_src, il, ol_ = choose_audio(a, video, audio, inst)
     for k, (kind, fmt) in KAS_AUDIO.items():
         src, late = (orig_src, ol_) if kind == "orig" else (inst_src, il)
+        late += float(getattr(a, "trim_start", None) or 0.0)      # the same start as the shorter video
         out = outdir / f"{stem} - {k}.mp3"
         if out.exists():
             print(f"  {out.name} is already there: kept as it is")
@@ -5473,7 +6531,7 @@ def render_edited_ass(a, video, ass_path, t0):
 
 # ---------------------------------------------------------------- main
 RAW_REMAKE_KEYS = ("name", "title", "artist", "voice", "maker", "composer", "lyricist", "card_lang", "cover_subs",
-                   "audio", "max_height", "no_card", "no_logo", "size", "position", "layout")
+                   "audio", "max_height", "no_card", "no_logo", "size", "position", "layout", "trim_start")
 
 
 def kas_to_lines(path):
@@ -5692,9 +6750,14 @@ def render_from_kas(a, video, kas_path, t0):
     audio = extract_audio(video, work, audio_file)
     _, inst = separate(audio, work, a.device)
     a.trim_end = None
+    T_cut = float(getattr(a, "trim_start", None) or 0.0)   # the first run cut the start: the .kas is timed for that
+    if T_cut:
+        print(f"  The first {T_cut:.1f} s of the music video are cut off again, as the first time")
     if os.environ.get("RACE_TRIM", "1") == "1":
         try:                                      # the music video's outro after the song is cut off
-            a.trim_end = song_end(work, L)
+            a.trim_end = song_end(work, shift_lines(L, T_cut) if T_cut else L)
+            if a.trim_end and T_cut:
+                a.trim_end = round(a.trim_end - T_cut, 2)
         except Exception as ex:
             print(f"  (song-end check skipped: {ex})")
     write_video_ass(a, video, work, L)
@@ -5718,8 +6781,6 @@ def write_video_ass(a, video, work, L):
     W, H = ktv_canvas(*probe_size(video), a.max_height)
     # handbook look for the video too: Calibri / 方正细圆, size and place as in the .kas, colour by singer
     a.hb_group, _ph = kas_language(a.name or Path(video).stem, L)
-    if _ph == "ja":
-        a.hb_group = "asian_ja"
     if not a.color:
         a.color = "#{:02X}{:02X}{:02X}".format(*KAS_VOICE_RGB.get(a.voice, KAS_VOICE_RGB["male"]))
     # the look 卡拉字幕精灵 shows for this .kas: the team's edited .kas, or the one Project Race writes
@@ -5838,7 +6899,7 @@ def main():
     ap.add_argument("--max-height", type=int, default=0,
                     help="Shrink the output to this height, e.g. 1080 for KTV players (default: keep the source size)")
     ap.add_argument("--cover-subs", action="store_true",
-                    help="Blur the music video's own lyrics/subtitles at the bottom of the picture")
+                    help="The music video has its own lyrics: they are always looked for, and erased where they sit under our lines")
     ap.add_argument("--pinyin", action="store_true",
                     help="Show Hanyu Pinyin (with tone marks) above Chinese characters")
     ap.add_argument("--keep-lines", action="store_true",
@@ -5895,6 +6956,9 @@ def main():
     lines, _conv = chinese_script(lines, f"{a.name} {_np[-1] if len(_np) >= 3 else ''} {lyr_path.stem}")
     if _conv:
         print(f"  Lyrics changed to {_conv}")
+    global LRC_TIMES
+    if LRC_TIMES and len(LRC_TIMES) == len(lines):
+        LRC_TIMES = [(l, t) for l, (_, t) in zip(lines, LRC_TIMES)]   # the same rows, in the script now used
     # composer / lyricist settled now (asked in the window if not found), not after 10 minutes of work
     fill_credits(a, lyr_path)
     outdir = Path(a.out).expanduser() if a.out else song_folder(video, a.name)
@@ -5916,6 +6980,20 @@ def main():
     fixes = []
     if not a.no_fix:
         lines, raw, fixes = auto_fix(lines, al, voice_activity(work), work, lang, a.max_line, a.listen)
+    _ln = getattr(al, "lrc_notes", [])
+    if len(_ln) >= 3 and len(_ln) >= 0.1 * max(1, len(lines)):
+        # an LRC's times also set the ORDER of its rows: many wrong times = rows in the wrong order, which
+        # no re-timing can undo (tested: DIIV with 6 rows' times moved 12 s: 86.6 % of words within 0.3 s
+        # instead of 95.4 %)
+        fixes.append(f"❌ THIS LRC DOES NOT FIT THIS VIDEO WELL: {len(_ln)} rows are sung at other times than the "
+                     f"LRC says, so the order of the lines may be wrong too. Check the LRC against this video, or "
+                     f"use a .txt of the lyrics as sung, and run again.")
+    for t_lrc, txt, t_sung in sorted(_ln):
+        # the LRC said one time, the singing says another: the singing wins, the team is told
+        fixes.append(f"⚠ LRC time looks wrong: '{txt[:40]}' — the LRC says {mmss(t_lrc)}, but it is sung at "
+                     f"{mmss(t_sung)} (kept where it is sung; check this line)")
+    if getattr(al, "lrc_notes", None):
+        print(f"  LRC check: {len(al.lrc_notes)} row(s) where the LRC time and the singing disagree — kept where sung")
     if not a.no_fix and os.environ.get("RACE_FILL", "1") == "1":
         try:                                      # a chorus written once but sung again: put in again there
             lines2, _added = fill_repeats(lines, raw, al)
@@ -6031,6 +7109,11 @@ def main():
         L, faint = drop_faint_lines(L, work)
         if faint:
             print(f"  Left out {len(faint)} line(s) where the singing is only faint background voice")
+    if os.environ.get("RACE_EASE", "1") == "1":
+        try:
+            L = ease_short_lines(L)
+        except Exception as ex:
+            print(f"  (short-line check skipped: {ex})")
 
     cr_ = read_credits(lyr_path)
     a.composer = a.composer or cr_.get("composer", "")
@@ -6050,6 +7133,39 @@ def main():
         L, n_rude = censor_lines(L)
         if n_rude:
             print(f"  Rude words hidden with *: {n_rude}")
+    # the start and the end of the music video that are not the song (Studio, Dec 2026: the start too)
+    a.trim_start, a.trim_end = None, None
+    if os.environ.get("RACE_TRIM", "1") == "1":
+        try:                                      # the music video's outro after the song is cut off
+            a.trim_end = song_end(work, L)
+            if a.trim_end:
+                print(f"  The song is over at {mmss(a.trim_end)}: the rest of the music video (credits / outro) "
+                      f"is cut off")
+        except Exception as ex:
+            print(f"  (song-end check skipped: {ex})")
+    L_audio = L                                   # the music video's own times, for the checks that listen
+    if os.environ.get("RACE_TRIM_START", "1") == "1":
+        try:                                      # a scene / talking / silence before the song is cut off
+            a.trim_start = song_start(work, L)
+            if a.trim_start:
+                print(f"  The song starts at {mmss(a.trim_start)}: what comes before it (scene, talking, silence) "
+                      f"is cut off; the song's own intro stays")
+                fixes.append(f"✂ Cut off the first {a.trim_start:.1f} s of the music video (no song music there: a "
+                             f"scene, talking or silence). All times below are in the new, shorter video.")
+                L = shift_lines(L, -a.trim_start)
+                if a.trim_end:
+                    a.trim_end = round(a.trim_end - a.trim_start, 2)
+        except Exception as ex:
+            print(f"  (song-start check skipped: {ex})")
+    T_cut = a.trim_start or 0.0
+    if os.environ.get("RACE_HELDFIT", "1") == "1":
+        try:                                      # gembi-raaaa: the start on time, the held "ra" not drawn out
+            L, _nh = fit_held_ends(L)
+            if _nh:
+                print(f"  Long notes at the end of {_nh} word(s): those words end sooner, so the start of each "
+                      f"word is wiped on time")
+        except Exception as ex:
+            print(f"  (long-note check skipped: {ex})")
     write_video_ass(a, video, work, L)
 
     base = outdir / (f"{stem} karaoke 拼音" if a.pinyin else f"{stem} karaoke")
@@ -6082,15 +7198,6 @@ def main():
     if not a.no_render and not a.out:
         (work / "remake.json").write_text(json.dumps(proj["remake"], ensure_ascii=False, indent=1), encoding="utf-8")
 
-    a.trim_end = None
-    if os.environ.get("RACE_TRIM", "1") == "1":
-        try:                                      # the music video's outro after the song is cut off
-            a.trim_end = song_end(work, L)
-            if a.trim_end:
-                print(f"  The song is over at {mmss(a.trim_end)}: the rest of the music video (credits / outro) "
-                      f"is cut off")
-        except Exception as ex:
-            print(f"  (song-end check skipped: {ex})")
     if not a.no_kas:
         write_ktv_files(a, L, video, audio, inst, outdir, a.name or delivery_name(video, lyr_path))
     # also the video WITHOUT lyrics (card + logo + 1920x1080, bars blurred): the team puts their corrected
@@ -6108,10 +7215,12 @@ def main():
             print(f"  Without lyrics (card + logo, for your own .kas): {clean_out}")
     print(f"  Timing:  {xbase} project.json")
     try:
-        rep = lyrics_check(rows_aligned, L, work, a.offset)
+        # (offset: where the shorter video's times are in the music video's sound)
+        rep = lyrics_check(rows_aligned, L, work, a.offset - T_cut)
     except Exception as ex:
         rep = [f"(Lyrics check could not run: {ex})"]
-    rep = fixes + retimed + rep
+    # (notes written before the start was cut: their times moved into the shorter video; the ✂ note has none)
+    rep = shift_report_times(fixes, T_cut) + shift_report_times(retimed, T_cut) + rep
     # words the two independent timings (and the listening AI) disagree on: look at these first
     chk = [(w["start"], w["text"].strip(), l["text"]) for l in L for w in l["words"] if w.get("check")]
     if chk:
@@ -6123,7 +7232,7 @@ def main():
             rep.append(f"   … and {len(chk) - 60} more")
     if not a.no_proofread:
         try:
-            rep = language_check(L, work) + rep
+            rep = shift_report_times(language_check(L_audio, work), T_cut) + rep
         except Exception as ex:
             rep.append(f"(Language check could not run: {ex})")
         try:
@@ -6133,13 +7242,13 @@ def main():
     if a.listen_check:              # experimental: the listening AI mishears mixed-language singing
         try:
             lang_ = a.language or song_language(f"{video.parent.name} {video.stem} {lyr_path.stem}", lines)
-            rep += proofread(L, hear_song(work, lang_))
+            rep += shift_report_times(proofread(L_audio, hear_song(work, lang_)), T_cut)
         except Exception as ex:
             rep.append(f"(Lyrics check by listening could not run: {ex})")
     if faint:
         rep.append(f"✂ LEFT OUT {len(faint)} LINE(S): the singing there is only faint background voice "
                    "(not clear enough to sing along). Listen once to check:")
-        rep += [f"   at {mmss(l['start'])} ({l['rel_db']:+.0f} dB)  {l['text'][:45]}" for l in faint]
+        rep += shift_report_times([f"   at {mmss(l['start'])} ({l['rel_db']:+.0f} dB)  {l['text'][:45]}" for l in faint], T_cut)
     weak =[(i + 1, l) for i, l in enumerate(L) if l["score"] < 0.25]
     if weak:
         rep.append("Lines where the singing was harder to match (worth a look):")

@@ -1,3 +1,8 @@
+/* Project Race Studio: QC on the Songs page */
+table.songs th.qc, table.songs td.qc { text-align: center; width: 44px; }
+table.songs td.qc input { width: 17px; height: 17px; cursor: pointer; accent-color: var(--timed); }
+table.songs tr.qcdone td.qc { background: color-mix(in srgb, var(--timed) 18%, transparent); }
+
 /* Project Race Studio: the 制作 page */
 #tabs .race-tab { font-weight: 600; }
 #page-race { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; overflow: auto; }

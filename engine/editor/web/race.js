@@ -54,7 +54,7 @@ page.innerHTML = `
 window.I18N.apply(page);
 
 const v = (id) => $(id).value.trim();
-const kindKey = () => { const s = v("rc-lyrics").toLowerCase(); return !s ? "" : s.endsWith(".kas") ? "rc.hint.remake" : s.endsWith(".ass") ? "rc.hint.ass" : "rc.hint.new"; };
+const kindKey = () => { const s = v("rc-lyrics").toLowerCase(); return !s ? "" : s.endsWith(".kas") ? "rc.hint.remake" : s.endsWith(".ass") ? "rc.hint.ass" : s.endsWith(".lrc") ? "rc.hint.lrc" : "rc.hint.new"; };
 const relabelKind = () => { const k = kindKey(); $("rc-kind").textContent = k ? t(k) : ""; };
 const kindLabel = (kind) => kind === "新歌" ? t("rc.kind.new") : kind === "重做" ? t("rc.kind.remake") : kind;
 
@@ -157,7 +157,28 @@ $("rc-rows").addEventListener("click", async (event) => {
   const j = st.jobs.find((x) => x.id === id);
   if (!j) return;
   if (what === "edit") openInEditor(j.sid);
-  if (what === "folder") { if (!(await api().open_path(j.out || j.video.replace(/[\\/][^\\/]*$/, "")))) warn(t("rc.noFolder")); }
+  if (what === "sayatoo") {
+    const st2 = await api().sayatoo_running();
+    // SAYATOO puts a * in its title as soon as a .kas is opened, so it can't tell real changes: ask whenever it is open
+    if (st2.open && !(await window.PK.confirmBox(t("sy.alreadyOpen", { titles: st2.titles.join("\n") })))) return;
+    const r = await api().open_sayatoo(id);
+    if (r.error) return warn(r.error);
+    info(t("sy.opening", { kas: r.kas }) +
+      (r.missing_video ? t("sy.noVideo", { video: r.missing_video })
+        : t("sy.dragVideo", { video: r.video }) + (r.bad_codec ? t("sy.badCodec", { codec: r.bad_codec.toUpperCase() }) : "")) +
+      t("sy.howExport") + t("sy.ifNotOpen"));
+    refresh();
+  }
+  if (what === "sy_remake") {
+    const r = await api().remake_sayatoo(id);
+    if (r.error) return warn(r.error);
+    setStatus(t("sy.remaking", { kas: r.kas }));
+    refresh();
+  }
+  if (what === "folder") {
+    // with the song's .kas selected (to drag it into SAYATOO), else just the folder
+    if (!(await api().show_kas(id)) && !(await api().open_path(j.out || j.video.replace(/[\\/][^\\/]*$/, "")))) warn(t("rc.noFolder"));
+  }
   if (what === "check") { if (!(await api().open_path(j.check))) info(t("rc.noCheck")); }
   if (what === "remove") { if (!(await api().remove(id))) info(t("rc.makingNow")); refresh(); }
 });
@@ -177,7 +198,9 @@ function draw(st) {
     const done = j.status.startsWith("✔") || j.status.startsWith("⚠");
     return `<tr data-id="${j.id}"><td>${escapeHtml(j.label)}</td><td>${escapeHtml(kindLabel(j.kind))}</td><td class="${cls}">${escapeHtml(tstat(j.status))}</td>
       <td>${j.secs ? t("rc.min", { n: Math.round(j.secs / 60) }) : ""}</td>
-      <td class="act">${done && j.sid ? `<button data-x="edit" class="primary" title="${escapeHtml(t("rc.edit.title"))}">${escapeHtml(t("rc.edit"))}</button>` : ""}
+      <td class="act">${done && j.sy_saved ? `<button data-x="sy_remake" class="primary" title="${escapeHtml(t("sy.remake.title"))}">${escapeHtml(t("sy.remake"))}</button>` : ""}
+        ${done ? `<button data-x="sayatoo" ${j.sy_saved ? "" : 'class="primary"'} title="${escapeHtml(t("sy.open.title"))}">${escapeHtml(t("sy.open"))}</button>` : ""}
+        ${done && j.sid ? `<button data-x="edit" title="${escapeHtml(t("rc.edit.title"))}">${escapeHtml(t("rc.edit"))}</button>` : ""}
         <button data-x="folder">${escapeHtml(t("rc.folder"))}</button>${j.check ? `<button data-x="check">${escapeHtml(t("rc.check"))}</button>` : ""}<button data-x="remove" title="${escapeHtml(t("rc.del.title"))}">${escapeHtml(t("rc.del"))}</button></td></tr>`;
   }).join("");
   $("rc-step").textContent = tstat(st.step || "");

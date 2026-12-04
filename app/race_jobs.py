@@ -22,6 +22,26 @@ MAKERS = race_app.MAKERS
 MAKER_FILE = RACE / "work" / "last_maker.txt"
 AUDIO_EXT = race_app.AUDIO_EXT
 JOBS_FILE = RACE / "work" / "studio_jobs.json"
+QC_FILE = RACE / "work" / "qc.json"
+
+
+# ------------------------------------------------------------ QC: the team ticks a song once it has been checked
+def qc_all():
+    try:
+        return json.loads(QC_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def qc_set(sid, ok):
+    d = qc_all()
+    if ok:
+        d[sid] = {"ok": True, "at": time.strftime("%Y-%m-%d %H:%M")}
+    else:
+        d.pop(sid, None)
+    QC_FILE.parent.mkdir(parents=True, exist_ok=True)
+    QC_FILE.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    return d.get(sid)
 
 
 class Jobs:
@@ -259,10 +279,23 @@ class Jobs:
             kas = Path(j["lyr"]) if j["kind"] == "重做" else self._find_kas(Path(out))
             if kas:
                 j["kas"] = str(kas)
-                sid, _, _ = polykara_link.open_in_polykara(j["video"], kas, browser=False)
+                # the MV's start was cut off: the editor plays the shorter "(无字幕)" video (same timeline as the
+                # .kas); remakes still start from the MV itself, cut again the same way
+                media = None
+                if any("The song starts at" in l for l in out_lines):
+                    clean = sorted(Path(out).glob("* (无字幕).mp4"), key=lambda p: p.stat().st_mtime, reverse=True)
+                    media = clean[0] if clean else None
+                    j["trim_start"] = next((l.split("starts at")[1].split(":")[0].strip() + ":" +
+                                            l.split("starts at")[1].split(":")[1][:2]
+                                            for l in out_lines if "The song starts at" in l), "")
+                sid, _, _ = polykara_link.open_in_polykara(j["video"], kas, browser=False, media=media)
                 j["sid"] = sid
         except Exception as ex:
             self.say(f"  (PolyKara：{ex})")
+        # a new video of this song: its QC tick is for the old one, so it goes (to be checked again)
+        if j.get("sid") and qc_all().get(j["sid"]):
+            qc_set(j["sid"], False)
+            self.say("  QC：视频重做了，QC 的勾已经拿掉，请再检查一次")
         if warn:
             self._set(j, "⚠ 做好了，请检查：" + "；".join(warn), "warn")
         else:
@@ -276,13 +309,18 @@ class Jobs:
         return kases[0] if kases else None
 
     # ------------------------------------------------------------ fixed in the editor -> made again
-    def remake(self, sid):
+    def remake(self, sid, kas_as_is=False):
+        """Make the song's video again. kas_as_is: the .kas was just fixed in SAYATOO — use it as it is
+        (no editor changes or font brought in over it)."""
         links = polykara_link._links()
         link = links.get(sid)
         if not link:
             raise RuntimeError("这首歌不是 Project Race 做的，找不到它的 MV 和 .kas。")
         video, kas = Path(link["video"]), Path(link["kas"])
-        if polykara_link.pending(video, kas):
+        if kas_as_is:
+            changed = 1
+            self.say(f"🔁 {kas.name}：照 SAYATOO 导出的 .kas 重做")
+        elif polykara_link.pending(video, kas):
             kas, changed, bak = polykara_link.take_back(video, kas)
             self.say(f"🔁 {kas.name}：改了 {changed} 行（旧的留在 {bak.name}）")
         else:

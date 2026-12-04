@@ -25,6 +25,8 @@
       <button id="s-add" data-i18n="songs.add">Add songs ▾</button>
       <button id="s-subtitles" data-i18n="songs.subtitles">Edit subtitles</button>
       <button id="s-play" data-i18n="songs.play">Play video</button>
+      <button id="s-sayatoo" data-i18n="songs.sayatoo" data-i18n-title="songs.sayatoo.title">用 SAYATOO 修改</button>
+      <button id="s-sy-remake" data-i18n="songs.syRemake" data-i18n-title="songs.syRemake.title">🔁 SAYATOO 改好了，重做视频</button>
       <button id="s-details" data-i18n="songs.details">Details</button>
       <button id="s-remove" data-i18n="songs.remove">Remove</button>
       <span class="grow"></span>
@@ -35,6 +37,8 @@
         <option value="" data-i18n="songs.status.all">All statuses</option>
         <option value="made" data-i18n="songs.status.made">Made (has video)</option>
         <option value="todo" data-i18n="songs.status.todo">Still to make</option>
+        <option value="qc_todo" data-i18n="songs.status.qcTodo">QC 还没做</option>
+        <option value="qc_done" data-i18n="songs.status.qcDone">QC 做好了</option>
       </select>
       <label><input type="checkbox" id="s-showlog"> <span data-i18n="songs.showlog">Show log</span></label>
     </div>
@@ -44,6 +48,7 @@
           <thead><tr>
             <th class="check"><input type="checkbox" id="s-checkall" title="Tick every song shown"></th>
             <th data-sort="title">Title</th><th data-sort="artist">Singer</th>
+            <th class="qc" data-sort="_qc" data-i18n-title="qc.head.title" title="检查好这首歌后打勾（会记住日期；视频重做后勾会自动拿掉）">QC</th>
           </tr></thead>
           <tbody id="s-rows"></tbody>
         </table>

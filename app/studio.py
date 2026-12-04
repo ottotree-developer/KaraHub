@@ -9,7 +9,7 @@ One window (Windows' own WebView2). Inside it:
   Settings / Help
 Behind it: PolyKara's engine (polykara-cli web, hidden) and race.py. Closing the window stops them.
 """
-import json, os, socket, subprocess, sys, threading, time
+import json, os, re, socket, subprocess, sys, threading, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -149,7 +149,19 @@ class Api:
         return n
 
     def state(self, since=0):
-        return self._jobs.snapshot(since)
+        st = self._jobs.snapshot(since)
+        # songs opened in SAYATOO: has their .kas been saved there since?
+        jobs = []
+        for j in st["jobs"]:
+            if j.get("sy_mtime"):
+                j = dict(j)
+                try:
+                    j["sy_saved"] = self.sayatoo_saved(j["id"])
+                except Exception:
+                    j["sy_saved"] = False
+            jobs.append(j)
+        st["jobs"] = jobs
+        return st
 
     def start(self, maker):
         return self._jobs.start(maker)
@@ -213,6 +225,8 @@ class Api:
             sung = race.kas_colour(link["kas"])[0] or ""
         except Exception:
             sung = ""
+        if link.get("media") and "(无字幕)" in Path(link["media"]).name:
+            title, rows = "", []                      # that video already shows the opening card: none on top
         return {"race": True, "font": rj.polykara_link.song_font(sid), "colours": cols, "sung": sung,
                 "card": {"title": title, "sep": sep, "rows": [r for r in rows if r[1]]}}
 
@@ -360,6 +374,316 @@ class Api:
             return {"ok": True}
         except Exception as ex:
             return {"error": str(ex)}
+
+    def word_time(self, sid, lyr_path):
+        """Lyrics with only line times (an LRC) -> every word timed by Project Race on this song's MV (the LRC's
+        line times guide it, the singing checks them). Returns {"kas": path} of the timing-only result, or
+        {"error": ...}. The song's own files are not touched (the result goes to race\\work\\_wordtime)."""
+        link = self._rj.polykara_link._links().get(sid)
+        if not link:
+            return {"error": "这首歌不是 Project Race 做的，找不到它的 MV。"}
+        p = Path(lyr_path)
+        if not p.is_absolute():
+            p = PK / p
+        if not p.exists():
+            return {"error": f"找不到歌词文件：{p}"}
+        out = RACE / "work" / "_wordtime" / sid
+        if out.exists():
+            for f in out.glob("*"):
+                try:
+                    f.unlink()
+                except Exception:
+                    pass
+        out.mkdir(parents=True, exist_ok=True)
+        name = re.sub(r"\s*\((auto|edited)\)$", "", Path(link["kas"]).stem)
+        py = RACE / ".venv" / "Scripts" / "python.exe"
+        env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8", RACE_ASK="0")
+        cmd = [str(py), "-u", str(RACE / "race.py"), link["video"], str(p), "--no-render", "--no-proofread",
+               "--max-height", "1080", "--out", str(out), "--name", name, "--voice", "auto"]
+        try:
+            r = subprocess.run(cmd, cwd=str(RACE), capture_output=True, env=env, creationflags=NOWIN, timeout=3600)
+        except subprocess.TimeoutExpired:
+            return {"error": "对时间超过 1 小时，停止了。"}
+        kas = sorted(out.glob("*.kas"))
+        text = r.stdout.decode("utf-8", "replace")
+        if r.returncode != 0 or not kas:
+            last = [l for l in text.splitlines() if l.strip()][-3:]
+            return {"error": "Project Race 对时间失败：" + " / ".join(last)}
+        notes = [l.strip() for l in text.splitlines() if l.strip().startswith(("⚠ LRC", "❌ THIS LRC", "  LRC times", "LRC times"))]
+        return {"kas": str(kas[0]), "notes": notes[:12]}
+
+    # ---- 卡拉字幕精灵 (SAYATOO) as the editor
+    SAYATOO = Path(r"C:\Program Files\Sayatoo Software\SubtitleMaker2")
+
+    def _sayatoo_exe(self):
+        """SayaStartup.exe of the newest SAYATOO version installed (how Windows opens its .kax files)."""
+        if not self.SAYATOO.exists():
+            return None
+        for d in sorted((p for p in self.SAYATOO.iterdir() if p.is_dir()), reverse=True):
+            for name in ("SayaStartup.exe", "SayaSub2.exe"):
+                if (d / name).exists():
+                    return d / name
+        return None
+
+    def _job_kas(self, j):
+        """The song's newest .kas in its folder (the one SAYATOO saves), or None."""
+        if j.get("kas") and Path(j["kas"]).exists():
+            folder = Path(j["kas"]).parent
+        elif j.get("out") and Path(j["out"]).exists():
+            folder = Path(j["out"])
+        else:
+            return None
+        kases = [p for p in folder.glob("*.kas")]
+        return max(kases, key=lambda p: p.stat().st_mtime) if kases else None
+
+    def sayatoo_running(self):
+        """Is SAYATOO open (and with which song)? Its title gets a * as soon as a .kas is opened (it is taken in
+        as a new project), so "unsaved" does not mean anything was changed."""
+        r = subprocess.run(["powershell", "-NoProfile", "-Command",
+                            "Get-Process SayaSub2 -ErrorAction SilentlyContinue | ForEach-Object { $_.MainWindowTitle }"],
+                           capture_output=True, text=True, creationflags=NOWIN)
+        titles = [t.strip() for t in r.stdout.splitlines() if t.strip()]
+        return {"open": bool(titles), "unsaved": any(t.endswith("*") for t in titles), "titles": titles}
+
+    SAYATOO_CODECS = ("h264", "mpeg4", "mpeg2video", "mpeg1video", "wmv1", "wmv2", "wmv3", "vc1", "msmpeg4v3", "mjpeg")
+
+    def _video_codec(self, path):
+        try:
+            ff = (RACE / ".ffmpeg_path").read_text(encoding="utf-8-sig").strip() or "ffmpeg"
+        except Exception:
+            ff = "ffmpeg"
+        fp = str(Path(ff).with_name("ffprobe" + Path(ff).suffix)) if ff != "ffmpeg" else "ffprobe"
+        r = subprocess.run([fp, "-v", "quiet", "-select_streams", "v:0", "-show_entries",
+                            "stream=codec_name:format=duration", "-of", "json", str(path)],
+                           capture_output=True, text=True, creationflags=NOWIN)
+        try:
+            d = json.loads(r.stdout)
+            return (d["streams"][0]["codec_name"] if d.get("streams") else ""), float(d["format"]["duration"])
+        except Exception:
+            return "", 0.0
+
+    def _sayatoo_media(self, kas, j=None):
+        """The video to drag into SAYATOO (it opens a .kas as lyrics only; the video is always put in by hand).
+        The song's (无字幕) video first: same timeline as the .kas (also when the MV's start was cut off) and
+        H.264. Else the video written in the .kas, else the job's MV. Returns (video, problem: "" / "missing" /
+        the codec name when SAYATOO may not play it). Nothing is written."""
+        clean = sorted(kas.parent.glob("*(无字幕).mp4"), key=lambda p: (kas.stem.split(" - ")[0] not in p.stem, p.name))
+        if clean:
+            return str(clean[0]), ""
+        media = ""
+        try:
+            d = json.loads(kas.read_text(encoding="utf-8-sig"))
+            media = d["project_setting"]["media_script"]["playlists"][0]["producers"][0]["filename"] or ""
+        except Exception:
+            pass
+        if not (media and Path(media).exists()) and j and j.get("video") and Path(j["video"]).exists():
+            media = j["video"]
+        if not media or not Path(media).exists():
+            return media, "missing"
+        codec, _ = self._video_codec(media)
+        return media, ("" if not codec or codec in self.SAYATOO_CODECS else codec)
+
+    @staticmethod
+    def _copy_text(text):
+        """Puts text on the clipboard (passed through an environment variable: no quoting problems)."""
+        env = dict(os.environ, PR_CLIP=text)
+        subprocess.run(["powershell", "-NoProfile", "-Command", "Set-Clipboard -Value $env:PR_CLIP"],
+                       env=env, creationflags=NOWIN, capture_output=True)
+
+    def open_sayatoo(self, jid):
+        """制作 list: opens the song's .kas in SAYATOO."""
+        j = self._jobs.job(jid)
+        if not j:
+            return {"error": "列表里找不到这首歌。"}
+        return self._open_sayatoo(j, self._jobs._save)
+
+    # ---- the same from the Songs page (a song not in the 制作 list any more): by the song's id
+    SY_SONGS = RACE / "work" / "sayatoo_songs.json"
+
+    def _sy_songs(self):
+        try:
+            return json.loads(self.SY_SONGS.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+
+    def _song_rec(self, sid):
+        """{kas, out, video, sy_kas, sy_mtime} for a Project Race song on the Songs page, or None."""
+        link = self._rj.polykara_link._links().get(sid)
+        if not link or not link.get("kas"):
+            return None
+        rec = dict(self._sy_songs().get(sid, {}))
+        rec.update(kas=link["kas"], out=str(Path(link["kas"]).parent), video=link.get("video", ""), sid=sid)
+        return rec
+
+    def _save_song_rec(self, rec):
+        d = self._sy_songs()
+        d[rec["sid"]] = {k: rec[k] for k in ("sy_kas", "sy_mtime") if k in rec}
+        self.SY_SONGS.parent.mkdir(parents=True, exist_ok=True)
+        self.SY_SONGS.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    def open_sayatoo_song(self, sid):
+        rec = self._song_rec(sid)
+        if not rec:
+            return {"error": "这首歌不是 Project Race 做的，找不到它的 .kas。"}
+        return self._open_sayatoo(rec, lambda: self._save_song_rec(rec))
+
+    def sayatoo_song_saved(self, sid):
+        return bool(self._sayatoo_export(self._song_rec(sid)))
+
+    def remake_sayatoo_song(self, sid):
+        rec = self._song_rec(sid)
+        if not rec:
+            return {"error": "这首歌不是 Project Race 做的，找不到它的 .kas。"}
+        kas, err = self._take_sayatoo_export(rec)
+        if err:
+            return {"error": err}
+        try:
+            r = self._jobs.remake(sid, kas_as_is=True)
+        except Exception as ex:
+            return {"error": str(ex)}
+        rec.pop("sy_mtime", None)                          # this export is used: the button goes away
+        self._save_song_rec(rec)
+        return {"job": r["job"], "kas": kas.name}
+
+    def _open_sayatoo(self, j, save):
+        """Opens the song's .kas in SAYATOO and copies the video's path (SAYATOO takes in only the lyrics).
+        Remembers when, so an export made in SAYATOO afterwards can be told apart."""
+        kas = self._job_kas(j)
+        if not kas:
+            return {"error": "找不到这首歌的 .kas。"}
+        exe = self._sayatoo_exe()
+        try:
+            media, problem = self._sayatoo_media(kas, j)
+        except Exception:
+            media, problem = "", ""
+        if media and problem != "missing":
+            self._copy_text(media)                       # to paste in SAYATOO's open-video window
+        # when it was opened: only a .kas exported after this counts (not an older one on the Desktop)
+        j["sy_kas"], j["sy_mtime"] = str(kas), max(time.time(), kas.stat().st_mtime)
+        save()
+        if not exe:
+            subprocess.Popen(["explorer", "/select,", str(kas)])
+            return {"error": "这台电脑没有装 卡拉字幕精灵（SAYATOO）。已经打开 .kas 的文件夹。"}
+        # SAYATOO asks for administrator rights: Popen (CreateProcess) fails with WinError 740,
+        # ShellExecute starts it the way a double-click does
+        import ctypes
+        r = ctypes.windll.shell32.ShellExecuteW(None, "open", str(exe), f'"{kas}"', str(exe.parent), 1)
+        if r <= 32:
+            return {"error": f"SAYATOO 打不开（{r}）。"}
+        # SAYATOO opens the .kas minimized (and runs as administrator, so only a restore request gets
+        # through): ask its window to come up once it is there
+        threading.Thread(target=self._restore_sayatoo, args=(kas.stem,), daemon=True).start()
+        return {"ok": True, "kas": str(kas), "video": media,
+                "missing_video": media if problem == "missing" else "",
+                "bad_codec": problem if problem not in ("", "missing") else ""}
+
+    @staticmethod
+    def _restore_sayatoo(stem, wait=25.0):
+        import ctypes
+        from ctypes import wintypes as W
+        u = ctypes.windll.user32
+        end = time.time() + wait
+        while time.time() < end:
+            found = []
+
+            def cb(h, _):
+                n = u.GetWindowTextLengthW(h)
+                if n:
+                    b = ctypes.create_unicode_buffer(n + 1)
+                    u.GetWindowTextW(h, b, n + 1)
+                    if b.value.startswith(stem) and "SayaSub" in b.value:
+                        found.append(h)
+                return True
+            u.EnumWindows(ctypes.WINFUNCTYPE(ctypes.c_bool, W.HWND, W.LPARAM)(cb), 0)
+            if found:
+                time.sleep(1.0)
+                for h in found:
+                    if u.IsIconic(h):
+                        u.PostMessageW(h, 0x0112, 0xF120, 0)          # WM_SYSCOMMAND / SC_RESTORE
+                return
+            time.sleep(0.5)
+
+    def show_kas(self, jid):
+        """The song's folder with its .kas selected (to drag it into SAYATOO by hand)."""
+        j = self._jobs.job(jid)
+        kas = self._job_kas(j) if j else None
+        if kas:
+            subprocess.Popen(["explorer", "/select,", str(kas)])
+            return True
+        return False
+
+    @staticmethod
+    def _export_dirs():
+        home = Path.home()
+        dirs = [home / "Desktop", home / "OneDrive" / "Desktop", home / "Documents", home / "Downloads"]
+        return [d for d in dirs if d.is_dir()]
+
+    def _sayatoo_export(self, j, ext=".kas"):
+        """The .kas exported from SAYATOO since the song was opened there: in the song's folder, or — SAYATOO
+        exports to the last folder it used, often the Desktop — a file of the same name in Desktop /
+        Documents / Downloads. None if there is none yet."""
+        if not j or not j.get("sy_mtime"):
+            return None
+        kas = Path(j.get("sy_kas") or j.get("kas") or "")
+        found = []
+        if ext == ".kas":
+            k = self._job_kas(j)
+            if k:
+                found.append(k)
+        for d in self._export_dirs():
+            p = d / (kas.stem + ext)
+            if p.exists():
+                found.append(p)
+        if ext != ".kas" and kas.parent.is_dir():
+            found += list(kas.parent.glob("*" + ext))
+        new = [p for p in found if p.stat().st_mtime > j["sy_mtime"] + 1]
+        return max(new, key=lambda p: p.stat().st_mtime) if new else None
+
+    def sayatoo_saved(self, jid):
+        """Has a .kas been exported from SAYATOO since the song was opened there?"""
+        return bool(self._sayatoo_export(self._jobs.job(jid)))
+
+    def _take_sayatoo_export(self, j):
+        """(the song's .kas, now holding the SAYATOO export, error text or "")."""
+        kas = self._job_kas(j)
+        if not kas:
+            return None, "找不到这首歌的 .kas。"
+        if not j.get("sy_mtime"):
+            return None, "请先按「用 SAYATOO 修改」打开这首歌，改好导出 .kas 后再按。"
+        new = self._sayatoo_export(j)
+        if not new:
+            kax = self._sayatoo_export(j, ".kax")
+            return None, (("SAYATOO 存成了 .kax（SAYATOO 自己的格式，这里读不了）：\n" + str(kax) + "\n\n" if kax else
+                           "还没有从 SAYATOO 导出 .kas。\n\n") +
+                          "在 SAYATOO 用 文件 → 导出 → KAS，存到歌的文件夹（或桌面），名字不要改，再按一次。")
+        if new.parent != kas.parent or new.name != kas.name:
+            # exported somewhere else (the Desktop): the song folder's .kas is kept as .bak, the export
+            # takes its place, so the folder holds the fixed .kas
+            import shutil
+            shutil.copy2(kas, kas.with_name(kas.name + time.strftime(".bak-%Y%m%d-%H%M%S")))
+            shutil.copy2(new, kas)
+        return kas, ""
+
+    def remake_sayatoo(self, jid):
+        """Make the video again from the .kas saved in SAYATOO (same card, logo, colours and audio)."""
+        j = self._jobs.job(jid)
+        if not j:
+            return {"error": "列表里找不到这首歌。"}
+        kas, err = self._take_sayatoo_export(j)
+        if err:
+            return {"error": err}
+        n = self._jobs.add(j["video"], kas, j.get("singer", ""), j.get("song", ""), j.get("lang", ""),
+                           j.get("composer", ""), j.get("lyricist", ""), j.get("maker", "1"))
+        n["sid"] = j.get("sid", "")
+        self._jobs.start()
+        return {"job": n["id"], "kas": kas.name}
+
+    # ---- QC on the Songs page
+    def qc_all(self):
+        return self._rj.qc_all()
+
+    def qc_set(self, sid, ok):
+        return self._rj.qc_set(sid, bool(ok))
 
     def is_race_song(self, sid):
         return sid in self._rj.polykara_link._links()

@@ -410,3 +410,6 @@ audio_device = "default"
 # with the same name (.krc .qrc .ksc .lrc .ass .srt .vtt .txt), else looked up on LRCLIB.
 # [player]
 # library = ["~/Music", "work/output"]
+
+[app]
+dark = false

@@ -228,6 +228,33 @@ function closeSongTab(sid) {
 
 // -------------------------------------------------------------------- songs
 
+// QC (Project Race Studio): the team ticks a song once it has been checked. Kept by the app (race\work\qc.json);
+// in a plain browser, in this browser only.
+// strings of the Studio additions through the EN / 中文 switch (i18n.js), when it is there
+const tr = (key, vars) => (window.I18N ? window.I18N.t(key, vars) : key);
+
+const qcStore = {
+  map: {},
+  studio: () => window.pywebview && window.pywebview.api && window.pywebview.api.qc_all ? window.pywebview.api : null,
+  async load() {
+    const s = this.studio();
+    if (s) { try { this.map = (await s.qc_all()) || {}; } catch (_) { /* keep */ } }
+    else { try { this.map = JSON.parse(localStorage.getItem("pk_qc") || "{}"); } catch (_) { this.map = {}; } }
+  },
+  async set(sid, ok) {
+    const s = this.studio();
+    if (s) {
+      const r = await s.qc_set(sid, ok);
+      if (r) this.map[sid] = r; else delete this.map[sid];
+    } else {
+      const n = new Date(), p = (x) => String(x).padStart(2, "0");
+      if (ok) this.map[sid] = { ok: true, at: `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}` }; else delete this.map[sid];
+      try { localStorage.setItem("pk_qc", JSON.stringify(this.map)); } catch (_) { /* private window */ }
+    }
+  },
+};
+window.addEventListener("pywebviewready", () => qcStore.load().then(() => songs.fill()));
+
 const songs = {
   checked: new Set(),
   selected: null,
@@ -236,9 +263,11 @@ const songs = {
   async load() {
     const value = await api("/api/songs");
     app.fields = value.fields;
+    await qcStore.load();
     // One column per step of the pipeline, as the server lists them (the last is the song's state).
+    // (+4: the tick box, Title, Singer and QC come first)
     const head = document.querySelector("table.songs thead tr");
-    if (value.columns && head.children.length !== value.columns.length + 3) {
+    if (value.columns && head.children.length !== value.columns.length + 4) {
       head.querySelectorAll("th.step").forEach((th) => th.remove());
       value.columns.forEach((name, index) => {
         const th = document.createElement("th");
@@ -263,11 +292,14 @@ const songs = {
       if (language && (song.language || "").split(/[-_]/)[0].toLowerCase() !== language) return false;
       if (status === "made" && song._status !== "video ready") return false;
       if (status === "todo" && song._status === "video ready") return false;
+      if (status === "qc_todo" && qcStore.map[song.id]) return false;
+      if (status === "qc_done" && !qcStore.map[song.id]) return false;
       return true;
     });
     if (this.sort) {
       const [key, direction] = this.sort;
-      const value = (song) => (key.startsWith("step:") ? (song._steps || [])[Number(key.slice(5))] : song[key]) || "";
+      const value = (song) => (key === "_qc" ? (qcStore.map[song.id] || {}).at
+        : key.startsWith("step:") ? (song._steps || [])[Number(key.slice(5))] : song[key]) || "";
       rows = [...rows].sort((a, b) => direction * value(a).localeCompare(value(b), undefined, { numeric: true }));
     }
     return rows;
@@ -279,9 +311,11 @@ const songs = {
     $("s-rows").innerHTML = this.shown.map((song) => {
       const working = run.working[song.id];
       const status = working || song._status;
-      return `<tr data-id="${escapeHtml(song.id)}" class="${this.checked.has(song.id) ? "sel" : ""}">
+      const qc = qcStore.map[song.id];
+      return `<tr data-id="${escapeHtml(song.id)}" class="${this.checked.has(song.id) ? "sel" : ""}${qc ? " qcdone" : ""}">
         <td class="check"><input type="checkbox" ${this.checked.has(song.id) ? "checked" : ""}></td>
         <td title="${escapeHtml(song.title)}">${escapeHtml(song.title || song.id)}</td><td>${escapeHtml(song.artist)}</td>
+        <td class="qc"><input type="checkbox" class="qc" ${qc ? "checked" : ""} title="${qc ? escapeHtml(tr("qc.doneAt", { at: qc.at || "" })) : escapeHtml(tr("qc.tick"))}"></td>
         ${(song._steps || []).map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}<td>${escapeHtml(status)}</td></tr>`;
     }).join("");
     $("s-checkall").checked = this.shown.length > 0 && this.shown.every((song) => this.checked.has(song.id));
@@ -410,6 +444,30 @@ const songs = {
     for (const sid of ids) { this.checked.delete(sid); if (app.songTabs.includes(sid)) closeSongTab(sid); }
     await this.load();
   },
+  // SAYATOO (Project Race Studio): fix a finished song in 卡拉字幕精灵, also when it is no longer in the 制作 list
+  async sayatoo(sid) {
+    sid = sid || this.one();
+    const s = qcStore.studio();
+    if (!sid) return;
+    if (!s || !s.open_sayatoo_song) return info(tr("sy.studioOnly"));
+    const st = await s.sayatoo_running();
+    if (st.open && !(await confirmBox(tr("sy.alreadyOpen", { titles: st.titles.join("\n") })))) return;
+    const r = await s.open_sayatoo_song(sid);
+    if (r.error) return info(r.error);
+    info(tr("sy.opening", { kas: r.kas }) +
+      (r.missing_video ? tr("sy.noVideo", { video: r.missing_video })
+        : tr("sy.dragVideo", { video: r.video }) + (r.bad_codec ? tr("sy.badCodec", { codec: r.bad_codec.toUpperCase() }) : "")) +
+      tr("sy.howExport") + tr("sy.songsThen"));
+  },
+  async sayatooRemake(sid) {
+    sid = sid || this.one();
+    const s = qcStore.studio();
+    if (!sid) return;
+    if (!s || !s.remake_sayatoo_song) return info(tr("sy.studioOnly"));
+    const r = await s.remake_sayatoo_song(sid);
+    if (r.error) return info(r.error);
+    info(tr("sy.songsRemaking", { kas: r.kas }));
+  },
   play(sid) {
     sid = sid || this.one();
     if (!sid) return;
@@ -423,6 +481,7 @@ const songs = {
     const one = this.ids().length === 1;
     const items = [];
     if (one) items.push(["Edit subtitles", () => openSongTab(sid)]);
+    if (one && qcStore.studio()) items.push([tr("songs.sayatoo"), () => this.sayatoo(sid)], [tr("songs.syRemake"), () => this.sayatooRemake(sid)], "-");
     items.push(["Run all steps", () => this.runSelected("all", "Run all steps for", false)], ["Run all steps again", () => this.runSelected("all", "Run all steps for", true)],
       ["Make KTV files (.kas, 1/2 mp3)", () => this.runSelected("deliver", "Make the KTV files of", false)]);
     if (one) items.push(["Play video", () => this.play(sid)], "-", ["Details…", () => this.details(app.songs.find((row) => row.id === sid))]);
@@ -439,6 +498,13 @@ $("s-rows").addEventListener("click", (event) => {
   const row = event.target.closest("tr");
   if (!row) return;
   const sid = row.dataset.id;
+  if (event.target.classList.contains("qc")) {
+    // the QC tick: saved at once; it does not change which songs are selected
+    const ok = event.target.checked;
+    qcStore.set(sid, ok).then(() => { songs.fill(); setStatus(ok ? `QC 做好了：${(app.songs.find((x) => x.id === sid) || {}).title || sid}` : "QC 的勾拿掉了"); })
+      .catch((error) => { warn(`QC 没有存到：${error.message}`); songs.fill(); });
+    return;
+  }
   if (event.target.type === "checkbox") { event.target.checked ? songs.checked.add(sid) : songs.checked.delete(sid); }
   else if (event.ctrlKey || event.metaKey) { songs.checked.has(sid) ? songs.checked.delete(sid) : songs.checked.add(sid); }
   else if (event.shiftKey && songs.selected) {
@@ -526,6 +592,8 @@ $("s-add").onclick = () => songs.addMenu();
 $("s-subtitles").onclick = () => { const sid = songs.one(); if (sid) openSongTab(sid); };
 $("s-all").onclick = () => songs.runSelected("all", "Run all steps for", false);
 $("s-play").onclick = () => songs.play();
+$("s-sayatoo").onclick = () => songs.sayatoo();
+$("s-sy-remake").onclick = () => songs.sayatooRemake();
 $("s-details").onclick = () => { const sid = songs.one(); if (sid) songs.details(app.songs.find((row) => row.id === sid)); };
 $("s-remove").onclick = () => songs.remove();
 $("s-showlog").addEventListener("change", (event) => { $("s-log").classList.toggle("hidden", !event.target.checked); try { localStorage.setItem("pk.showlog", event.target.checked ? "1" : ""); } catch (_) { /* no storage */ } });
