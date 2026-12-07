@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KaraHub - Project Race and PolyKara in one app.
+SongHub Studio - Project Race and PolyKara in one app.
 
 One window (Windows' own WebView2). Inside it:
   制作      Project Race 单曲: drop the MV and lyrics, check the opening card, make the songs one by one
@@ -715,13 +715,13 @@ def main():
             pl.make_wave_audio(PK, sid, link["video"], link["kas"])
     except Exception as ex:
         log(f"wave: {ex}")
-    win = webview.create_window("KaraHub", f"http://127.0.0.1:{PORT}/#race", js_api=api,
+    win = webview.create_window("SongHub Studio", f"http://127.0.0.1:{PORT}/#race", js_api=api,
                                 width=1440, height=920, min_size=(1000, 680), text_select=True)
     api._window = win
 
     def closing():
         if api._jobs.running:
-            return win.create_confirmation_dialog("KaraHub", "还在制作中。真的要关掉吗？（正在做的歌会停止）")
+            return win.create_confirmation_dialog("SongHub Studio", "还在制作中。真的要关掉吗？（正在做的歌会停止）")
         return True
 
     def on_drop(event):
@@ -741,7 +741,7 @@ def main():
 
     win.events.closing += closing
     win.events.loaded += loaded
-    icon = ROOT / "app" / "branding" / "project_race.ico"
+    icon = ROOT / "app" / "branding" / "songhub.ico"
     webview.start(private_mode=False, storage_path=str(ROOT / "app" / "webview-data"),
                   icon=str(icon) if icon.exists() else None)
     # the window is closed: stop what runs behind it
@@ -754,10 +754,10 @@ def main():
 if __name__ == "__main__":
     try:
         import ctypes
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("CLD.ProjectRace.Studio")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("CLD.SongHub.Studio")
     except Exception:
         pass
-    # a newer KaraHub on GitHub: take it, then open the new version (not when a window is already open)
+    # a newer SongHub Studio on GitHub: take it, then open the new version (not when a window is already open)
     if not listening(PORT):
         try:
             import update
@@ -768,9 +768,17 @@ if __name__ == "__main__":
         if news:
             try:
                 import ctypes
-                ctypes.windll.user32.MessageBoxW(None, f"KaraHub 已自动更新到最新版本。\n\n{news}", "KaraHub", 0x40)
+                ctypes.windll.user32.MessageBoxW(None, f"SongHub Studio 已自动更新到最新版本。\n\n{news}", "SongHub Studio", 0x40)
             except Exception:
                 pass
             subprocess.Popen([sys.executable, str(Path(__file__).resolve())], cwd=str(ROOT))
             sys.exit(0)
+        # the Desktop icon follows the app's name and logo (after an update too); quiet, and quick when it is right
+        try:
+            subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                              str(ROOT / "app" / "make_shortcut.ps1")], cwd=str(ROOT),
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except Exception as ex:
+            log(f"shortcut: {ex}")
     main()

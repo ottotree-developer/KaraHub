@@ -1,4 +1,4 @@
-// KaraHub: the 制作 page. Project Race 单曲 inside the app: drop the MV and the lyrics, check the
+// SongHub Studio: the 制作 page. Project Race 单曲 inside the app: drop the MV and the lyrics, check the
 // opening card, make the songs one by one. A finished song can be opened in the subtitle editor at once;
 // Make video there has Project Race make it again (see makeVideo in web-editor.js).
 // Strings go through window.I18N (i18n.js) so this page follows the EN / 中文 switch.

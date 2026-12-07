@@ -1,4 +1,4 @@
-"""KaraHub updates itself from GitHub when it opens.
+"""SongHub Studio updates itself from GitHub when it opens.
 
 The newest version of github.com/ottotree-developer/KaraHub (public) is compared with the one this copy
 has (app/.version). When GitHub has a newer one, its files are written over this copy and the app
@@ -17,7 +17,7 @@ BRANCH = "main"
 
 
 def _get(url, timeout):
-    req = urllib.request.Request(url, headers={"User-Agent": "KaraHub-updater",
+    req = urllib.request.Request(url, headers={"User-Agent": "SongHubStudio-updater",
                                                "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()

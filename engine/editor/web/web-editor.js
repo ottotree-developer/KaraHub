@@ -238,7 +238,7 @@ async function load(keepLog) {
   s.lines = value.lines;
   normalizeSingers(s.lines);
   s.history = [];
-  // KaraHub: the song's title card, singer colours and font, as Project Race will make the video
+  // SongHub Studio: the song's title card, singer colours and font, as Project Race will make the video
   s.info = null;
   if (window.pywebview && window.pywebview.api) {
     window.pywebview.api.song_info(sid).then((info) => { if (s.sid === sid && info && info.race) { s.info = info; s.font = info.font || ""; showStudioButtons(); drawAll(); } }).catch(() => {});
@@ -914,7 +914,7 @@ function drawOverlay() {
   });
 }
 
-// ------------------------------------------- KaraHub: singers, screen timing, title card
+// ------------------------------------------- SongHub Studio: singers, screen timing, title card
 
 const VOICES = { "合": "duet", "G": "duet", "女": "female", "R": "female", "男": "male", "B": "male", duet: "duet", female: "female", male: "male" };
 const VOICE_LABEL = { duet: "合", female: "女", male: "男" };
@@ -1281,7 +1281,7 @@ const canvas = $("e-canvas");
 const timelineWidth = () => Math.max(1, canvas.clientWidth - NAMES);
 const xOf = (ms) => NAMES + (ms - s.viewStart) / s.msPerPx;
 const msOf = (x) => s.viewStart + (x - NAMES) * s.msPerPx;
-// KaraHub: ONE lane of two rows, as SAYATOO and the video (singers show by colour and their mark,
+// SongHub Studio: ONE lane of two rows, as SAYATOO and the video (singers show by colour and their mark,
 // never as extra rows).
 function lanes() { return [""]; }
 /** Which row each line is on (0 = upper, 1 = lower): they take turns, and after a long break (8 s) the
@@ -1811,7 +1811,7 @@ async function save(then) {
 async function makeVideo() {
   if (s.dirty && !(await save())) return;
   const sid = s.sid;
-  // KaraHub: a song Project Race made is made again by Project Race, from this timing written
+  // SongHub Studio: a song Project Race made is made again by Project Race, from this timing written
   // into its own .kas (same opening card, logo, colours and audio as the first time)
   const studio = window.pywebview && window.pywebview.api;
   if (studio && (await studio.is_race_song(sid))) {

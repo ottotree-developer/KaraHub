@@ -1,4 +1,4 @@
-# KaraHub
+# SongHub Studio
 
 One icon, one window: make the song and fix it in the same place.
 Project Race makes the video; PolyKara's subtitle editor fixes the timing. They are two
@@ -6,7 +6,7 @@ engines under one app — you never leave the window.
 
 ## Open it
 
-1. Double-click **`KaraHub.bat`** once: a *KaraHub* icon appears on the Desktop.
+1. Double-click **`SongHub Studio.bat`** once: a *SongHub Studio* icon appears on the Desktop.
 2. After that, double-click the icon. Closing the window stops everything behind it.
 
 (First time on a new PC: run `engine\maker\setup.ps1` to build the Python environment, and put the
@@ -14,8 +14,8 @@ subtitle-editor engine in place — see [Setup](#setup).)
 
 ## Updates (colleagues' PCs)
 
-Each time KaraHub opens it checks github.com/ottotree-developer/KaraHub. When there is a newer version it is
-downloaded, written over the program files, a "KaraHub 已自动更新" message shows, and the app opens again.
+Each time SongHub Studio opens it checks github.com/ottotree-developer/KaraHub. When there is a newer version it is
+downloaded, written over the program files, a "SongHub Studio 已自动更新" message shows, and the app opens again.
 Songs, work folders, `.venv` and the editor engine are not touched. No internet = it opens as it is.
 Not on a PC with a `.git` folder (the developer's), or with `KARAHUB_NO_UPDATE=1`. See `app/update.py`.
 A change to `engine\maker\setup.ps1` (new Python packages) still needs setup run again on each PC.
@@ -149,7 +149,7 @@ THE TABS
 ## Layout
 
 ```
-KaraHub.bat     double-click to open
+SongHub Studio.bat     double-click to open
 app/                        the app itself — one window over both engines
   studio.py                   the window (WebView2) + the bridge to Python
   race_jobs.py                the 制作 song list

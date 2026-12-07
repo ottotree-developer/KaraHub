@@ -228,7 +228,7 @@ function closeSongTab(sid) {
 
 // -------------------------------------------------------------------- songs
 
-// QC (KaraHub): the team ticks a song once it has been checked. Kept by the app (race\work\qc.json);
+// QC (SongHub Studio): the team ticks a song once it has been checked. Kept by the app (race\work\qc.json);
 // in a plain browser, in this browser only.
 // strings of the Studio additions through the EN / 中文 switch (i18n.js), when it is there
 const tr = (key, vars) => (window.I18N ? window.I18N.t(key, vars) : key);
@@ -444,7 +444,7 @@ const songs = {
     for (const sid of ids) { this.checked.delete(sid); if (app.songTabs.includes(sid)) closeSongTab(sid); }
     await this.load();
   },
-  // SAYATOO (KaraHub): fix a finished song in 卡拉字幕精灵, also when it is no longer in the 制作 list
+  // SAYATOO (SongHub Studio): fix a finished song in 卡拉字幕精灵, also when it is no longer in the 制作 list
   async sayatoo(sid) {
     sid = sid || this.one();
     const s = qcStore.studio();

@@ -1,4 +1,4 @@
-// KaraHub: English / Chinese switch for the app's own surfaces
+// SongHub Studio: English / Chinese switch for the app's own surfaces
 // (the tab bar, the Songs/Settings/Help toolbars, the status bar, and the whole
 // 制作 Project Race tab). The upstream PolyKara editor and the Settings form it
 // builds stay in their own language. Loaded before the other scripts so
@@ -23,7 +23,7 @@
       "status.ready": "Ready", "status.stop": "Stop",
       // 制作 tab — static
       "rc.drop": "Drag the <b>MV</b> and the <b>lyrics .txt / .lrc</b> (or a fixed <b>.kas</b>) into this window; a whole song folder works too (several folders = add them all at once).",
-      "rc.needWindow": "Use this page inside the <b>KaraHub</b> window (double-click KaraHub on the Desktop).",
+      "rc.needWindow": "Use this page inside the <b>SongHub Studio</b> window (double-click SongHub Studio on the Desktop).",
       "rc.sec1": "1. Files", "rc.mv": "MV video", "rc.lyrics": "Lyrics .txt / .lrc / .kas", "rc.ph": "Drag here, or press Choose…",
       "rc.pick": "Choose…", "rc.pickFolder": "Choose folder…", "rc.pickFolder.title": "Pick one or more song folders (each with an MV and lyrics)",
       "rc.batch": "Batch…", "rc.batch.title": "Pick one big folder: a folder per song inside it (MV + lyrics), all added to the list and made one after another",
@@ -76,7 +76,7 @@
       "songs.syRemake": "🔁 Fixed in SAYATOO — remake video", "songs.syRemake.title": "After exporting KAS in SAYATOO: make the video again from it",
       "sy.open": "Fix in SAYATOO", "sy.open.title": "Open this song's .kas in 卡拉字幕精灵 (SAYATOO) to fix it",
       "sy.remake": "🔁 Fixed in SAYATOO — remake video", "sy.remake.title": "Make the video again from the .kas exported in SAYATOO (same intro, logo, colours, audio)",
-      "sy.studioOnly": "This only works inside KaraHub.",
+      "sy.studioOnly": "This only works inside SongHub Studio.",
       "sy.alreadyOpen": "SAYATOO is already open:\n{titles}\n\nIf you changed that song, export it as KAS in SAYATOO first, then press OK.",
       "sy.opening": "SAYATOO is opening the lyrics:\n{kas}\n\n",
       "sy.noVideo": "⚠ This song's video is gone (moved or deleted):\n{video}\nDrag a video into SAYATOO yourself.",
@@ -99,7 +99,7 @@
       "help.setup": "安装工具", "help.check": "检查安装", "help.logout": "退出登录",
       "status.ready": "就绪", "status.stop": "停止",
       "rc.drop": "把 <b>MV</b> 和 <b>歌词 .txt / .lrc</b>（或改好的 <b>.kas</b>）拖进这个窗口，也可以拖整个歌曲文件夹（几个文件夹 = 一次加入列表）",
-      "rc.needWindow": "这一页要在 <b>KaraHub</b> 的窗口里用（双击桌面上的 KaraHub）。",
+      "rc.needWindow": "这一页要在 <b>SongHub Studio</b> 的窗口里用（双击桌面上的 SongHub Studio）。",
       "rc.sec1": "1. 文件", "rc.mv": "MV 影片", "rc.lyrics": "歌词 .txt / .lrc / .kas", "rc.ph": "拖进来，或按「选择…」",
       "rc.pick": "选择…", "rc.pickFolder": "选文件夹…", "rc.pickFolder.title": "选一个或几个歌曲文件夹（里面有 MV 和歌词）",
       "rc.batch": "批量…", "rc.batch.title": "选一个大文件夹：里面每首歌一个文件夹（MV + 歌词），全部加入列表，一首接一首做",
@@ -148,7 +148,7 @@
       "songs.syRemake": "🔁 SAYATOO 改好了，重做视频", "songs.syRemake.title": "在 SAYATOO 导出 KAS 后按这个：照它重做视频",
       "sy.open": "用 SAYATOO 修改", "sy.open.title": "用 卡拉字幕精灵（SAYATOO）打开这首歌的 .kas 来修改",
       "sy.remake": "🔁 SAYATOO 改好了，重做视频", "sy.remake.title": "照 SAYATOO 导出的 .kas 重做视频（片头、Logo、颜色、音轨跟第一次一样）",
-      "sy.studioOnly": "这个功能只在 KaraHub 里面有。",
+      "sy.studioOnly": "这个功能只在 SongHub Studio 里面有。",
       "sy.alreadyOpen": "SAYATOO 已经开着：\n{titles}\n\n如果那首歌有改过，请先到 SAYATOO 导出 KAS，再按确定。",
       "sy.opening": "SAYATOO 正在打开歌词：\n{kas}\n\n",
       "sy.noVideo": "⚠ 找不到这首歌的视频（被移走或删掉）：\n{video}\n请自己把视频拖进 SAYATOO。",
