@@ -757,4 +757,20 @@ if __name__ == "__main__":
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("CLD.ProjectRace.Studio")
     except Exception:
         pass
+    # a newer KaraHub on GitHub: take it, then open the new version (not when a window is already open)
+    if not listening(PORT):
+        try:
+            import update
+            news = update.update(ROOT, log)
+        except Exception as ex:
+            news = None
+            log(f"update: {ex}")
+        if news:
+            try:
+                import ctypes
+                ctypes.windll.user32.MessageBoxW(None, f"KaraHub 已自动更新到最新版本。\n\n{news}", "KaraHub", 0x40)
+            except Exception:
+                pass
+            subprocess.Popen([sys.executable, str(Path(__file__).resolve())], cwd=str(ROOT))
+            sys.exit(0)
     main()

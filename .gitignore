@@ -32,3 +32,8 @@ engine/editor/*.exe
 *.mp3
 *.flac
 *.wav
+
+# auto-update (copies made from the ZIP)
+app/.version
+app/.update-files.json
+**/*.new

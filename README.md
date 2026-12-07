@@ -12,6 +12,14 @@ engines under one app — you never leave the window.
 (First time on a new PC: run `engine\maker\setup.ps1` to build the Python environment, and put the
 subtitle-editor engine in place — see [Setup](#setup).)
 
+## Updates (colleagues' PCs)
+
+Each time KaraHub opens it checks github.com/ottotree-developer/KaraHub. When there is a newer version it is
+downloaded, written over the program files, a "KaraHub 已自动更新" message shows, and the app opens again.
+Songs, work folders, `.venv` and the editor engine are not touched. No internet = it opens as it is.
+Not on a PC with a `.git` folder (the developer's), or with `KARAHUB_NO_UPDATE=1`. See `app/update.py`.
+A change to `engine\maker\setup.ps1` (new Python packages) still needs setup run again on each PC.
+
 ## The tabs
 
 - **制作 Project Race** — make songs inside the app.
