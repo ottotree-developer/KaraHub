@@ -5035,19 +5035,47 @@ def erase_patch(video, work, box, strict=True, hw=True):
     k = max(1.0, bh / 120)                                   # stroke sizes grow with the picture
     r_loc = max(4, int(round(7 * k)))                        # "around the letter": local average this wide
     grow = max(2, int(round(3 * k)))                         # edge / glow taken with the letter
-    win = 5                                                  # a letter stays put this many frames (≈0.2 s)
+    close_r = max(1, int(round(2 * k)))                      # gaps inside one designed letter that are closed
+    glow = max(4, int(round(8 * k)))                         # how far a soft glow / blur round the letters reaches
+    stroke = max(3, int(round(7 * k)))                       # a coloured part wider than this is picture, not a letter
+    win = 5                                                 # a letter stays put this many frames (≈0.2 s)
     need = 4
+
+    def local(t):
+        return F_.avg_pool2d(F_.pad(t, (r_loc,) * 4, mode="replicate"), 2 * r_loc + 1, 1)
+
+    def grad(t):
+        gx = F_.pad((t[..., :, 1:] - t[..., :, :-1]).abs(), (0, 1, 0, 0))
+        gy = F_.pad((t[..., 1:, :] - t[..., :-1, :]).abs(), (0, 0, 0, 1))
+        return gx + gy
 
     def letters(rgb):
         g = rgb[:1].float()[None] / 255.0                                   # brightness (Y): 1,1,h,w
-        loc = F_.avg_pool2d(F_.pad(g, (r_loc,) * 4, mode="replicate"), 2 * r_loc + 1, 1)
-        d = g - loc
-        gx = F_.pad((g[..., :, 1:] - g[..., :, :-1]).abs(), (0, 1, 0, 0))
-        gy = F_.pad((g[..., 1:, :] - g[..., :-1, :]).abs(), (0, 0, 0, 1))
-        edge = F_.max_pool2d(((gx + gy) > 0.16).float(), 5, 1, 2) > 0
+        uv = rgb[1:].float()[None] / 255.0 - 0.5                            # colour (U, V): 1,2,h,w
+        d = g - local(g)
+        duv = (uv - local(uv)).abs().sum(1, keepdim=True)                   # how much more colourful than around
+        edge = F_.max_pool2d(((grad(g) > 0.16) | (grad(uv).sum(1, keepdim=True) > 0.14)).float(), 5, 1, 2) > 0
         bright = (d > 0.13) & (g > 0.55) & edge
         dark = (d < -0.18) & (g < 0.35) & edge
-        return (bright | dark)[0, 0]
+        # designed lyrics: coloured letters (red, pink, green ... neither very bright nor very dark)
+        colour = ((duv > 0.12) & (uv.abs().sum(1, keepdim=True) > 0.16) & edge).float()
+        # ... but only thin strokes: a big coloured part of the picture (a red car, a sky) is not a letter
+        wide = F_.max_pool2d(-F_.max_pool2d(-colour, 2 * stroke + 1, 1, stroke), 2 * stroke + 1, 1, stroke)
+        colour = (colour > 0) & ~(wide > 0)
+        m = (bright | dark | colour).float()
+        # a letter's inside, outline and shadow together (a white letter with a red outline: one shape)
+        m = -F_.max_pool2d(-F_.max_pool2d(m, 2 * close_r + 1, 1, close_r), 2 * close_r + 1, 1, close_r)
+        return m[0, 0] > 0
+
+    def halo(rgb, m):
+        """the soft glow / blurred outline round the letters: next to them and still unlike the picture"""
+        g = rgb.float()[None] / 255.0
+        ring = (F_.max_pool2d(m, 2 * glow + 1, 1, glow) > 0) & ~(m > 0)
+        far = F_.max_pool2d(m, 2 * (glow + r_loc) + 1, 1, glow + r_loc) == 0
+        base = pushpull(g, far.float())                                     # the picture without the letters
+        diff = (g - base).abs()
+        soft = grad(g[:, :1]) < 0.06                                        # a glow is smooth; the picture's own detail is not
+        return (ring & soft & ((diff[:, :1] > 0.06) | (diff[:, 1:].sum(1, keepdim=True) > 0.05))).float()
 
     def pushpull(img, known):
         imgs, ws = [img * known], [known]
@@ -5055,6 +5083,12 @@ def erase_patch(video, work, box, strict=True, hw=True):
             imgs.append(F_.avg_pool2d(imgs[-1], 2, ceil_mode=True))
             ws.append(F_.avg_pool2d(ws[-1], 2, ceil_mode=True))
         est = imgs[-1] / ws[-1].clamp(min=1e-6)
+        # nothing known in a whole stretch (a big slanted line filling the box): the box's own average colour
+        # there, not black (= dark green in YUV)
+        tot = known.sum(dim=(-2, -1), keepdim=True)
+        avg = (img * known).sum(dim=(-2, -1), keepdim=True) / tot.clamp(min=1e-6)
+        avg = torch.where(tot > 0, avg, img.mean(dim=(-2, -1), keepdim=True))
+        est = torch.where(ws[-1] > 0, est, avg.expand_as(est))
         for lv in range(len(imgs) - 2, -1, -1):
             up = F_.interpolate(est, size=imgs[lv].shape[-2:], mode="bilinear", align_corners=False)
             a_ = (ws[lv] * 4).clamp(max=1.0) if lv else ws[lv]
@@ -5074,7 +5108,13 @@ def erase_patch(video, work, box, strict=True, hw=True):
         if strict and m.float().mean() < 0.002:
             res = rgb
         else:
-            m = F_.max_pool2d(m[None, None].float(), 2 * grow + 1, 1, grow)
+            m = m[None, None].float()
+            if m.sum() > 0:
+                try:
+                    m = torch.maximum(m, halo(rgb, m))
+                except Exception:
+                    pass
+            m = F_.max_pool2d(m, 2 * grow + 1, 1, grow)
             if m.sum() > 0:
                 erased += 1
                 img = rgb.float()[None]
@@ -5316,6 +5356,11 @@ def render(video, work, audio_mode, inst, orig, out_path, inst_late=0.0, orig_la
     patch = None
     box = erase_box(video, work, sub_file, W, H, bars, cw, ch, asked=cover)
     if box:
+        # room round the found box: designed lyrics (slanted, glowing, a shadow) reach past it, and the
+        # picture there is what the letters are filled in from
+        mx, my = max(16, box[3] // 3) // 2 * 2, max(16, box[3] // 3) // 2 * 2
+        x0_, y0_ = max(0, box[0] - mx), max(0, box[1] - my)
+        box = (x0_, y0_, min(W - x0_, box[2] + 2 * mx) // 2 * 2, min(H - y0_, box[3] + 2 * my) // 2 * 2)
         print(f"  Erasing the video's own lyrics under our lines: {box[2]}x{box[3]} at ({box[0]},{box[1]})")
         try:
             patch = erase_patch(video, work, box)
