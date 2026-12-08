@@ -738,12 +738,21 @@ def main():
     import webview
     LOG.parent.mkdir(parents=True, exist_ok=True)
     log("start")
+    api = Api()
+    # songs whose MV start was cut off: the editor plays the "(无字幕)" video (on the .kas's timeline), not the
+    # MV — done before the editor starts, so it reads the new list
+    try:
+        (RACE / "polykara_link.json").write_text(json.dumps({"polykara": str(PK), "port": PORT}), encoding="utf-8")
+        n = api._rj.polykara_link.fix_media()
+        if n:
+            log(f"editor now plays the (无字幕) video of {n} songs")
+    except Exception as ex:
+        log(f"media: {ex}")
     try:
         pk = start_polykara()
     except Exception as ex:
         log(f"polykara: {ex}")
         raise
-    api = Api()
     # every Project Race song has its sound for the editor's waveform (songs linked before this was added)
     try:
         pl = api._rj.polykara_link

@@ -120,6 +120,44 @@ def ensure_server(pk, port):
 
 
 # ------------------------------------------------------------------ 1. open
+def clean_video(kas):
+    """Project Race's "... (无字幕).mp4" next to the .kas, or None. It is the video the .kas was timed on: when
+    the MV's start was cut off (SYSTEM OF A DOWN - SUGAR: 47 s) the MV itself is that much off."""
+    kas = Path(kas)
+    base = re.sub(r"\s*\((auto|edited)\)$", "", kas.stem, flags=re.I)
+    for p in [kas.parent / f"{base} (无字幕).mp4"] + sorted(kas.parent.glob("* (无字幕).mp4")):
+        if p.is_file():
+            return p
+    return None
+
+
+def fix_media():
+    """Songs given to the editor before it played the "(无字幕)" video: it played the MV, so where the MV's start
+    was cut off every word looked early / late. They now play the "(无字幕)" video. Returns how many changed."""
+    try:
+        pk, _ = config()
+        links = _links()
+    except Exception:
+        return 0
+    n = 0
+    for sid, l in links.items():
+        try:
+            if l.get("media") and Path(l["media"]).exists():
+                continue
+            media = clean_video(l.get("kas", ""))
+            if not media:
+                continue
+            _add_song(pk, sid, media, l["kas"])
+            l["media"] = str(media.resolve())
+            make_wave_audio(pk, sid, media, l["kas"])
+            n += 1
+        except Exception:
+            continue
+    if n:
+        _save_links(links)
+    return n
+
+
 def open_in_polykara(video, kas, browser=True, media=None):
     """Opens the song in PolyKara's subtitle editor. Returns (song id, url, note).
     media: the video the editor plays when it is not the MV itself — Project Race's "(无字幕)" video when the
@@ -142,6 +180,8 @@ def open_in_polykara(video, kas, browser=True, media=None):
         shutil.copyfile(kas, dst)
     if media is None and old.get("media") and Path(old["media"]).exists() and old.get("video") == str(video.resolve()):
         media = Path(old["media"])                     # opened again: still the shorter video
+    if media is None:
+        media = clean_video(kas)                       # the "(无字幕)" video: always on the .kas's timeline
     _add_song(pk, sid, media or video, kas)
     links[sid] = {**old, "video": str(video.resolve()), "kas": str(kas.resolve()), "given": dst.stat().st_mtime,
                   "media": str(media.resolve()) if media else ""}
