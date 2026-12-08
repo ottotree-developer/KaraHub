@@ -65,6 +65,8 @@ async function setFiles(video, lyrics) {
   filesChanged();
 }
 async function filesChanged() {
+  // a pasted path ("复制文件地址") comes in quotes: take them off
+  for (const id of ["rc-video", "rc-lyrics"]) $(id).value = $(id).value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
   relabelKind();
   if (!v("rc-video") || !v("rc-lyrics") || !api()) return;
   const id = ++guessId;

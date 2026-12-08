@@ -70,8 +70,9 @@ class Api:
         if kind == "folder":
             r = self._window.create_file_dialog(webview.FileDialog.FOLDER, allow_multiple=True)
         else:
+            # the names may only have letters and spaces (a "/" makes pywebview refuse: the button did nothing)
             types = {"video": ("MV 影片 (*.mp4;*.mov;*.mkv;*.webm;*.m4v;*.avi;*.ts;*.flv)", "全部 (*.*)"),
-                     "lyrics": ("歌词 / KAS (*.txt;*.kas;*.lrc;*.ass)", "全部 (*.*)")}.get(kind, ("全部 (*.*)",))
+                     "lyrics": ("歌词 txt kas lrc ass (*.txt;*.kas;*.lrc;*.ass)", "全部 (*.*)")}.get(kind, ("全部 (*.*)",))
             r = self._window.create_file_dialog(webview.FileDialog.OPEN, allow_multiple=True, file_types=types)
         return list(r or [])
 
@@ -124,6 +125,7 @@ class Api:
         return out
 
     def guess(self, video, lyrics):
+        video, lyrics = self._clean_path(video), self._clean_path(lyrics)
         try:
             g = self._rj.race_app.guess_card(video, lyrics)
         except Exception as ex:
@@ -131,12 +133,30 @@ class Api:
         return dict(zip(("singer", "song", "lang", "composer", "lyricist", "note"), g))
 
     # ---- the list
+    @staticmethod
+    def _clean_path(p):
+        """A path as typed or pasted: Windows "复制文件地址" puts it in quotes ("C:\\...\\x.mp4")."""
+        return (p or "").strip().strip('"\'“”‘’').strip()
+
     def add(self, job):
-        if not (job.get("video") and Path(job["video"]).is_file()):
+        ra = self._rj.race_app
+        video, lyrics = self._clean_path(job.get("video")), self._clean_path(job.get("lyrics"))
+        # put the other way round (lyrics in the MV box, MV in the lyrics box): just swap them
+        if Path(video).suffix.lower() in ra.LYR_EXT and Path(lyrics).suffix.lower() in ra.VIDEO_EXT:
+            video, lyrics = lyrics, video
+        if not video:
             return {"error": "请先放 MV 影片。"}
-        if not (job.get("lyrics") and Path(job["lyrics"]).is_file()):
+        if not Path(video).is_file():
+            return {"error": f"找不到这个 MV 文件（可能被移走或改了名字）：\n{video}"}
+        if Path(video).suffix.lower() not in ra.VIDEO_EXT:
+            return {"error": f"MV 那一格放的不是影片：{Path(video).name}"}
+        if not lyrics:
             return {"error": "请先放歌词 .txt（或改好的 .kas）。"}
-        j = self._jobs.add(job["video"], job["lyrics"], job.get("singer", ""), job.get("song", ""), job.get("lang", ""),
+        if not Path(lyrics).is_file():
+            return {"error": f"找不到这个歌词文件（可能被移走或改了名字）：\n{lyrics}"}
+        if Path(lyrics).suffix.lower() not in ra.LYR_EXT:
+            return {"error": f"歌词那一格放的不是歌词（要 .txt / .kas / .lrc / .ass）：{Path(lyrics).name}"}
+        j = self._jobs.add(video, lyrics, job.get("singer", ""), job.get("song", ""), job.get("lang", ""),
                           job.get("composer", ""), job.get("lyricist", ""), job.get("maker", "1"), job.get("cover", False))
         return {"id": j["id"]}
 
