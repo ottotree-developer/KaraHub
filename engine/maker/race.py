@@ -6933,10 +6933,9 @@ def render_from_kas(a, video, kas_path, t0):
         pass
     if not saved:
         print("  (settings of the first run not found: singer / composer from the song name only)")
-    # the new video goes back into the song's own folder (where it was made the first time)
-    outdir = Path(a.out).expanduser() if a.out else Path(saved.get("outdir") or kas_path.parent)
-    if not a.out and not outdir.exists():
-        outdir = kas_path.parent                  # the song folder was moved (batch date folders): use where the .kas is
+    # the new video goes into the song's folder as it is now: where the .kas is (the first run's folder may be
+    # an old copy — a song moved / copied to another folder still had its remake written into the old one)
+    outdir = Path(a.out).expanduser() if a.out else kas_path.parent
     outdir.mkdir(parents=True, exist_ok=True)
     audio_file = Path(a.audio_file).expanduser() if a.audio_file else None
     audio = extract_audio(video, work, audio_file)
