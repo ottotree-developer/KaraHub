@@ -179,12 +179,15 @@ class Jobs:
 
     def _cmd(self, j):
         v, t = Path(j["video"]), Path(j["lyr"])
+        # a remake is made on the song's "(无字幕)" video (race.py uses the MV only when the opening card changed)
         clean = polykara_link.clean_video(t) if j["kind"] == "重做" else None
+        extra = []
         if clean and clean.resolve() != v.resolve():
-            v = clean                                     # a remake is made on the song's "(无字幕)" video
-        cmd = [str(PY), "-u", str(RACE / "race.py"), str(v), str(t), "--max-height", "1080"]
-        if clean:
-            cmd += ["--from-clean"]
+            if v.is_file():
+                extra = ["--clean-video", str(clean)]
+            else:
+                v, extra = clean, ["--from-clean"]        # the MV was moved / deleted
+        cmd = [str(PY), "-u", str(RACE / "race.py"), str(v), str(t), "--max-height", "1080", *extra]
         if all((j["singer"], j["song"], j["lang"])):
             cmd += ["--name", f"{j['singer']} - {j['song']} - {j['lang']}"]
         if j["composer"]:
@@ -326,14 +329,54 @@ class Jobs:
         return kases[0] if kases else None
 
     # ------------------------------------------------------------ fixed in the editor -> made again
-    def remake(self, sid, kas_as_is=False):
-        """Make the song's video again. kas_as_is: the .kas was just fixed in SAYATOO — use it as it is
-        (no editor changes or font brought in over it)."""
-        links = polykara_link._links()
-        link = links.get(sid)
+    @staticmethod
+    def known_credits(video, kas, old=None):
+        """作曲 / 作词 a remake of this song will have: its last job's, else the first run's (work/*/remake.json of
+        this MV, or of a run with the same Singer - Song)."""
+        c, l = (old or {}).get("composer", "") or "", (old or {}).get("lyricist", "") or ""
+        if c and l:
+            return c, l
+
+        def key(s):
+            s = re.sub(r"\s*[（(](pinyin|拼音)[)）]", "", str(s or ""), flags=re.I)
+            s = re.sub(r"\s*\(无字幕\)|\s+(karaoke|edited)\b.*$", "", s, flags=re.I)
+            parts = [p.strip().upper() for p in re.split(r"\s+[-–]\s+", s) if p.strip()]
+            return " - ".join(parts[:2]) if len(parts) >= 2 else ""
+        keys = {k for k in (key(Path(kas).stem), key(Path(video).stem)) if k}
+        runs = []
+        for rj in (RACE / "work").glob("*/remake.json"):
+            try:
+                r = json.loads(rj.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if Path(r.get("video", "x")).name == Path(video).name or key(r.get("name")) in keys:
+                runs.append((rj.stat().st_mtime, r))
+        for _, r in sorted(runs, key=lambda x: -x[0]):
+            c, l = c or r.get("composer", "") or "", l or r.get("lyricist", "") or ""
+        return c, l
+
+    def credits_check(self, sid, credits=None):
+        """({"need_credits": ...} when 作曲 or 作词 is still missing, else None), (video, kas, last job, 作曲, 作词)."""
+        link = polykara_link._links().get(sid)
         if not link:
             raise RuntimeError("这首歌不是 Project Race 做的，找不到它的 MV 和 .kas。")
         video, kas = Path(link["video"]), Path(link["kas"])
+        old = next((x for x in reversed(self.jobs) if x.get("sid") == sid), None)
+        comp, lyr = self.known_credits(video, kas, old)
+        if credits:
+            comp = (credits.get("composer") or comp or "").strip()
+            lyr = (credits.get("lyricist") or lyr or "").strip()
+        need = None if (comp and lyr) else {
+            "need_credits": {"song": (old or {}).get("label") or kas.stem, "composer": comp, "lyricist": lyr}}
+        return need, (video, kas, old, comp, lyr)
+
+    def remake(self, sid, kas_as_is=False, credits=None):
+        """Make the song's video again. kas_as_is: the .kas was just fixed in SAYATOO — use it as it is
+        (no editor changes or font brought in over it). credits: {composer, lyricist} the team just typed in.
+        Without 作曲 or 作词 nothing is done: {"need_credits": {...}} asks the team for them first."""
+        need, (video, kas, old, comp, lyr) = self.credits_check(sid, credits)
+        if need:
+            return need
         if kas_as_is:
             changed = 1
             self.say(f"🔁 {kas.name}：照 SAYATOO 导出的 .kas 重做")
@@ -343,9 +386,8 @@ class Jobs:
         else:
             changed = 1 if polykara_link.apply_font(sid) else 0
             self.say(f"🔁 {kas.name}：" + ("换了字体" if changed else "没有新的修改，照现在的 .kas 再做一次"))
-        old = next((x for x in reversed(self.jobs) if x.get("sid") == sid), None)
-        j = self.add(video, kas, *(old and (old["singer"], old["song"], old["lang"], old["composer"], old["lyricist"])
-                                   or ("", "", "", "", "")), maker=old["maker"] if old else self.last_maker())
+        j = self.add(video, kas, *(old and (old["singer"], old["song"], old["lang"]) or ("", "", "")), comp, lyr,
+                     maker=old["maker"] if old else self.last_maker())
         j["sid"] = sid
         self.to_front(j)
         self.start()

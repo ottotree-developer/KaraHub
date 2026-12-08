@@ -6691,6 +6691,67 @@ def kas_colour(path):
     return None, None
 
 
+def clean_cut(mv, clean):
+    """How many seconds of the MV's start the "(无字幕)" video leaves out (its sound matched against the MV's),
+    or None when they don't match clearly."""
+    import numpy as np
+
+    def snd(p, t):
+        raw = subprocess.run([FFMPEG, "-v", "error", "-t", str(t), "-i", str(p), "-map", "0:a:0", "-ac", "1", "-ar", "4000",
+                              "-f", "f32le", "-"], env=ENV, capture_output=True).stdout
+        return np.frombuffer(raw, np.float32)
+    x, y = snd(mv, 240), snd(clean, 60)
+    if len(x) < 4000 * 10 or len(y) < 4000 * 10:
+        return None
+    n = 1 << int(np.ceil(np.log2(len(x) + len(y))))
+    c = np.fft.irfft(np.fft.rfft(x, n) * np.conj(np.fft.rfft(y, n)), n)
+    c = np.abs(c[:len(x)])                                  # the clean video starts this far into the MV
+    k = int(c.argmax())
+    if c[k] < 6 * (np.median(c) + 1e-9):
+        return None
+    return round(k / 4000, 2)
+
+
+def pick_remake_video(a, video, work, first_card):
+    """A remake is made on the song's "(无字幕)" video (on the .kas's timeline; card, logo, cut start and erased
+    MV lyrics already in it): only the lyrics are put on it. But when the opening card must change (作曲 / 作词
+    added since, 字幕制作 ...) its old card can't be taken off: then the MV is used and the card made again,
+    with the MV's start cut off exactly where the "(无字幕)" video starts (matched by their sound).
+    Returns (video, work)."""
+    clean = Path(a.clean_video) if getattr(a, "clean_video", "") else None
+    if getattr(a, "from_clean", False):
+        clean = Path(video)                               # the MV is gone: only the (无字幕) video is there
+    if not clean or not clean.exists():
+        return video, work
+    norm = lambda v: re.sub(r"\s+", "", str(v or "")).upper()
+    now = {"name": a.name, "composer": a.composer, "lyricist": a.lyricist, "maker": a.maker}
+    same = first_card is not None and all(norm(first_card.get(k)) == norm(now[k]) for k in now)
+    use_clean = same or Path(video).resolve() == clean.resolve()
+    if not use_clean:
+        cut = clean_cut(video, clean)
+        if cut is None:
+            print("  (couldn't match the MV to the (无字幕) video: made from the (无字幕) video, its card stays)")
+            use_clean = True
+        else:
+            a.trim_start = cut if cut >= 0.05 else None
+            a.new_clean = clean                           # its (无字幕) video gets the new card too
+            print(f"  The opening card changed since the first video: made from the MV again, its first {cut:.2f} s "
+                  f"cut off (as the (无字幕) video)")
+            return video, work
+    if not same and first_card is not None:
+        print("  ⚠ The opening card can't change (the MV isn't there): the (无字幕) video's card stays")
+    a.trim_start = None
+    a.no_card = True
+    a.no_logo = True
+    os.environ["RACE_ERASE"] = "0"
+    os.environ["RACE_NO_BARS"] = "1"
+    h = hashlib.sha1(f"{clean.name}|{clean.stat().st_size}".encode()).hexdigest()[:8]
+    work = HERE / "work" / f"{re.sub(r'[^A-Za-z0-9_-]+', '_', clean.stem)[:40]}_{h}"
+    work.mkdir(parents=True, exist_ok=True)
+    print("  Made from the (无字幕) video: only the lyrics are put on it (its card, logo and start stay as they are)")
+    return clean, work
+
+
 def render_from_kas(a, video, kas_path, t0):
     """Make the video again from a .kas the team edited: the .kas timing is used exactly, with the same
     look as the first time (opening card, logo, colours — remembered in '... karaoke project.json')."""
@@ -6756,15 +6817,7 @@ def render_from_kas(a, video, kas_path, t0):
         cur = getattr(a, k, None)
         if (cur in (None, "", False, 0) or cur == defaults.get(k)) and saved.get(k) not in (None, ""):
             setattr(a, k, saved[k])                     # what was used the first time, unless asked otherwise
-    if getattr(a, "from_clean", False):
-        # the "(无字幕)" video is already the finished picture on the .kas's timeline: its start is already cut,
-        # the opening card and logo are in it, the MV's own lyrics are already erased, no black bars left
-        a.trim_start = None
-        a.no_card = True
-        a.no_logo = True
-        os.environ["RACE_ERASE"] = "0"
-        os.environ["RACE_NO_BARS"] = "1"
-        print("  Made from the (无字幕) video: only the lyrics are put on it (its card, logo and start stay as they are)")
+    first_card = {k: saved.get(k) for k in ("name", "composer", "lyricist", "maker")} if saved else None
     # no earlier run found (the MV renamed, e.g. KIT CHAN -> 陈洁仪): the maker chosen in the app, so the
     # card still has its 字幕制作 line
     if not getattr(a, "maker", "") and getattr(a, "maker_default", ""):
@@ -6787,6 +6840,7 @@ def render_from_kas(a, video, kas_path, t0):
         a.card_lang = _np[-1] if len(_np) >= 3 else (lyrics_language_name([l["text"] for l in L]) or "")
     fill_credits(a)                               # composer / lyricist: looked up, else asked
     review_card(a)                                # show the opening card; change it if wanted
+    video, work = pick_remake_video(a, video, work, first_card)
     a.kas_style = kas_style(kas_path)                    # font / bold / size / spacing / rows as in the editor
     col, voice = kas_colour(kas_path)
     if col:
@@ -6840,8 +6894,29 @@ def render_from_kas(a, video, kas_path, t0):
     out = outdir / f"{stem} karaoke.mp4"
     if os.environ.get("RACE_EXTRAS", "0") == "1":
         shutil.copy(work / "lyrics.ass", outdir / f"{stem} 歌词.ass")
+    new_clean = getattr(a, "new_clean", None) if not a.no_render else None
+    tmp_clean = new_clean.with_name(new_clean.stem + " new.mp4") if new_clean else None
     if not a.no_render:
-        render_with_audio(a, video, work, audio, inst, out)
+        render_with_audio(a, video, work, audio, inst, out, clean_out=tmp_clean)
+    if tmp_clean and tmp_clean.exists():
+        # the (无字幕) video with the new card (same start, so the .kas still fits it), and the first run's
+        # settings with the new card: the next remake is made on it again, quickly
+        for _ in range(10):
+            try:
+                os.replace(tmp_clean, new_clean)
+                print(f"  (无字幕) video made again with the new opening card: {new_clean.name}")
+                break
+            except OSError:
+                time.sleep(1)
+        else:
+            print(f"  ⚠ {new_clean.name} is open somewhere: the one with the new card is {tmp_clean.name}")
+        if not a.out:
+            try:
+                rj = json.loads((work / "remake.json").read_text(encoding="utf-8"))
+                rj.update({k: getattr(a, k, None) for k in ("name", "composer", "lyricist", "maker")})
+                (work / "remake.json").write_text(json.dumps(rj, ensure_ascii=False, indent=1), encoding="utf-8")
+            except Exception as ex:
+                print(f"  (first-run settings not updated: {ex})")
     print(f"\n✔ Done in {(time.time() - t0) / 60:.1f} min — the video now follows your .kas")
     if not a.no_render:
         print(f"  NEW VIDEO:   {out}")
@@ -6956,6 +7031,8 @@ def main():
     ap.add_argument("--maker", default="",
                     help="Opening card 'Subtitling : CLD_<name>_<MMYY>': 1 = Xiao Qing, 2 = Xiao Jin, 3 = Xiao Tian, "
                          "or a name")
+    ap.add_argument("--clean-video", default="",
+                    help="Remake from a .kas: the song's \"(无字幕)\" video, used instead of the MV unless the opening card changed")
     ap.add_argument("--from-clean", action="store_true",
                     help="Remake from a .kas: the video given is Project Race's \"(无字幕)\" video (card, logo, cut start, "
                          "erased MV lyrics already in it): only the lyrics are put on it")

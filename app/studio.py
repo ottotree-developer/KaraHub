@@ -171,6 +171,8 @@ class Api:
             return {"error": f"找不到这个歌词文件（可能被移走或改了名字）：\n{lyrics}"}
         if Path(lyrics).suffix.lower() not in ra.LYR_EXT:
             return {"error": f"歌词那一格放的不是歌词（要 .txt / .kas / .lrc / .ass）：{Path(lyrics).name}"}
+        if Path(lyrics).suffix.lower() == ".kas" and not (job.get("composer", "").strip() and job.get("lyricist", "").strip()):
+            return {"error": "这是重做（放的是 .kas）：请先填好「作曲」和「作词」再加入。"}
         j = self._jobs.add(video, lyrics, job.get("singer", ""), job.get("song", ""), job.get("lang", ""),
                           job.get("composer", ""), job.get("lyricist", ""), job.get("maker", "1"), job.get("cover", False))
         return {"id": j["id"]}
@@ -212,9 +214,9 @@ class Api:
         self._jobs.clear_done()
         return True
 
-    def remake(self, sid):
+    def remake(self, sid, credits=None):
         try:
-            return self._jobs.remake(sid)
+            return self._jobs.remake(sid, credits=credits)
         except Exception as ex:
             return {"error": str(ex)}
 
@@ -565,17 +567,25 @@ class Api:
     def sayatoo_song_saved(self, sid):
         return bool(self._sayatoo_export(self._song_rec(sid)))
 
-    def remake_sayatoo_song(self, sid):
+    def remake_sayatoo_song(self, sid, credits=None):
         rec = self._song_rec(sid)
         if not rec:
             return {"error": "这首歌不是 Project Race 做的，找不到它的 .kas。"}
+        try:                                               # 作曲 / 作词 first, before the export is taken in
+            need, _ = self._jobs.credits_check(sid, credits)
+        except Exception as ex:
+            return {"error": str(ex)}
+        if need:
+            return need
         kas, err = self._take_sayatoo_export(rec)
         if err:
             return {"error": err}
         try:
-            r = self._jobs.remake(sid, kas_as_is=True)
+            r = self._jobs.remake(sid, kas_as_is=True, credits=credits)
         except Exception as ex:
             return {"error": str(ex)}
+        if r.get("need_credits"):
+            return r
         rec.pop("sy_mtime", None)                          # this export is used: the button goes away
         self._save_song_rec(rec)
         return {"job": r["job"], "kas": kas.name}
@@ -699,16 +709,23 @@ class Api:
             shutil.copy2(new, kas)
         return kas, ""
 
-    def remake_sayatoo(self, jid):
-        """Make the video again from the .kas saved in SAYATOO (same card, logo, colours and audio)."""
+    def remake_sayatoo(self, jid, credits=None):
+        """Make the video again from the .kas saved in SAYATOO (same card, logo, colours and audio).
+        Without 作曲 or 作词 nothing is done: {"need_credits": {...}} asks the team for them first."""
         j = self._jobs.job(jid)
         if not j:
             return {"error": "列表里找不到这首歌。"}
+        comp, lyr = self._jobs.known_credits(j["video"], self._job_kas(j) or j.get("lyrics", ""), j)
+        if credits:
+            comp = (credits.get("composer") or comp or "").strip()
+            lyr = (credits.get("lyricist") or lyr or "").strip()
+        if not (comp and lyr):
+            return {"need_credits": {"song": j.get("label") or Path(j["video"]).stem, "composer": comp, "lyricist": lyr}}
         kas, err = self._take_sayatoo_export(j)
         if err:
             return {"error": err}
         n = self._jobs.add(j["video"], kas, j.get("singer", ""), j.get("song", ""), j.get("lang", ""),
-                           j.get("composer", ""), j.get("lyricist", ""), j.get("maker", "1"))
+                           comp, lyr, j.get("maker", "1"))
         n["sid"] = j.get("sid", "")
         self._jobs.to_front(n)
         self._jobs.start()

@@ -185,7 +185,8 @@ $("rc-rows").addEventListener("click", async (event) => {
     refresh();
   }
   if (what === "sy_remake") {
-    const r = await api().remake_sayatoo(id);
+    const r = await window.PK.withCredits((credits) => api().remake_sayatoo(id, credits));
+    if (!r) return;
     if (r.error) return warn(r.error);
     setStatus(t("sy.remaking", { kas: r.kas }));
     refresh();

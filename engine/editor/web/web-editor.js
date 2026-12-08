@@ -1817,8 +1817,9 @@ async function makeVideo() {
   if (studio && (await studio.is_race_song(sid))) {
     if (!s.dirty && !(await save())) return;
     logLine("— Project Race 重做视频 —");
-    const result = await studio.remake(sid);
-    if (result && result.error) return warn(result.error);
+    const result = await window.PK.withCredits((credits) => studio.remake(sid, credits));
+    if (!result) return logLine("（没有重做：没填作曲 / 作词）");
+    if (result.error) return warn(result.error);
     setStatus(`Project Race 正在重做视频（改了 ${result.changed} 行）。进度在「制作」页。`);
     if (window.RaceTab) window.RaceTab.watch(result.job, (line) => logLine(line));
     return;

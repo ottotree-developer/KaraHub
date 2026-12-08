@@ -139,6 +139,38 @@ function dialogMessage(title, text, buttons) {
 }
 
 /** A dialog built from HTML; `setup(dialog, close)` wires it. Resolves with what close() is given. */
+/** SongHub Studio: a remake needs 作曲 and 作词 on its opening card. `call(credits)` runs the remake; when it answers
+ * {need_credits: {song, composer, lyricist}}, the team types them in and it runs again. null when cancelled. */
+async function withCredits(call) {
+  let result = await call(null);
+  while (result && result.need_credits) {
+    const need = result.need_credits;
+    const credits = await openDialog(`<form method="dialog" style="min-width:380px">
+      <h3>先填作曲和作词</h3>
+      <p>${escapeHtml(need.song || "")}<br>这首歌还没有作曲 / 作词。填好了才重做（会放在开头的歌名卡上）。</p>
+      <label style="display:block;margin:8px 0">作曲 <input name="composer" style="width:100%"></label>
+      <label style="display:block;margin:8px 0">作词 <input name="lyricist" style="width:100%"></label>
+      <div style="text-align:right;margin-top:12px"><button type="button" value="no">取消</button> <button value="ok" disabled>重做</button></div>
+    </form>`, (dialog, close) => {
+      const form = dialog.querySelector("form"), ok = dialog.querySelector('button[value="ok"]');
+      form.composer.value = need.composer || "";
+      form.lyricist.value = need.lyricist || "";
+      const check = () => { ok.disabled = !(form.composer.value.trim() && form.lyricist.value.trim()); };
+      form.addEventListener("input", check);
+      check();
+      dialog.querySelector('button[value="no"]').onclick = () => close(null);
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        if (!ok.disabled) close({ composer: form.composer.value.trim(), lyricist: form.lyricist.value.trim() });
+      };
+      setTimeout(() => (form.composer.value ? form.lyricist : form.composer).focus(), 0);
+    });
+    if (!credits) return null;
+    result = await call(credits);
+  }
+  return result;
+}
+
 function openDialog(html, setup) {
   return new Promise((resolve) => {
     const dialog = $("dialog");
@@ -464,7 +496,8 @@ const songs = {
     const s = qcStore.studio();
     if (!sid) return;
     if (!s || !s.remake_sayatoo_song) return info(tr("sy.studioOnly"));
-    const r = await s.remake_sayatoo_song(sid);
+    const r = await withCredits((credits) => s.remake_sayatoo_song(sid, credits));
+    if (!r) return;
     if (r.error) return info(r.error);
     info(tr("sy.songsRemaking", { kas: r.kas }));
   },
@@ -809,7 +842,7 @@ async function loadConfig() {
   } catch (_) { /* the defaults */ }
 }
 
-window.PK = { languageLabel, $, api, engine, upload, pickFile, menu, info, warn, confirmBox, openDialog, dialogMessage, escapeHtml, setStatus, run, songs, app, openSongTab, showTab, LANGUAGES };
+window.PK = { languageLabel, $, api, engine, upload, pickFile, menu, info, warn, confirmBox, openDialog, withCredits, dialogMessage, escapeHtml, setStatus, run, songs, app, openSongTab, showTab, LANGUAGES };
 
 (async () => {
   await loadConfig();
