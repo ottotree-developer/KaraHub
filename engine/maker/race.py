@@ -6756,6 +6756,11 @@ def render_from_kas(a, video, kas_path, t0):
         cur = getattr(a, k, None)
         if (cur in (None, "", False, 0) or cur == defaults.get(k)) and saved.get(k) not in (None, ""):
             setattr(a, k, saved[k])                     # what was used the first time, unless asked otherwise
+    # no earlier run found (the MV renamed, e.g. KIT CHAN -> 陈洁仪): the maker chosen in the app, so the
+    # card still has its 字幕制作 line
+    if not getattr(a, "maker", "") and getattr(a, "maker_default", ""):
+        a.maker = a.maker_default
+        print(f"  字幕制作 from the app's choice: {MAKERS.get(str(a.maker), a.maker)}")
     L = kas_to_lines(kas_path)
     if not L:
         sys.exit("✖ No lyric rows with words found in this .kas file.")
@@ -6941,6 +6946,8 @@ def main():
     ap.add_argument("--maker", default="",
                     help="Opening card 'Subtitling : CLD_<name>_<MMYY>': 1 = Xiao Qing, 2 = Xiao Jin, 3 = Xiao Tian, "
                          "or a name")
+    ap.add_argument("--maker-default", default="",
+                    help="Remake from a .kas: the maker used only when the earlier run's settings are not found")
     ap.add_argument("--no-card", action="store_true", help="No opening card (song / singer / credits)")
     ap.add_argument("--no-logo", action="store_true", help="No department logo")
     ap.add_argument("--drop-faint", action="store_true",

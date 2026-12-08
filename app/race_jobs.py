@@ -195,6 +195,8 @@ class Jobs:
             cmd += ["--original-file", str(orig)]
         if orig and not race_app.has_sound(v):
             cmd += ["--audio-file", str(orig)]
+        if j["kind"] == "重做" and j.get("maker"):
+            cmd += ["--maker-default", j["maker"]]         # only when the first run's settings are lost
         if j["kind"] == "新歌":
             cmd += ["--audio", "tracks", "--maker", j["maker"]]
             if t.suffix.lower() != ".ass":
