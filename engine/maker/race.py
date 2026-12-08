@@ -6979,7 +6979,9 @@ def write_video_ass(a, video, work, L):
             try:
                 from fontTools.ttLib import TTFont
                 cm_ = TTFont(str(cand), fontNumber=0, lazy=True).getBestCmap() or {}
-                need_ = {ord(ch) for ch in main_text if not ch.isspace()}
+                need_ = {ord(ch) for ch in main_text if not ch.isspace()
+                         # English: Calibri for the letters; a stray 乐队 / かな is drawn by a font that has it
+                         and (a.hb_group != "latin" or ord(ch) <= 0x2FF)}
                 if not need_ or sum(x in cm_ for x in need_) / len(need_) >= 0.99:
                     main_file = cand
             except Exception:
