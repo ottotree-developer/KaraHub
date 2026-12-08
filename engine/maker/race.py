@@ -5834,6 +5834,10 @@ def chinese_script(lines, name):
     return out, (f"{what}: {changed} row(s) converted" if changed else None)
 
 
+LATIN_LANG_RE = re.compile(r"英语|英語|马来语|馬來語|印尼语|西班牙语|法语|德语|菲律宾语|english|malay|indonesian|"
+                           r"spanish|french|german|filipino|tagalog", re.I)
+
+
 def kas_language(name, L):
     """Font group — 'asian' (华语 etc., 简体 font), 'asian_trad' (粤语 / 闽南语, 繁体 font), 'asian_ja'
     (日语, 繁体 font) or 'latin' — and which pronunciation to add: zh / ja / ko / th / None."""
@@ -5844,6 +5848,11 @@ def kas_language(name, L):
     asian = bool(script) or any(w in low for w in ASIAN_LANG_WORDS)
     group = "asian" if asian else "latin"
     lang = ([p.strip() for p in re.split(r"\s+[-–]\s+", name or "")] or [""])[-1]
+    # named 英语 / 马来语 ...: a Latin-script song, also with a few Chinese / Japanese characters in its lyrics
+    # (YELLOWCARD 乐队, MICHAEL JACKSON 迈克尔: they made it 方正细圆 with letter spacing)
+    letters = [c for c in text if c.isalpha()]
+    if LATIN_LANG_RE.search(lang) and sum(ord(c) > 0x2FF for c in letters) < 0.3 * max(1, len(letters)):
+        return "latin", None
     if script == "ja" or re.search(r"日语|日語|japanese", lang, re.I):
         group = "asian_ja"
     elif asian and script in ("zh", None) and TRAD_LANG_RE.search(lang or name):
@@ -6947,6 +6956,10 @@ def write_video_ass(a, video, work, L):
         a.color = "#{:02X}{:02X}{:02X}".format(*KAS_VOICE_RGB.get(a.voice, KAS_VOICE_RGB["male"]))
     # the look 卡拉字幕精灵 shows for this .kas: the team's edited .kas, or the one Project Race writes
     ks = getattr(a, "kas_style", None)
+    if ks and a.hb_group == "latin" and (ks.get("family") != KAS_STYLE["latin"]["font"] or ks.get("tracking")):
+        # English / Malay lyrics: always Calibri, no letter spacing (the team's rule, Dec 2026) — also when
+        # the song's .kas was written with the Chinese look
+        ks = a.kas_style = dict(ks, family=KAS_STYLE["latin"]["font"], tracking=0.0)
     if not ks:
         tpl = HERE / "templates" / ("kas_template.kas" if a.hb_group == "latin" else "kas_template_pinyin.kas")
         ks = kas_style(tpl) if tpl.exists() else None
