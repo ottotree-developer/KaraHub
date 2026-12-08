@@ -124,6 +124,16 @@ class Jobs:
         self.jobs = [x for x in self.jobs if x["status"] in ("等待中", "制作中…")]
         self._save()
 
+    def to_front(self, j):
+        """A remade song jumps the queue: it is made right after the song being made now (before the rest of a
+        batch). Several remakes keep the order they were asked in."""
+        rest = [x for x in self.jobs if x is not j]
+        at = next((i for i, x in enumerate(rest) if x["status"] == "等待中" and not x.get("first")), len(rest))
+        j["first"] = True
+        self.jobs = rest[:at] + [j] + rest[at:]
+        self._save()
+        self.on_change()
+
     def job(self, jid):
         return next((x for x in self.jobs if x["id"] == jid), None)
 
@@ -330,5 +340,6 @@ class Jobs:
         j = self.add(video, kas, *(old and (old["singer"], old["song"], old["lang"], old["composer"], old["lyricist"])
                                    or ("", "", "", "", "")), maker=old["maker"] if old else self.last_maker())
         j["sid"] = sid
+        self.to_front(j)
         self.start()
         return {"changed": changed, "job": j["id"]}

@@ -675,6 +675,7 @@ class Api:
         n = self._jobs.add(j["video"], kas, j.get("singer", ""), j.get("song", ""), j.get("lang", ""),
                            j.get("composer", ""), j.get("lyricist", ""), j.get("maker", "1"))
         n["sid"] = j.get("sid", "")
+        self._jobs.to_front(n)
         self._jobs.start()
         return {"job": n["id"], "kas": kas.name}
 
