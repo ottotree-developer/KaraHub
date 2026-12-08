@@ -116,8 +116,21 @@ $("rc-batch").onclick = async () => {
   refresh();
 };
 // the drop zone shows itself; the files arrive through Python (with their full paths)
-for (const name of ["dragenter", "dragover"]) document.addEventListener(name, () => { if (app.tab === "race") $("rc-drop").classList.add("over"); });
+// preventDefault: lets files be dropped here (else the window would open the file itself)
+for (const name of ["dragenter", "dragover"]) document.addEventListener(name, (e) => { e.preventDefault(); if (app.tab === "race") $("rc-drop").classList.add("over"); });
 for (const name of ["dragleave", "drop"]) document.addEventListener(name, () => $("rc-drop").classList.remove("over"));
+// dropped files: handed to the window (which learns their full paths), then asked back from Python by name
+document.addEventListener("drop", async (e) => {
+  e.preventDefault();
+  const files = e.dataTransfer && e.dataTransfer.files;
+  const wv = window.chrome && window.chrome.webview;
+  if (!files || !files.length || !wv || !wv.postMessageWithAdditionalObjects || !api()) return;
+  wv.postMessageWithAdditionalObjects("FilesDropped", files);
+  const names = Array.from(files).map((f) => f.name);
+  const paths = await api().take_drop(names);
+  if (paths && paths.length) window.RaceTab.dropped(paths);
+  if (!paths || paths.length < names.length) warn(t("rc.dropMissed", { names: names.join("、") }));
+});
 
 function clearForm() {
   for (const k of ["video", "lyrics", "singer", "song", "lang", "composer", "lyricist"]) $(`rc-${k}`).value = "";

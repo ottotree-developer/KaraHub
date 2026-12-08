@@ -76,6 +76,21 @@ class Api:
             r = self._window.create_file_dialog(webview.FileDialog.OPEN, allow_multiple=True, file_types=types)
         return list(r or [])
 
+    def take_drop(self, names):
+        """Full paths of the files just dropped (the page posted them to the window first), by their names."""
+        from urllib.parse import unquote
+        from webview.dom import _dnd_state
+        out = []
+        for name in names:
+            hit = next((it for it in _dnd_state["paths"] if unquote(it[0]) == name), None)
+            if hit:
+                out.append(unquote(hit[1]))
+                _dnd_state["paths"].remove(hit)
+        if len(out) < len(names):
+            log(f"drop: names {names} -> paths {out} (window had {_dnd_state['paths']})")
+        _dnd_state["paths"].clear()                     # nothing left over for a later drop
+        return out
+
     def sort_files(self, paths):
         """Dropped / picked paths -> {"pairs": [[video, lyrics], ...], "video": .., "lyrics": .., "problems": [..]}."""
         ra = self._rj.race_app
@@ -745,18 +760,15 @@ def main():
             return win.create_confirmation_dialog("SongHub Studio", "还在制作中。真的要关掉吗？（正在做的歌会停止）")
         return True
 
-    def on_drop(event):
-        files = [f.get("pywebviewFullPath") for f in (event.get("dataTransfer", {}) or {}).get("files", [])]
-        files = [f for f in files if f]
-        if files:
-            win.evaluate_js(f"window.RaceTab && window.RaceTab.dropped({json.dumps(files)})")
-
     def loaded():
         try:
             from webview.dom import DOMEventHandler
-            win.dom.document.events.dragenter += DOMEventHandler(lambda e: None, True, True)
-            win.dom.document.events.dragover += DOMEventHandler(lambda e: None, True, True)
-            win.dom.document.events.drop += DOMEventHandler(on_drop, True, True)
+            # Dropped files: the page sends the files to the window (it then knows their full paths) and asks
+            # take_drop() for them by name (race.js). No drag event goes to Python: pywebview packs the whole
+            # event up for that, ~2-3 s for each one, and dragover fires many times a second while a file is
+            # held over the window — the window froze and dropped files showed very late.
+            # This listener on a hidden element only switches pywebview's file-path catching on.
+            win.dom.get_element("#dnd-sink").events.drop += DOMEventHandler(lambda e: None)
         except Exception as ex:
             log(f"drop: {ex}")
 
