@@ -5325,7 +5325,7 @@ def clean_ass(work, sub_file="lyrics.ass", name="card_only.ass"):
 
 
 def render(video, work, audio_mode, inst, orig, out_path, inst_late=0.0, orig_late=0.0, cover=False, max_height=0,
-           sub_file="lyrics.ass", no_logo=False, clean_out=None, trim_end=None, trim_start=None):
+           sub_file="lyrics.ass", no_logo=False, clean_out=None, trim_end=None, trim_start=None, boost=""):
     """clean_out: also write a second video in the same pass — opening card + logo, 1920x1080, black bars
     blurred, but NO lyrics — for the team to put their own corrected .kas on in 卡拉字幕精灵.
     trim_start: the music video's start that is not the song is cut off (every input starts that much later;
@@ -5346,7 +5346,7 @@ def render(video, work, audio_mode, inst, orig, out_path, inst_late=0.0, orig_la
         if late > 0.005:
             cmd.extend(["-ss", f"{late:.4f}"])
         cmd.extend(["-i", Path(path).resolve()])
-        return f"adelay={int(round(-late * 1000))}:all=1," if late < -0.005 else ""
+        return (f"adelay={int(round(-late * 1000))}:all=1," if late < -0.005 else "") + boost
 
     di = add_input(inst, inst_late)
     do = add_input(orig, orig_late)
@@ -5512,7 +5512,7 @@ def render_with_audio(a, video, work, audio, inst, out_path, sub_file="lyrics.as
     inst_src, orig_src, il, ol_ = choose_audio(a, video, audio, inst)
     render(video, work, a.audio, inst_src, orig_src, out_path, il, ol_, a.cover_subs, a.max_height, sub_file,
            no_logo=getattr(a, "no_logo", False), clean_out=clean_out, trim_end=getattr(a, "trim_end", None),
-           trim_start=getattr(a, "trim_start", None))
+           trim_start=getattr(a, "trim_start", None), boost=audio_boost(a, orig_src))
 
 
 def choose_audio(a, video, audio, inst):
@@ -5541,6 +5541,49 @@ def choose_audio(a, video, audio, inst):
                 orig_src, ol_ = fp, late
     a._audio_choice = (inst_src, orig_src, il, ol_)
     return a._audio_choice
+
+
+# a quiet song is made louder, to about the level of the team's other songs (they measure -10 to -15 LUFS;
+# some music videos come in at -20 or less). Songs already loud enough are left exactly as they are.
+LOUD_TARGET = float(os.environ.get("RACE_LOUD_TARGET", "-13"))     # LUFS
+LOUD_QUIET = float(os.environ.get("RACE_LOUD_QUIET", "-15"))       # quieter than this: made louder
+_LIMITER = None
+
+
+def loudness(path):
+    """The whole song's loudness (LUFS, EBU R128), or None when it cannot be measured."""
+    try:
+        r = subprocess.run([FFMPEG, "-hide_banner", "-nostats", "-i", str(path), "-vn", "-af", "ebur128",
+                            "-f", "null", "-"], env=ENV, capture_output=True, text=True, timeout=600,
+                           encoding="utf-8", errors="replace")
+        m = re.findall(r"I:\s*(-?[\d.]+)\s*LUFS", r.stderr)
+        return float(m[-1]) if m else None
+    except Exception:
+        return None
+
+
+def audio_boost(a, orig_src):
+    """The ffmpeg filter that makes a quiet song louder ("" when it is loud enough). The same boost goes on
+    the original singer and the instrumental, so the two stay alike; a limiter keeps the peaks from clipping."""
+    if getattr(a, "_boost", None) is not None:
+        return a._boost
+    global _LIMITER
+    a._boost = ""
+    if os.environ.get("RACE_LOUD", "1") != "1":
+        return a._boost
+    lu = loudness(orig_src)
+    if lu is None or lu >= LOUD_QUIET:
+        if lu is not None:
+            print(f"  Song loudness {lu:.1f} LUFS: kept as it is")
+        return a._boost
+    gain = min(LOUD_TARGET - lu, 15.0)
+    if _LIMITER is None:
+        h = subprocess.run([FFMPEG, "-hide_banner", "-h", "filter=alimiter"], env=ENV, capture_output=True,
+                           text=True).stdout
+        _LIMITER = ":latency=1" if "latency" in h else ""
+    a._boost = f"volume={gain:.1f}dB,alimiter=limit=0.89:attack=5:release=50:level=0{_LIMITER},"
+    print(f"  Quiet song ({lu:.1f} LUFS): made {gain:.1f} dB louder, like the other songs")
+    return a._boost
 
 
 # ---------------------------------------------------------------- KTV delivery files (.kas + 1/2 mp3)
@@ -6558,8 +6601,9 @@ def write_ktv_files(a, L, video, audio, inst, outdir, name):
         if late > 0.005:
             cmd += ["-ss", f"{late:.4f}"]
         cmd += ["-i", Path(src).resolve()]
-        if late < -0.005:
-            cmd += ["-af", f"adelay={int(round(-late * 1000))}:all=1"]
+        af = (f"adelay={int(round(-late * 1000))}:all=1," if late < -0.005 else "") + audio_boost(a, orig_src)
+        if af:
+            cmd += ["-af", af.rstrip(",")]
         if getattr(a, "trim_end", None):
             cmd += ["-t", f"{a.trim_end:.2f}"]                     # same length as the video (outro cut off)
         cmd += ["-vn", "-c:a", "libmp3lame", *fmt, out]
