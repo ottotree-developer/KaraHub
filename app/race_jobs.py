@@ -179,7 +179,12 @@ class Jobs:
 
     def _cmd(self, j):
         v, t = Path(j["video"]), Path(j["lyr"])
+        clean = polykara_link.clean_video(t) if j["kind"] == "重做" else None
+        if clean and clean.resolve() != v.resolve():
+            v = clean                                     # a remake is made on the song's "(无字幕)" video
         cmd = [str(PY), "-u", str(RACE / "race.py"), str(v), str(t), "--max-height", "1080"]
+        if clean:
+            cmd += ["--from-clean"]
         if all((j["singer"], j["song"], j["lang"])):
             cmd += ["--name", f"{j['singer']} - {j['song']} - {j['lang']}"]
         if j["composer"]:

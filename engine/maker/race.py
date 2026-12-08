@@ -6756,6 +6756,15 @@ def render_from_kas(a, video, kas_path, t0):
         cur = getattr(a, k, None)
         if (cur in (None, "", False, 0) or cur == defaults.get(k)) and saved.get(k) not in (None, ""):
             setattr(a, k, saved[k])                     # what was used the first time, unless asked otherwise
+    if getattr(a, "from_clean", False):
+        # the "(无字幕)" video is already the finished picture on the .kas's timeline: its start is already cut,
+        # the opening card and logo are in it, the MV's own lyrics are already erased, no black bars left
+        a.trim_start = None
+        a.no_card = True
+        a.no_logo = True
+        os.environ["RACE_ERASE"] = "0"
+        os.environ["RACE_NO_BARS"] = "1"
+        print("  Made from the (无字幕) video: only the lyrics are put on it (its card, logo and start stay as they are)")
     # no earlier run found (the MV renamed, e.g. KIT CHAN -> 陈洁仪): the maker chosen in the app, so the
     # card still has its 字幕制作 line
     if not getattr(a, "maker", "") and getattr(a, "maker_default", ""):
@@ -6827,9 +6836,10 @@ def render_from_kas(a, video, kas_path, t0):
         except Exception as ex:
             print(f"  (song-end check skipped: {ex})")
     write_video_ass(a, video, work, L)
-    out = outdir / f"{video.stem} karaoke.mp4"
+    stem = re.sub(r"\s*\(无字幕\)$", "", video.stem)          # made from the "(无字幕)" video: the song's own name
+    out = outdir / f"{stem} karaoke.mp4"
     if os.environ.get("RACE_EXTRAS", "0") == "1":
-        shutil.copy(work / "lyrics.ass", outdir / f"{video.stem} 歌词.ass")
+        shutil.copy(work / "lyrics.ass", outdir / f"{stem} 歌词.ass")
     if not a.no_render:
         render_with_audio(a, video, work, audio, inst, out)
     print(f"\n✔ Done in {(time.time() - t0) / 60:.1f} min — the video now follows your .kas")
@@ -6946,6 +6956,9 @@ def main():
     ap.add_argument("--maker", default="",
                     help="Opening card 'Subtitling : CLD_<name>_<MMYY>': 1 = Xiao Qing, 2 = Xiao Jin, 3 = Xiao Tian, "
                          "or a name")
+    ap.add_argument("--from-clean", action="store_true",
+                    help="Remake from a .kas: the video given is Project Race's \"(无字幕)\" video (card, logo, cut start, "
+                         "erased MV lyrics already in it): only the lyrics are put on it")
     ap.add_argument("--maker-default", default="",
                     help="Remake from a .kas: the maker used only when the earlier run's settings are not found")
     ap.add_argument("--no-card", action="store_true", help="No opening card (song / singer / credits)")
