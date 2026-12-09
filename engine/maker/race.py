@@ -6697,16 +6697,27 @@ def kas_to_lines(path):
             els = r.get("lyric", {}).get("element", [])
             st = r.get("start_time")
             ws = []
+            lead = ""                                 # symbols before the row's first word, e.g. "("
             for i, e in enumerate(els):
                 if "words" not in e or not str(e.get("words", "")).strip():
+                    if not ws and "words" not in e:
+                        lead += str(e.get("string", "") or "").lstrip()
                     continue
-                space = i + 1 < len(els) and "string" in els[i + 1] and els[i + 1]["string"].strip() == ""
+                # the untimed symbols after the word (SAYATOO keeps them apart: "s" + "***", "Smokin" + "' ")
+                # stay with it — they were dropped, so "s***" showed as "s" and "Smokin'" as "Smokin"
+                tail = ""
+                for x in els[i + 1:]:
+                    if "words" in x and str(x.get("words", "")).strip():
+                        break
+                    tail += str(x.get("string", x.get("words", "")) or "")
+                space = tail[-1:].isspace() if tail else False
+                tail = re.sub(r"\s+", " ", tail).rstrip()      # "go" + " '" + "cause": go 'cause
                 s = e.get("offset_time", 0) if st is not None and e.get("duration") is not None else None
                 ph_el = e.get("phonetic")
                 ph_txt = None
                 if isinstance(ph_el, dict):
                     ph_txt = "".join(x.get("words", x.get("string", "")) or "" for x in ph_el.get("element", []) or []).strip()
-                ws.append({"text": e["words"] + (" " if space else ""),
+                ws.append({"text": (lead if not ws else "") + e["words"] + tail + (" " if space else ""),
                            "s": None if s is None else (st + s) / 1000,
                            "e": None if s is None else (st + s + e["duration"]) / 1000,
                            "phon": ph_txt, "has_phon": "phonetic" in e})
