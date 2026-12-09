@@ -287,6 +287,14 @@ const qcStore = {
 };
 window.addEventListener("pywebviewready", () => qcStore.load().then(() => songs.fill()));
 
+/** The song list as it is in songs.csv NOW, to change and save. The page's own copy can be old: a song the
+ *  app added while the page was open (a new song, a remake) was wiped out by the next save. */
+async function freshRows() {
+  const value = await api("/api/songs");
+  app.fields = value.fields;
+  return value.songs.map(({ _steps, _status, ...row }) => row);
+}
+
 const songs = {
   checked: new Set(),
   selected: null,
@@ -414,10 +422,11 @@ const songs = {
     if (!/^[A-Za-z0-9_-]+$/.test(sid)) return warn("A song id has letters, digits, - and _ only.");
     if (taken.has(sid)) return warn(`${sid} is already a song's id.`);
     values.id = sid;
-    const rows = app.songs.map(({ _steps, _status, ...row }) => row);
+    const rows = await freshRows();
     if (editing) {
       const index = rows.findIndex((row) => row.id === editing);
-      rows[index] = { ...rows[index], ...values };
+      if (index < 0) rows.push({ ...DEFAULTS, ...values });
+      else rows[index] = { ...rows[index], ...values };
     } else {
       rows.push({ ...DEFAULTS, ...values });
     }
@@ -459,7 +468,7 @@ const songs = {
   },
   /** Set one column of one song and save the list. */
   async setField(sid, key, value) {
-    const rows = app.songs.map(({ _steps, _status, ...row }) => row);
+    const rows = await freshRows();
     const row = rows.find((item) => item.id === sid);
     if (!row) return;
     row[key] = value;
@@ -471,7 +480,7 @@ const songs = {
     const ids = this.ids();
     if (!ids.length) return info("Select the songs to remove.");
     if (!(await confirmBox(`Remove ${ids.length} song(s) from the list? Their files and videos are kept.`))) return;
-    const rows = app.songs.filter((song) => !ids.includes(song.id)).map(({ _steps, _status, ...row }) => row);
+    const rows = (await freshRows()).filter((song) => !ids.includes(song.id));
     await engine("save_songs", { fields: app.fields, songs: rows });
     for (const sid of ids) { this.checked.delete(sid); if (app.songTabs.includes(sid)) closeSongTab(sid); }
     await this.load();
@@ -612,7 +621,7 @@ async function setStepSetting(step, choice) {
 /** The ticked songs' own choice for a step ("" follows the setting). */
 async function setSongsStep(step, ids, choice) {
   const spec = STEP_SETTINGS[step];
-  const rows = app.songs.map(({ _steps, _status, ...row }) => row);
+  const rows = await freshRows();
   for (const row of rows) if (ids.includes(row.id)) row[spec.column] = choice;
   const fields = app.fields.includes(spec.column) ? app.fields : [...app.fields, spec.column];
   try {
