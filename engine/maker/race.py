@@ -181,13 +181,24 @@ def read_text(path):
     None when it cannot be read."""
     raw = Path(path).read_bytes()
     if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
-        return raw.decode("utf-16")
+        return fix_radicals(raw.decode("utf-16"))
     for enc in ("utf-8-sig", "gb18030", "big5"):
         try:
-            return raw.decode(enc)
+            return fix_radicals(raw.decode(enc))
         except UnicodeDecodeError:
             continue
     return None
+
+
+# Chinese characters copied from a PDF often come as "radical" look-alikes: ⼀ ⼈ ⼼ ⼿ ⽇ ⾥ ⾯ (U+2E80-2FDF)
+# look the same as 一 人 心 手 日 里 面 but are other characters, and were dropped from the lyrics
+# (开开⼼⼼的度过每⼀秒 -> 开开的度过每秒). They become the real characters.
+_RADICALS = {c: unicodedata.normalize("NFKC", chr(c)) for c in range(0x2E80, 0x2FE0)
+             if unicodedata.normalize("NFKC", chr(c)) != chr(c)}
+
+
+def fix_radicals(text):
+    return text.translate(_RADICALS) if text else text
 
 
 LRC_TIME_RE = re.compile(r"\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]")
