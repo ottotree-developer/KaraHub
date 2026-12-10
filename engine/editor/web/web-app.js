@@ -491,8 +491,7 @@ const songs = {
     const s = qcStore.studio();
     if (!sid) return;
     if (!s || !s.open_sayatoo_song) return info(tr("sy.studioOnly"));
-    const st = await s.sayatoo_running();
-    if (st.open && !(await confirmBox(tr("sy.alreadyOpen", { titles: st.titles.join("\n") })))) return;
+    // SAYATOO already open with another song: another SAYATOO window opens (the first need not be closed)
     const r = await s.open_sayatoo_song(sid);
     if (r.error) return info(r.error);
     info(tr("sy.opening", { kas: r.kas }) +

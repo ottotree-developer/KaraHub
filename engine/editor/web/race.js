@@ -173,9 +173,7 @@ $("rc-rows").addEventListener("click", async (event) => {
   if (!j) return;
   if (what === "edit") openInEditor(j.sid);
   if (what === "sayatoo") {
-    const st2 = await api().sayatoo_running();
-    // SAYATOO puts a * in its title as soon as a .kas is opened, so it can't tell real changes: ask whenever it is open
-    if (st2.open && !(await window.PK.confirmBox(t("sy.alreadyOpen", { titles: st2.titles.join("\n") })))) return;
+    // SAYATOO already open with another song: another SAYATOO window opens (the first need not be closed)
     const r = await api().open_sayatoo(id);
     if (r.error) return warn(r.error);
     info(t("sy.opening", { kas: r.kas }) +
