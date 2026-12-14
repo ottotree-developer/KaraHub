@@ -5905,7 +5905,11 @@ def kas_language(name, L):
     # named 英语 / 马来语 ...: a Latin-script song, also with a few Chinese / Japanese characters in its lyrics
     # (YELLOWCARD 乐队, MICHAEL JACKSON 迈克尔: they made it 方正细圆 with letter spacing)
     letters = [c for c in text if c.isalpha()]
-    if LATIN_LANG_RE.search(lang) and sum(ord(c) > 0x2FF for c in letters) < 0.3 * max(1, len(letters)):
+    # ... but a song sung partly in Japanese / Korean / Thai is not (PSYCHIC FEVER - WHAT'S HAPPENIN, named 英语:
+    # 39 of 75 lines Japanese, only 21 % of the letters as kanji are dense) — those lines get their romaji
+    rx_ = {"ja": KANA_RE, "ko": HANGUL_RE, "th": THAI_RE}.get(script)
+    sung = rx_ is not None and (lambda n: n >= 3 and n >= 0.15 * len(L))(sum(bool(rx_.search(l["text"])) for l in L))
+    if LATIN_LANG_RE.search(lang) and not sung and sum(ord(c) > 0x2FF for c in letters) < 0.3 * max(1, len(letters)):
         return "latin", None
     if script == "ja" or re.search(r"日语|日語|japanese", lang, re.I):
         group = "asian_ja"
@@ -6485,7 +6489,48 @@ def song_start(work, L, music_db=-30.0, min_gap=1.0, min_cut=2.0, lead=0.3):
             if quiet >= need:
                 break
     t = max(0.0, min(start / 10 - lead, first - 0.5))
+    t = max(t, talk_scene_end(work, first, db) or 0.0)
     return round(t, 2) if t >= min_cut else None
+
+
+def talk_scene_end(work, first, inst_db, voice_db=-20.0, min_talk=20.0, look=60.0, min_quiet=3.0, softer=2.0):
+    """A story scene with people talking over quiet background music before the song (THE RED CLAY STRAYS -
+    IF I DIDN'T KNOW YOU: 0-94 s talking, the song from 94.5 s, first line 1:38): the voice track has a lot of
+    voice (min_talk s within the look s before it stops) that is not in the lyrics, no voice at all in the
+    last min_quiet s before the first sung word, and the music under it is softer (softer dB) than the song's
+    music after. Returns just after the talking stops, or None. Oohs / ad-libs over the song's own 前奏 run
+    right up to the singing, so they stay (checked on 76 songs: only this one changed)."""
+    import wave
+    import numpy as np
+    voc = Path(work) / "htdemucs" / "audio" / "vocals.wav"
+    if not voc.exists():
+        return None
+    with wave.open(str(voc)) as f:
+        sr, ch = f.getframerate(), f.getnchannels()
+        x = np.frombuffer(f.readframes(f.getnframes()), np.int16).astype(np.float32)
+    if ch > 1:
+        x = x.reshape(-1, ch).mean(1)
+    hop = sr // 10
+    n = min(len(x) // hop, len(inst_db))
+    if not n:
+        return None
+    e = np.sqrt((x[:n * hop].reshape(n, hop) ** 2).mean(1))
+    vdb = 20 * np.log10(e / (np.sqrt((x ** 2).mean()) + 1e-9) + 1e-9)
+    k1 = min(n, int((first - 0.3) * 10))
+    act = np.where(vdb[:k1] > voice_db)[0]
+    if not len(act):
+        return None
+    kv = int(act[-1]) + 1                                        # the talking stops here
+    if first - kv / 10 < min_quiet:
+        return None                                              # voice right up to the singing: the song's own
+    w0 = max(0, kv - int(look * 10))
+    if (vdb[w0:kv] > voice_db).sum() < min_talk * 10:
+        return None
+    kf = int(first * 10)
+    song = inst_db[kf:kf + 300]
+    if len(song) < 50 or np.median(inst_db[w0:kv]) > np.median(song) - softer:
+        return None
+    return round(min(kv / 10 + 0.3, first - 0.5), 2)
 
 
 def shift_report_times(rows, dt):
@@ -6793,7 +6838,7 @@ def clean_cut(mv, clean):
     return round(k / 4000, 2)
 
 
-def pick_remake_video(a, video, work, first_card):
+def pick_remake_video(a, video, work, first_card, force_mv=False):
     """A remake is made on the song's "(无字幕)" video (on the .kas's timeline; card, logo, cut start and erased
     MV lyrics already in it): only the lyrics are put on it. But when the opening card must change (作曲 / 作词
     added since, 字幕制作 ...) its old card can't be taken off: then the MV is used and the card made again,
@@ -6811,7 +6856,7 @@ def pick_remake_video(a, video, work, first_card):
     if same and not getattr(a, "no_logo", False) and (first_card.get("logo") or "") != logo_id():
         same = False
         print("  The logo changed since the first video")
-    use_clean = same or Path(video).resolve() == clean.resolve()
+    use_clean = (same and not force_mv) or Path(video).resolve() == clean.resolve()
     if not use_clean:
         cut = clean_cut(video, clean)
         if cut is None:
@@ -6820,8 +6865,8 @@ def pick_remake_video(a, video, work, first_card):
         else:
             a.trim_start = cut if cut >= 0.05 else None
             a.new_clean = clean                           # its (无字幕) video gets the new card too
-            print(f"  The opening card changed since the first video: made from the MV again, its first {cut:.2f} s "
-                  f"cut off (as the (无字幕) video)")
+            why = "The song's start moved" if force_mv and same else "The opening card changed since the first video"
+            print(f"  {why}: made from the MV again, its first {cut:.2f} s cut off (as the (无字幕) video)")
             return video, work
     if not same and first_card is not None:
         print("  ⚠ The opening card can't change (the MV isn't there): the (无字幕) video's card stays")
@@ -6925,7 +6970,18 @@ def render_from_kas(a, video, kas_path, t0):
         a.card_lang = _np[-1] if len(_np) >= 3 else (lyrics_language_name([l["text"] for l in L]) or "")
     fill_credits(a)                               # composer / lyricist: looked up, else asked
     review_card(a)                                # show the opening card; change it if wanted
-    video, work = pick_remake_video(a, video, work, first_card)
+    # the music video's start that is not the song (a talking scene) was not cut the first time (the rule came
+    # later, Studio Dec 2026): cut it now — from the MV (the (无字幕) video's card would be cut off with it)
+    extra = remake_extra_cut(a, video, L)
+    video, work = pick_remake_video(a, video, work, first_card, force_mv=bool(extra))
+    if extra and not getattr(a, "new_clean", None):
+        print("  ⚠ Can't cut it off this time: the MV isn't there (or doesn't match the (无字幕) video)")
+        extra = 0.0
+    if extra:
+        a.trim_start = round((a.trim_start or 0.0) + extra, 2)
+        L = shift_lines(L, -extra)
+        print(f"  ✂ The first {extra:.1f} s of the (无字幕) video are not the song (scene, talking): cut off; "
+              f"the .kas, 1/2 mp3 and (无字幕) video move with it")
     a.kas_style = kas_style(kas_path)                    # font / bold / size / spacing / rows as in the editor
     col, voice = kas_colour(kas_path)
     if col:
@@ -6964,7 +7020,7 @@ def render_from_kas(a, video, kas_path, t0):
     _, inst = separate(audio, work, a.device)
     a.trim_end = None
     T_cut = float(getattr(a, "trim_start", None) or 0.0)   # the first run cut the start: the .kas is timed for that
-    if T_cut:
+    if T_cut and not extra:
         print(f"  The first {T_cut:.1f} s of the music video are cut off again, as the first time")
     if os.environ.get("RACE_TRIM", "1") == "1":
         try:                                      # the music video's outro after the song is cut off
@@ -7002,6 +7058,15 @@ def render_from_kas(a, video, kas_path, t0):
                 (work / "remake.json").write_text(json.dumps(rj, ensure_ascii=False, indent=1), encoding="utf-8")
             except Exception as ex:
                 print(f"  (first-run settings not updated: {ex})")
+    if extra and not a.no_render and out.exists():
+        shift_kas_files(kas_path, outdir, stem, extra)
+        if not a.out:
+            try:
+                rj = json.loads((work / "remake.json").read_text(encoding="utf-8"))
+                rj["trim_start"] = a.trim_start
+                (work / "remake.json").write_text(json.dumps(rj, ensure_ascii=False, indent=1), encoding="utf-8")
+            except Exception:
+                pass
     print(f"\n✔ Done in {(time.time() - t0) / 60:.1f} min — the video now follows your .kas")
     if not a.no_render:
         print(f"  NEW VIDEO:   {out}")
@@ -7009,6 +7074,62 @@ def render_from_kas(a, video, kas_path, t0):
             (HERE / "work" / "last_output.txt").write_text(str(out), encoding="utf-8")
         except Exception:
             pass
+
+
+def remake_extra_cut(a, video, L):
+    """Seconds at the start of the song's "(无字幕)" video that are not the song (a talking scene the first run
+    did not cut), measured on that video's own sound (the .kas is timed to it); 0 when there is none."""
+    if os.environ.get("RACE_TRIM_START", "1") != "1":
+        return 0.0
+    clean = Path(a.clean_video) if getattr(a, "clean_video", "") else None
+    if getattr(a, "from_clean", False):
+        clean = Path(video)
+    if not clean or not clean.exists() or Path(video).resolve() == clean.resolve():
+        return 0.0                                     # no MV to make the opening card again from
+    try:
+        h = hashlib.sha1(f"{clean.name}|{clean.stat().st_size}".encode()).hexdigest()[:8]
+        cw = HERE / "work" / f"{re.sub(r'[^A-Za-z0-9_-]+', '_', clean.stem)[:40]}_{h}"
+        cw.mkdir(parents=True, exist_ok=True)
+        separate(extract_audio(clean, cw, None), cw, a.device)
+        t = song_start(cw, L)
+        return float(t) if t else 0.0
+    except Exception as ex:
+        print(f"  (song-start check skipped: {ex})")
+        return 0.0
+
+
+def shift_kas_files(kas_path, outdir, stem, extra):
+    """After a remake cut extra s more off the start: the .kas times (and its video length) move that much
+    earlier, the 1/2 mp3 lose the same start. The old .kas is kept as <name>.kas.bak-<time>. With an output
+    folder of its own (a test) the moved copies go there and the song's own files stay as they are."""
+    kas_path, outdir = Path(kas_path), Path(outdir)
+    ms = int(round(extra * 1000))
+    raw = kas_path.read_bytes().decode("utf-8")              # line ends kept as they are
+    m = re.search(r'"project_setting"\s*:\s*\{\s*"duration"\s*:\s*(\d+)', raw)
+    txt = re.sub(r'("start_time"\s*:\s*)(\d+)', lambda g: g.group(1) + str(max(0, int(g.group(2)) - ms)), raw)
+    if m:
+        d0 = m.group(1)
+        txt = re.sub(r'("duration"\s*:\s*)' + d0 + r'\b', lambda g: g.group(1) + str(max(1000, int(d0) - ms)), txt)
+    dst = outdir / kas_path.name
+    if dst.resolve() == kas_path.resolve():
+        shutil.copy2(kas_path, kas_path.with_name(f"{kas_path.name}.bak-{time.strftime('%Y%m%d-%H%M%S')}"))
+    dst.write_bytes(txt.encode("utf-8"))
+    print(f"  {dst.name}: every time {extra:.2f} s earlier (old one kept as .bak)")
+    for k, (_, fmt) in KAS_AUDIO.items():
+        src = kas_path.parent / f"{stem} - {k}.mp3"
+        if not src.exists():
+            continue
+        out = outdir / src.name
+        tmp = out.with_name(out.stem + " new.mp3")
+        try:
+            r_ = subprocess.run([str(c) for c in [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss",
+                                f"{extra:.4f}", "-i", src.resolve(), "-vn", "-c:a", "libmp3lame", *fmt, tmp]], env=ENV)
+            if r_.returncode != 0:
+                raise RuntimeError(f"ffmpeg exit code {r_.returncode}")
+            os.replace(tmp, out)
+            print(f"  {out.name}: first {extra:.2f} s cut off")
+        except Exception as ex:
+            print(f"  ⚠ {src.name} not cut ({ex}): its start no longer fits the .kas")
 
 
 def write_video_ass(a, video, work, L):
