@@ -4843,8 +4843,10 @@ def probe_size(video):
 
 def ktv_canvas(W, H, max_height=0):
     """The finished video's size: 16:9 like the team's 1920x1080 SAYATOO screen (a wider or narrower
-    picture gets black bars), no taller than max_height."""
-    h = min(H, int(max_height)) if max_height else H
+    picture gets black bars), max_height tall (the Studio always asks 1080). A smaller MV is enlarged to it:
+    the lyrics are drawn at the full size, sharp (丁当 - 很爱过, a 448x336 MV: the whole video, lyrics too, was
+    598x336 and blurry)."""
+    h = int(max_height) if max_height else H
     h -= h % 2
     return int(round(h * 16 / 9 / 2)) * 2, h
 
