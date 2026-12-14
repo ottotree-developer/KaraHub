@@ -5390,14 +5390,15 @@ def render(video, work, audio_mode, inst, orig, out_path, inst_late=0.0, orig_la
         pw, ph = bars[0], bars[1]
         pre += f"crop={bars[0]}:{bars[1]}:{bars[2]}:{bars[3]},"
         print(f"  Black bars cut off: picture {bars[0]}x{bars[1]} of {W}x{H}")
+    sharp = sharpen_filter(pw, ph, cw, ch)
     if abs(pw / ph - cw / ch) > 0.01:
         pre += (f"split[fa][fb];[fa]scale={cw}:{ch}:force_original_aspect_ratio=increase,crop={cw}:{ch},"
                 # not darkened: a dark scene's blurred fill already looks almost like a black bar (SELESA)
                 f"gblur=sigma={max(20, round(ch / 27))},eq=brightness=0.04:saturation=1.15[fbg];"
-                f"[fb]scale={cw}:{ch}:force_original_aspect_ratio=decrease:flags=lanczos[ffg];"
+                f"[fb]scale={cw}:{ch}:force_original_aspect_ratio=decrease:flags=lanczos{sharp}[ffg];"
                 f"[fbg][ffg]overlay=(W-w)/2:(H-h)/2,setsar=1,")
     elif (pw, ph) != (cw, ch):
-        pre += f"scale={cw}:{ch}:flags=lanczos,setsar=1,"
+        pre += f"scale={cw}:{ch}:flags=lanczos{sharp},setsar=1,"
     lg = logo_file() if not no_logo else None
     if lg:
         # department logo as placed in JianYing: position 1320 / -700 (JianYing counts 2 units a pixel from the
@@ -7074,6 +7075,17 @@ def render_from_kas(a, video, kas_path, t0):
             (HERE / "work" / "last_output.txt").write_text(str(out), encoding="utf-8")
         except Exception:
             pass
+
+
+def sharpen_filter(pw, ph, cw, ch):
+    """A low-resolution MV (720p or less, blown up to the 1080p video) looks soft: a light sharpening after
+    the enlarging (",cas=…" for the filter chain), stronger the more it is enlarged. "" for a sharp enough
+    picture, and with RACE_SHARPEN=0. (Studio, Dec 2026)"""
+    if os.environ.get("RACE_SHARPEN", "1") != "1" or not ph or ch / ph < 1.4:
+        return ""
+    k = min(0.8, 0.35 + 0.2 * (ch / ph - 1.4))          # 720p -> 1080p: 0.37; 480p: 0.52; 360p: 0.67
+    print(f"  Low-resolution MV ({pw}x{ph}): sharpened a little while enlarging it")
+    return f",cas=strength={k:.2f}"
 
 
 def remake_extra_cut(a, video, L):
