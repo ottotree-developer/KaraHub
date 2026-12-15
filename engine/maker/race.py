@@ -637,8 +637,9 @@ def read_lyrics(path):
         sys.exit("✖ Couldn't read the lyrics file. Save it as UTF-8 text and try again.")
     # an LRC (from KuGou, NetEase, QQ Music, LRCLIB…): its rows in time order, a repeated chorus written
     # with two time tags becomes two rows
-    global LRC_TIMES
+    global LRC_TIMES, LRC_WORDS
     LRC_TIMES = None
+    LRC_WORDS = lrc_word_stream(text)
     lrc = lrc_rows(text, Path(path).stem)
     times = []
     if lrc:
@@ -687,6 +688,207 @@ def read_lyrics(path):
 
 JAPANESE = False          # set by align() when the lyrics contain kana
 LRC_TIMES = None          # [(row, seconds)] when the lyrics came from an LRC (set by read_lyrics)
+LRC_WORDS = None          # [(word, start, end)] of an LRC timed word by word (set by read_lyrics)
+
+
+def _wkey(s):
+    return re.sub(r"[\W_]+", "", (s or "").lower())
+
+
+def lrc_word_stream(text):
+    """The words of an LRC timed word by word ("[00:01.38]I'm [00:01.60]freezing ...", as LDDC / KuGou /
+    QQ Music write them; also <00:01.38> tags), in time order: [(word, start, end)]. None when the LRC has
+    no word times (only one time per row) or is not an LRC."""
+    out = []
+    for line in (text or "").splitlines():
+        s = line.strip()
+        m = LRC_TIME_RE.match(s)
+        if not m:
+            continue
+        s = s.replace("<", "[").replace(">", "]")
+        tags = list(re.finditer(r"\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]([^\[]*)", s))
+        if len(tags) < 3:
+            continue                                    # a row with one time: no word times
+        tt = [int(g.group(1)) * 60 + float(g.group(2).replace(":", ".")) for g in tags]
+        for k, g in enumerate(tags):
+            w = g.group(3).strip()
+            if not _wkey(w):
+                continue
+            end = next((tt[j] for j in range(k + 1, len(tt)) if tt[j] > tt[k]), tt[k] + 0.3)
+            out.append((w, tt[k], end))
+    if len(out) < 20:
+        return None
+    out.sort(key=lambda x: x[1])
+    return out
+
+
+def _heard_hits(ws, heard, near=0.6):
+    """How many of these words the listening AI heard (the same or a close word) within near s of their start."""
+    import difflib
+    n = 0
+    for w in ws:
+        k = _wkey(w["text"])
+        if not k:
+            continue
+        for hk, ht in heard:
+            if abs(ht - w["start"]) <= near and (hk == k or (len(k) > 1 and len(hk) > 1 and
+                                                          difflib.SequenceMatcher(None, k, hk).ratio() >= 0.6)):
+                n += 1
+                break
+    return n
+
+
+def heard_words(work):
+    """The listening AI's words with their times [(key, start)], [] when there are none."""
+    try:
+        f = sorted(Path(work).glob("heard_full_*.json"))
+        return [(_wkey(x[0]), float(x[1])) for x in json.loads(f[0].read_text(encoding="utf-8")) if _wkey(x[0])] if f else []
+    except Exception:
+        return []
+
+
+def lrc_word_fix(L, max_off=1.0, heard=None):
+    """Lines the timing AI got wrong, timed from the LRC's own word times instead (Studio, Dec 2026). The
+    words of the screen lines are matched to the LRC's words in order; the shift between the LRC and this
+    video is the median difference (an MV with a longer intro). A line whose matched words are more than
+    max_off s (median) away from LRC + shift gets the LRC's times. Only an LRC that fits this video (a good
+    share of the words within 0.3 s) is used. (PINKPANTHERESS - STATESIDE: the listening AI heard "what what"
+    and "ha ha" for 0:40-1:52; 73 of 116 rows were guessed, the LRC had every word right, 6.5 s earlier.)
+    Returns (L, number of lines retimed)."""
+    import difflib
+    import statistics
+    S = LRC_WORDS
+    if not S:
+        return L, 0
+    ours = [(li, wi, _wkey(w["text"])) for li, l in enumerate(L) for wi, w in enumerate(l["words"])
+            if _wkey(w["text"])]
+    if len(ours) < 20:
+        return L, 0
+    sm = difflib.SequenceMatcher(None, [o[2] for o in ours], [_wkey(s[0]) for s in S], autojunk=False)
+    pair = {}
+    for a0, b0, n in sm.get_matching_blocks():
+        if n < 3:
+            continue                                     # a lone "my" / "life" matched by chance
+        for k in range(n):
+            li, wi, _ = ours[a0 + k]
+            pair[(li, wi)] = S[b0 + k]
+    if len(pair) < 0.4 * len(ours):
+        return L, 0
+    d = [L[li]["words"][wi]["start"] - s[1] for (li, wi), s in pair.items()]
+    off = statistics.median(d)
+    good = sum(abs(x - off) <= 0.3 for x in d)
+    if good < 30 or good < 0.3 * len(d):
+        return L, 0
+    # 1. each line's times from the LRC, where its LRC words are one run in order, sung in a line's time
+    #    (not a title row's words picked from all over the song)
+    cand = {}
+    for li, l in enumerate(L):
+        ws = l["words"]
+        m = [wi for wi in range(len(ws)) if (li, wi) in pair]
+        if not m or len(m) < max(1, 0.6 * len(ws)):
+            continue
+        ts_ = [pair[(li, wi)][1] for wi in m]
+        if any(b < a for a, b in zip(ts_, ts_[1:])) or ts_[0] + off < 0 or \
+                ts_[-1] - ts_[0] > min(12.0, 2 * (ws[-1]["end"] - ws[0]["start"]) + 2) or \
+                any(b - a > 4.0 for a, b in zip(ts_, ts_[1:])):
+            continue
+        nw = [dict(w) for w in ws]
+        for wi in m:
+            _, s0, e0 = pair[(li, wi)]
+            nw[wi]["start"], nw[wi]["end"] = round(s0 + off, 3), round(e0 + off, 3)
+        for wi in range(len(nw)):                      # words with no LRC match: in the gap between neighbours
+            if (li, wi) in pair:
+                continue
+            p = max((j for j in m if j < wi), default=None)
+            q = min((j for j in m if j > wi), default=None)
+            if p is not None and q is not None:
+                k_, n_ = wi - p, q - p
+                t0, t1 = nw[p]["end"], nw[q]["start"]
+                nw[wi]["start"] = round(t0 + (t1 - t0) * (k_ - 1) / n_, 3)
+                nw[wi]["end"] = round(t0 + (t1 - t0) * k_ / n_, 3)
+            else:
+                j = p if p is not None else q
+                dt = nw[j]["start"] - ws[j]["start"]
+                nw[wi]["start"], nw[wi]["end"] = round(ws[wi]["start"] + dt, 3), round(ws[wi]["end"] + dt, 3)
+        for k_ in range(len(nw) - 1):                  # never past the next word
+            nw[k_]["end"] = min(nw[k_]["end"], nw[k_ + 1]["start"])
+        dev = statistics.median(abs(ws[wi]["start"] - pair[(li, wi)][1] - off) for wi in m)
+        cand[li] = (nw, dev)
+    # 2. lines clearly away from the LRC (max_off s) take its times — unless the listening AI heard the line's
+    #    words at the old times (SHY MARTIN "We don't do no": the AI was right, the LRC 1 s late)
+    use = set()
+    for li, (nw, dev) in cand.items():
+        if dev <= max_off:
+            continue
+        if heard:
+            ho, hn = _heard_hits(L[li]["words"], heard), _heard_hits(nw, heard)
+            if ho > hn or (ho == hn and ho >= max(1, 0.5 * len(L[li]["words"]))):
+                continue
+        use.add(li)
+    # 3. lines in the wrong order next to the moved ones move too (when the LRC has them), until all are in
+    #    order (PINKPANTHERESS - STATESIDE: "Ha ha" heard among the AI's "ha ha"s stayed 30 s late)
+    #    A line the LRC can't time ("Mwah", "Boy": one word) moves as much as the moved line next to it.
+    start = lambda li: (cand[li][0] if li in use else L[li]["words"])[0]["start"] if L[li]["words"] else None
+    for _ in range(len(L)):
+        more = {}
+        for li in use:
+            for nb, bad in ((li - 1, lambda t, s_: t > s_), (li + 1, lambda t, s_: t < s_)):
+                if 0 <= nb < len(L) and nb not in use and nb not in more and L[nb]["words"] and \
+                        bad(start(nb), start(li)):
+                    if nb not in cand:
+                        dt = start(li) - L[li]["words"][0]["start"]
+                        more[nb] = ([dict(w, start=round(w["start"] + dt, 3), end=round(w["end"] + dt, 3))
+                                     for w in L[nb]["words"]], 0.0)
+                    else:
+                        more[nb] = None
+        if not more:
+            break
+        for nb, c in more.items():
+            if c is not None:
+                cand[nb] = c
+            use.add(nb)
+    # a run of such lines that does not fit where its neighbour's shift puts it (a repeat the lyrics file has
+    # and the LRC doesn't) goes, as it was spaced, into the gap between the lines around it
+    lone = {li for li in use if not any((li, wi) in pair for wi in range(len(L[li]["words"])))}
+    li = 0
+    while li < len(L):
+        if li not in lone:
+            li += 1
+            continue
+        r0 = li
+        while li + 1 < len(L) and li + 1 in lone:
+            li += 1
+        r1 = li
+        li += 1
+        lo_t = None
+        if r0 > 0 and L[r0 - 1]["words"]:
+            pw = (cand[r0 - 1][0] if r0 - 1 in use else L[r0 - 1]["words"])
+            lo_t = pw[-1]["end"]
+        hi_t = start(r1 + 1) if r1 + 1 < len(L) and L[r1 + 1]["words"] else None
+        a_, b_ = cand[r0][0][0]["start"], cand[r1][0][-1]["end"]
+        if (lo_t is None or a_ >= lo_t - 0.05) and (hi_t is None or b_ <= hi_t + 0.05):
+            continue
+        o0, o1 = L[r0]["words"][0]["start"], L[r1]["words"][-1]["end"]
+        g0 = lo_t if lo_t is not None else a_
+        g1 = hi_t if hi_t is not None else b_
+        if g1 <= g0 or o1 <= o0:
+            for k_ in range(r0, r1 + 1):
+                use.discard(k_)
+            continue
+        f_ = lambda t: round(g0 + (t - o0) * (g1 - g0) / (o1 - o0), 3)
+        for k_ in range(r0, r1 + 1):
+            cand[k_] = ([dict(w, start=f_(w["start"]), end=f_(w["end"])) for w in L[k_]["words"]], 0.0)
+    # the last line never moves more than 3 s later (an LRC of a longer version has rows the video doesn't have)
+    last = max((li for li in range(len(L)) if L[li]["words"]), default=None)
+    if last in use and cand[last][0][0]["start"] - L[last]["words"][0]["start"] > 3.0:
+        use.discard(last)
+    out = [dict(l, words=cand[li][0], start=cand[li][0][0]["start"], end=cand[li][0][-1]["end"]) if li in use else l
+           for li, l in enumerate(L)]
+    n_fix = len(use)
+    if n_fix:
+        print(f"  LRC word times: {n_fix} line(s) the timing AI got wrong timed from the LRC instead "
+              f"(video {off:+.1f} s from the LRC)")
+    return out, n_fix
 
 
 def lrc_times_for(lines):
@@ -7378,7 +7580,10 @@ def main():
                      f"{mmss(t_sung)} (kept where it is sung; check this line)")
     if getattr(al, "lrc_notes", None):
         print(f"  LRC check: {len(al.lrc_notes)} row(s) where the LRC time and the singing disagree — kept where sung")
-    if not a.no_fix and os.environ.get("RACE_FILL", "1") == "1":
+    # an LRC timed word by word has every row written out where it is sung (repeats too): nothing is put in
+    # (PINKPANTHERESS - STATESIDE: 28 "Ha ha / Mwah" rows put in at 2:38 from the listening AI's "ha ha"s — the
+    # LRC has none there)
+    if not a.no_fix and os.environ.get("RACE_FILL", "1") == "1" and not LRC_WORDS:
         try:                                      # a chorus written once but sung again: put in again there
             lines2, _added = fill_repeats(lines, raw, al)
             if _added:
@@ -7488,6 +7693,11 @@ def main():
         except Exception as ex:
             print(f"  (re-timing by listening skipped: {ex})")
     L = strip_punct(L)
+    if os.environ.get("RACE_LRC_WORDS", "1") == "1":
+        try:
+            L, _ = lrc_word_fix(L, heard=heard_words(work))
+        except Exception as ex:
+            print(f"  (LRC word times skipped: {ex})")
     faint = []
     if a.drop_faint and not a.keep_faint:
         L, faint = drop_faint_lines(L, work)
