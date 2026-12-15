@@ -3702,6 +3702,48 @@ SPLIT_LATIN_W = 0.70        # an English / Malay screen line is at most 70 % of 
 SPLIT_HAN_MAX = 10          # a Chinese screen line has at most 10 characters
 
 
+_jieba = None
+
+
+def mark_word_starts(W):
+    """Chinese words of a row (jieba): w["_wb"] = True on a word that starts a Chinese word, False inside
+    one. False when jieba is not there."""
+    global _jieba
+    try:
+        if _jieba is None:
+            import logging
+            import jieba
+            jieba.setLogLevel(logging.WARNING)
+            _jieba = jieba
+    except Exception:
+        _jieba = False
+    if not _jieba:
+        return False
+    chars, owner = [], []
+    for k, w in enumerate(W):
+        for c in w["text"]:
+            if not c.isspace():
+                chars.append(c)
+                owner.append(k)
+    text = "".join(chars)
+    try:                                                # 繁體 judged as 简体 (jieba's words are 简体)
+        from opencc import OpenCC
+        s_ = OpenCC("t2s").convert(text)
+        text = s_ if len(s_) == len(text) else text
+    except Exception:
+        pass
+    starts, o = set(), 0
+    for tok in _jieba.cut(text, HMM=False):
+        starts.add(o)
+        o += len(tok)
+    first = {}
+    for pos, k in enumerate(owner):
+        first.setdefault(k, pos)
+    for k, w in enumerate(W):
+        w["_wb"] = first.get(k, 0) in starts
+    return True
+
+
 def split_rows(rows):
     """The team's rules for screen lines, applied to whatever lyrics were given (the lines are kept, only
     split where they break a rule):
@@ -3765,13 +3807,19 @@ def split_rows(rows):
             return False                                   # an unknown name (Arabella)
         return True
 
+    strict = [False]
+
     def can_cut(ws, i):
         a_, b_ = ws[i - 1]["text"], ws[i]["text"]
         if HAN_RE.search(a_[-1:] or "") or HAN_RE.search(b_[:1] or ""):
-            return True                                    # Chinese: between any two characters
+            # Chinese: between two words (jieba), never inside one (回过 / 头, 早已 / 经, 所 / 有美梦)
+            return not strict[0] or ws[i].get("_wb", True) or at_space(ws, i)
         return bool(a_ and (a_[-1].isspace() or b_[:1].isspace() or re.search(r"[,.!?;:，。！？、]$", a_)))
 
-    def cut_even(ws, too_long, k):
+    def at_space(ws, i):
+        return ws[i - 1]["text"][-1:].isspace() or ws[i]["text"][:1].isspace()
+
+    def cut_even(ws, too_long, k, spaces_only=False):
         """k parts, as even as possible, each fitting; the cut moved to a comma / pause nearby."""
         n = len(ws)
         best = None
@@ -3780,7 +3828,7 @@ def split_rows(rows):
             return n_han(seg) if han else width(seg)
         total = size(ws)
         import itertools
-        cands = [i for i in range(1, n) if can_cut(ws, i)]
+        cands = [i for i in range(1, n) if can_cut(ws, i) and (not spaces_only or at_space(ws, i))]
         if len(cands) > 18:                                # (long line: only cuts near the even points)
             tgt = [total * j / k for j in range(1, k)]
             acc, pos = 0.0, []
@@ -3802,8 +3850,14 @@ def split_rows(rows):
             cost = max(sizes) - min(sizes)
             for c in cuts:
                 gap = ws[c]["start"] - ws[c - 1]["end"]
+                # a space the lyrics have inside a Chinese row is where the phrase ends: cut there first
+                # (丁当 - 很爱过 "没有地久没有天长 没有最美的花" was cut 天 / 长; "每当想起你的时 / 候")
+                sp_ = han and (ws[c - 1]["text"][-1:].isspace() or ws[c]["text"][:1].isspace())
                 cost -= (total / k) * (0.15 * min(gap, 1.0) +
-                                       (0.25 if re.search(r"[,.!?;:，。！？、]\s*$", ws[c - 1]["text"]) else 0))
+                                       (0.25 if re.search(r"[,.!?;:，。！？、]\s*$", ws[c - 1]["text"]) else 0) +
+                                       (0.6 if sp_ else 0) -
+                                       # a line never starts with 的 / 了 / 着 ... (谢谢你守护我 / 的每一分)
+                                       (0.5 if han and ws[c]["text"].strip()[:1] in "的了着著吗呢吧啊呀么" else 0))
             if best is None or cost < best[0]:
                 best = (cost, segs)
         return best[1] if best else None
@@ -3815,6 +3869,7 @@ def split_rows(rows):
             out.append(r)
             continue
         han = n_han(W) > 0 and not KANA_RE.search(r["text"])
+        strict[0] = han and n_han(W) > SPLIT_HAN_MAX and mark_word_starts(W)
         latin = not han and bool(re.search(r"[A-Za-z]", r["text"])) and not HANGUL_RE.search(r["text"]) \
             and not THAI_RE.search(r["text"]) and not KANA_RE.search(r["text"])
         pieces, cur = [], [W[0]]
@@ -3840,6 +3895,21 @@ def split_rows(rows):
                 while got is None and k <= len(pc):
                     got = cut_even(pc, too_long, k)
                     k += 1
+                if got is None and strict[0]:                  # no way between words: anywhere, as before
+                    strict[0], k = False, max(2, parts_of(pc))
+                    while got is None and k <= len(pc):
+                        got = cut_even(pc, too_long, k)
+                        k += 1
+                # Chinese cut inside a phrase while one more line would cut only at the row's spaces: that
+                # ("多少天 多少夜 / 爱一个人很难 / 爱自己更难", not "... 爱一个 / 人很难 ...")
+                if han and got and len(got) > 1:
+                    b_ = [0]
+                    for g_ in got[:-1]:
+                        b_.append(b_[-1] + len(g_))
+                    if not all(at_space(pc, i) for i in b_[1:]):
+                        alt = cut_even(pc, too_long, len(got), spaces_only=True) or \
+                            cut_even(pc, too_long, len(got) + 1, spaces_only=True)
+                        got = alt or got
                 segs += got or [pc]
             else:
                 segs.append(pc)
@@ -3847,7 +3917,7 @@ def split_rows(rows):
             out.append(r)
             continue
         for seg in segs:
-            seg = [dict(w) for w in seg]
+            seg = [{k_: v_ for k_, v_ in w.items() if k_ != "_wb"} for w in seg]
             seg[0]["text"] = seg[0]["text"].lstrip()
             seg[-1]["text"] = seg[-1]["text"].rstrip()
             out.append(dict(r, text="".join(w["text"] for w in seg).strip(), words=seg))
