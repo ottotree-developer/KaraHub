@@ -88,7 +88,7 @@ Run-Native $vpy @('-m', 'pip', 'install', '--quiet', '--upgrade', 'pip') 'Updati
 Write-Host '-> Installing the AI tools (large download, several minutes)'
 Run-Native $vpy @('-m', 'pip', 'install', 'torch==2.5.1', 'torchaudio==2.5.1', 'demucs==4.0.1', 'soundfile',
                   'pypinyin', 'unidecode', 'fonttools', 'pykakasi', 'boto3', 'openai-whisper',
-                  'pythainlp', 'python-crfsuite', 'opencc-python-reimplemented', 'jieba') 'Installing the AI tools'
+                  'pythainlp', 'python-crfsuite', 'opencc-python-reimplemented', 'jieba', 'ToJyutping') 'Installing the AI tools'
 # NVIDIA graphics card: the GPU build of the AI library makes every song about 10x faster
 if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
     Write-Host '-> NVIDIA graphics card found: installing the GPU version (another large download)'

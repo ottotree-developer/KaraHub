@@ -6201,6 +6201,56 @@ LATIN_LANG_RE = re.compile(r"英语|英語|马来语|馬來語|印尼语|西班�
                            r"spanish|french|german|filipino|tagalog", re.I)
 
 
+CANTO_LANG_RE = re.compile(r"粤|粵|广东|廣東|cantonese", re.I)
+_YUE_INIT = ("gw", "kw", "ng", "b", "p", "m", "f", "d", "t", "n", "l", "g", "k", "h", "w", "z", "c", "s", "j")
+_yue_ok = None
+
+
+def jyutping_to_yale(jp):
+    """One Jyutping syllable (jau5) as hongkongvision.com's Yale spelling (yau5): j -> y, z -> j, c -> ch,
+    eo / oe -> eu, a lone aa -> a (下 ha), jyu -> yu (於 yu, 月 yut). Tone numbers only with RACE_YUE_TONES=1."""
+    m = re.fullmatch(r"([a-z]+?)([1-6]?)", (jp or "").strip().lower())
+    if not m:
+        return jp
+    body, tone = m.groups()
+    ini = next((i for i in _YUE_INIT if body.startswith(i) and len(body) > len(i)), "")
+    fin = body[len(ini):]
+    if body in ("m", "ng"):
+        ini, fin = "", body
+    if ini == "j" and fin.startswith("yu"):
+        ini = ""
+    ini = {"j": "y", "z": "j", "c": "ch"}.get(ini, ini)
+    fin = fin.replace("oe", "eu").replace("eo", "eu")
+    if fin == "aa":
+        fin = "a"
+    return ini + fin + (tone if os.environ.get("RACE_YUE_TONES") == "1" else "")
+
+
+def line_cantonese(text):
+    """Cantonese readings (Yale) for every Han character in a line, read with the words around it (行 hang /
+    hong). Mandarin pinyin when the Cantonese dictionary (ToJyutping) is missing."""
+    global _yue_ok
+    hans = [c for c in text if HAN_CHAR.match(c)]
+    if not hans:
+        return []
+    try:
+        import ToJyutping
+        jl = ToJyutping.get_jyutping_list("".join(hans))
+        _yue_ok = True
+    except Exception as e:
+        if _yue_ok is None:
+            print(f"  (no Cantonese dictionary — {e}; Mandarin pinyin instead. Install: pip install ToJyutping)")
+        _yue_ok = False
+        return line_pinyin(text)
+    out = []
+    for c, jp in jl:
+        if not HAN_CHAR.match(c):
+            continue
+        jp = (jp or "").split()[0] if jp else ""
+        out.append(jyutping_to_yale(jp) if jp else "")
+    return (out + [""] * len(hans))[:len(hans)]
+
+
 def kas_language(name, L):
     """Font group — 'asian' (华语 etc., 简体 font), 'asian_trad' (粤语 / 闽南语, 繁体 font), 'asian_ja'
     (日语, 繁体 font) or 'latin' — and which pronunciation to add: zh / ja / ko / th / None."""
@@ -6224,6 +6274,9 @@ def kas_language(name, L):
         group = "asian_ja"
     elif asian and script in ("zh", None) and TRAD_LANG_RE.search(lang or name):
         group = "asian_trad"
+        # 粤语 songs get Cantonese readings (Yale, as hongkongvision.com writes them), not Mandarin pinyin
+        if script == "zh" and CANTO_LANG_RE.search(lang or name):
+            script = "yue"
     # Tamil gets its romanization too (Studio, Dec 2026; it used to have none)
     return group, script
 
@@ -6702,9 +6755,9 @@ def phonetic_for_chars(chars, kind):
                 o += len(syl)
         elif kind == "ja":
             out[i:j] = [r or None for r in japanese_readings(run)]
-        elif kind == "zh":
+        elif kind in ("zh", "yue"):
             hans = [k for k, c in enumerate(run) if HAN_CHAR.match(c)]
-            pys = line_pinyin("".join(run[k] for k in hans))
+            pys = (line_cantonese if kind == "yue" else line_pinyin)("".join(run[k] for k in hans))
             for k, p in zip(hans, pys):
                 out[i + k] = p or None
         else:
@@ -6808,8 +6861,8 @@ def kas_phonetic(txt, kind):
     """Pinyin (Chinese) or romanization (Japanese / Korean / Thai) for one .kas element."""
     global _kakasi
     try:
-        if kind == "zh":
-            py = line_pinyin(txt) if HAN_CHAR.match(txt) else []
+        if kind in ("zh", "yue"):
+            py = (line_cantonese if kind == "yue" else line_pinyin)(txt) if HAN_CHAR.match(txt) else []
             return py[0] if py else None
         if kind == "ja":
             if not (KANA_RE.search(txt) or HAN_RE.search(txt)):
