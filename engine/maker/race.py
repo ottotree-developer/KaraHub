@@ -3700,6 +3700,8 @@ def regroup(lines, max_len):
 
 SPLIT_LATIN_W = 0.70        # an English / Malay screen line is at most 70 % of the screen wide
 SPLIT_HAN_MAX = 10          # a Chinese screen line has at most 10 characters
+SPLIT_TH_MAX = 20           # a Thai row longer than this (letters, not counting vowel / tone marks) is cut at
+SPLIT_TH_MIN = 6            # a space of its own, each part at least this long (Studio, Dec 2026)
 
 
 _jieba = None
@@ -3742,6 +3744,33 @@ def mark_word_starts(W):
     for k, w in enumerate(W):
         w["_wb"] = first.get(k, 0) in starts
     return True
+
+
+def _th_len(ws):
+    """Letters of a Thai / mixed row, vowel and tone marks above / below not counted."""
+    return sum(1 for w in ws for c in w["text"] if c.isalnum() and not is_mark(c) and
+               not ("\u0e31" <= c <= "\u0e3a" or "\u0e47" <= c <= "\u0e4e"))
+
+
+def thai_space_cut(ws):
+    """A Thai row over SPLIT_TH_MAX letters cut at its space nearest the middle (both parts at least
+    SPLIT_TH_MIN letters), again while a part is still too long."""
+    n = _th_len(ws)
+    if n <= SPLIT_TH_MAX:
+        return [ws]
+    best = None
+    for i in range(1, len(ws)):
+        if not (ws[i - 1]["text"][-1:].isspace() or ws[i]["text"][:1].isspace()):
+            continue
+        a_, b_ = _th_len(ws[:i]), _th_len(ws[i:])
+        if a_ < SPLIT_TH_MIN or b_ < SPLIT_TH_MIN:
+            continue
+        if best is None or abs(a_ - b_) < best[0]:
+            best = (abs(a_ - b_), i)
+    if best is None:
+        return [ws]
+    i = best[1]
+    return thai_space_cut(ws[:i]) + thai_space_cut(ws[i:])
 
 
 def split_rows(rows):
@@ -3888,6 +3917,9 @@ def split_rows(rows):
         else:
             too_long, parts_of = (lambda s: False), (lambda s: 1)
         segs = []
+        if THAI_RE.search(r["text"]) and not han:
+            # Thai: a long row moves the part after a space to the next line (only at the row's own spaces)
+            pieces = [x for pc in pieces for x in thai_space_cut(pc)]
         for pc in pieces:
             if too_long(pc):
                 k = max(2, parts_of(pc))
@@ -4152,6 +4184,8 @@ def esc(s):
 
 BREAK = 8.0    # a pause longer than this (instrumental part) clears the screen
 DOTS_PAUSE = 15.0   # countdown dots only before the first line and after a pause this long
+DOTS_PHON_LIFT = 0.40  # with pinyin / romaji the dots go this much (x font size) higher: at 0.18 they touched the
+#                         tone marks (王谦，陈华 - YOU ARE: the dots sat on "wàng"), Dec 2026
 # seconds each word's wipe starts before its sound. SongHub Studio: 0.1 s, as the team asked (Dec 2026);
 # the team's older hand-timed files average 0.06 s. RACE_LEAD=0.06 (or any value) changes it.
 TEAM_LEAD = float(os.environ.get("RACE_LEAD", "0.10"))
@@ -4490,7 +4524,7 @@ def build_ass(lines, W, H, fam, meas, a):
             tops = [row1_y - em_px * 0.8]                          # the top lyric line
             if getattr(a, "hb_phon", None):
                 tops.append(row1_y - em_px * 0.86 - 4 * kk - em_px * 0.55)   # romaji above it
-            tops.append(H - (mv[0] + fs * 1.15 + (fs * 0.18 if getattr(a, "hb_phon", None) else 0)) - em_px * 0.55)
+            tops.append(H - (mv[0] + fs * 1.15 + (fs * DOTS_PHON_LIFT if getattr(a, "hb_phon", None) else 0)) - em_px * 0.55)
             max_bottom = min(tops) - 18 * kk                       # countdown dots above that
         try:
             out.extend(credit_card(a, W, H, t1=5.0, max_bottom=max_bottom))
@@ -4705,7 +4739,7 @@ def build_ass(lines, W, H, fam, meas, a):
         if (i == 0 and gap > 3) or gap >= DOTS_PAUSE:
             dm = mv[slot] + round(fs * 1.15)
             if hb and getattr(a, "hb_phon", None):
-                dm += round(fs * 0.18)                     # just above the pinyin / romaji, not on top of it
+                dm += round(fs * DOTS_PHON_LIFT)           # above the pinyin / romaji, clear of its tone marks
             who = (getattr(a, "line_voices", None) or [None] * n)[i] or \
                 (a.voice if getattr(a, "voice", "male") in ("male", "female") else "female")
             r_, g_, b_ = KAS_VOICE_RGB[who]
@@ -6221,16 +6255,261 @@ _TH_LEAD = set("เแโใไ")
 _th_cache = {}
 
 
+class _ThSyl(str):
+    """A Thai syllable with what the syllables before it tell about its sound: .hi = a high-class letter
+    leads it (ส|วัส = sà-wàt), .rep = the syllable ๆ repeats."""
+    hi = False
+    rep = None
+
+
+_TH_CLUSTER = {"กร", "กล", "กว", "ขร", "ขล", "ขว", "คร", "คล", "คว", "ปร", "ปล", "พร", "พล", "ผล", "ตร", "บร",
+               "บล", "ฟร", "ฟล", "ดร"}
+_TH_TRUE_CL = {"ทร": "s", "สร": "s", "ศร": "s", "ซร": "s", "จร": "j"}     # ทราย = saai
+_TH_ABOVE = set("ัิีึืุู็ำ")   # ั ิ ี ึ ื ุ ู ็ ำ
+_TH_TONE = set("่้๊๋")                                 # ่ ้ ๊ ๋
+_TH_VOWEL_ANY = _TH_ABOVE | set("าะเแโใไๅ")
+
+
+def _th_cons(c):
+    return "ก" <= c <= "ฮ"
+
+
+_th_dict = []
+
+
+def _th_fix_syllables(word, parts):
+    """Repairs to the dictionary syllables of one Thai word: คร|อง = ครอง, ส|วัส (สวัส), น|ภา (นภา)."""
+    out = []
+    for p in parts:
+        if out and p[:1] == "อ" and len(p) >= 2 and _th_cons(p[1]) and len(out[-1]) == 2 and \
+                all(_th_cons(c) for c in out[-1]) and out[-1] in _TH_CLUSTER:
+            out[-1] = out[-1] + p                      # คร|อง: one syllable ครอง (krong)
+            continue
+        out.append(p)
+    # จา|กลา: the cluster's first letter ends the syllable before (จาก|ลา) when both are words
+    try:
+        from pythainlp.corpus import thai_words as _tw
+        words = _th_dict[0] if _th_dict else _th_dict.append(set(_tw())) or _th_dict[0]
+    except Exception:
+        words = set()
+    for k in range(len(out) - 1):
+        a, b = out[k], out[k + 1]
+        if len(b) >= 3 and b[:2] in _TH_CLUSTER and a and not _th_cons(a[-1]) and \
+                (a + b[0]) in words and b[1:] in words:
+            out[k], out[k + 1] = a + b[0], b[1:]
+    res = []
+    for p in out:
+        # a first letter with no vowel of its own before a letter that has one: its own syllable
+        # (สวัส = ส|วัส sà-wàt, นภา = น|ภา, ปฏิ = ป|ฏิ), not a cluster or a leading ห / อ
+        if len(p) >= 3 and _th_cons(p[0]) and _th_cons(p[1]) and p[:2] not in _TH_CLUSTER and \
+                p[:2] not in _TH_TRUE_CL and p[0] not in "หอ" and (p[2] in _TH_ABOVE or p[2] in "าะ") and \
+                not any(c in _TH_TONE for c in p[:1]):
+            a, b = _ThSyl(p[0]), _ThSyl(p[1:])
+            b.hi = p[0] in _TH_HIGH and p[1] in _TH_SONORANT
+            res += [a, b]
+            continue
+        res.append(_ThSyl(p))
+    return res
+
+
 def thai_syllables(text):
-    """Thai text cut into syllables (ยิ่ง|วัน|เว|ลา|ผ่าน|ไป); the pieces join back to the same text."""
+    """Thai text cut into syllables (ยิ่ง|วัน|เว|ลา|ผ่าน|ไป); the pieces join back to the same text.
+    Cut into dictionary words first, then each word into syllables (เท|ลง, not เทลง)."""
     try:
         from pythainlp.tokenize import syllable_tokenize
-        parts = [p for p in syllable_tokenize(text, keep_whitespace=True) if p]
-        if "".join(parts) == text:
-            return parts
+        allp = []
+        for w in thai_words(text):
+            if not THAI_RE.search(w):
+                allp.append(w)
+                continue
+            parts = [p for p in syllable_tokenize(w, keep_whitespace=True) if p]
+            if "".join(parts) != w:
+                parts = [w]
+            allp += parts
+        out = _th_fix_syllables(text, allp)
+        if "".join(out) == text:
+            for k, s in enumerate(out):
+                if s.strip() == "ๆ":
+                    j = k - 1
+                    while j >= 0 and not out[j].strip():
+                        j -= 1
+                    if j >= 0:
+                        out[k].rep = out[j]
+            return out
     except Exception:
         pass
-    return [text[a:b] for a, b in token_spans(text)] or [text]   # fallback: letter clusters
+    return [_ThSyl(text[a:b]) for a, b in token_spans(text)] or [_ThSyl(text)]   # fallback: letter clusters
+
+
+# Thai -> the thai2english.com spelling (sà-wàt-dee kráp, hák jâo lăai), built here from Thai spelling
+# rules: the site itself cannot be read by a program. Tone marks: à low, â falling, á high, ă rising.
+_TH_HIGH = set("ขฃฉฐถผฝศษสห")
+_TH_MID = set("กจฎฏดตบปอ")
+_TH_INIT = {"ก": "g", "ข": "k", "ฃ": "k", "ค": "k", "ฅ": "k", "ฆ": "k", "ง": "ng", "จ": "j", "ฉ": "ch",
+            "ช": "ch", "ซ": "s", "ฌ": "ch", "ญ": "y", "ฎ": "d", "ฏ": "dt", "ฐ": "t", "ฑ": "t", "ฒ": "t",
+            "ณ": "n", "ด": "d", "ต": "dt", "ถ": "t", "ท": "t", "ธ": "t", "น": "n", "บ": "b", "ป": "bp",
+            "ผ": "p", "ฝ": "f", "พ": "p", "ฟ": "f", "ภ": "p", "ม": "m", "ย": "y", "ร": "r", "ล": "l",
+            "ว": "w", "ศ": "s", "ษ": "s", "ส": "s", "ห": "h", "ฬ": "l", "อ": "", "ฮ": "h"}
+_TH_FINAL = {**{c: "k" for c in "กขคฆ"}, **{c: "t" for c in "จชซฌฎฏฐฑฒดตถทธศษส"},
+             **{c: "p" for c in "บปพฟภ"}, **{c: "n" for c in "ญณนรลฬ"}, "ม": "m", "ง": "ng",
+             "ว": "w", "ย": "y"}
+_TH_LONG = {"aa", "ee", "oo", "ay", "ae:", "oh", "or", "er", "iia", "euua", "uua", "eu:", "o:"}
+_TH_MARK = {"low": "̀", "falling": "̂", "high": "́", "rising": "̆"}
+# words the spelling rules get wrong (short vowels written long, and the like)
+_TH_WORDS = {"ก็": "gôr", "ก้": "gôr", "ท่าน": "tân", "เต้น": "dtên", "เล่น": "lên", "เช่น": "chên",
+             "เพราะ": "prór", "น้ำ": "nám", "เก่ง": "gèng", "เป็น": "bpen", "เห็น": "hĕn", "เด็ก": "dèk",
+             "ไหม": "măi", "ไง": "ngai", "นะ": "ná", "จ้ะ": "jâ", "จ๊ะ": "já", "ค่ะ": "kâ", "คะ": "ká",
+             "ครับ": "kráp", "ได้": "dâai", "เล่ม": "lêm", "เป็ด": "bpèt", "หรอก": "ròk", "หนอ": "nŏr", "ฉัน": "chăn", "เขา": "kăo", "ใคร": "krai",
+             "ทำไม": "tam-mai", "อย่างไร": "yàang-rai", "ทราบ": "sâap"}
+
+
+def _th_tone_mark(rom, tone):
+    if tone == "mid" or not rom:
+        return rom
+    m = re.search(r"[aeiou]", rom)
+    if not m:
+        return rom
+    import unicodedata
+    i = m.start()
+    return unicodedata.normalize("NFC", rom[:i + 1] + _TH_MARK[tone] + rom[i + 1:])
+
+
+def thai_rom_t2e(syl, hi=False):
+    """One Thai syllable in the thai2english.com spelling (hák, jâo, lăai, gluua, mĕuuan, dtòr)."""
+    s = syl.strip()
+    if not s or not THAI_RE.search(s):
+        return None
+    if s in _TH_WORDS:
+        return _TH_WORDS[s]
+    # silent letters: the letter under ์ (and its vowel: รันดิ์ = รัน, หารย์ = หาร, วาห์ = วา)
+    while "์" in s:
+        i = s.index("์")
+        j = i - 1
+        if j >= 0 and s[j] in _TH_ABOVE:
+            j -= 1
+        s = s[:max(j, 0)] + s[i + 1:]
+    s = s.replace("ๆ", "").replace("ฯ", "")
+    tone_m = next((c for c in s if c in _TH_TONE), None)
+    s = "".join(c for c in s if c not in _TH_TONE)
+    if not s:
+        return None
+    lv = s[0] if s[0] in "เแโใไ" else ""
+    r = s[1:] if lv else s
+    if not r or not _th_cons(r[0]):
+        return None
+    c1 = r[0]
+    cls = "H" if c1 in _TH_HIGH else "M" if c1 in _TH_MID else "L"
+    init, k = _TH_INIT.get(c1, ""), 1
+    nxt = r[1] if len(r) > 1 else ""
+    if c1 == "ห" and nxt in _TH_SONORANT and (len(r) > 2 or lv) and \
+            not (nxt == "ว" and not lv and len(r) == 3 and _th_cons(r[2])):    # ห้วง = hûuang
+        cls, init, k = "H", _TH_INIT[nxt], 2                       # หลาย, เหมือน, ไหร่: ห sets the tone
+    elif c1 == "อ" and nxt == "ย":
+        cls, init, k = "M", "y", 2                                 # อยู่, อย่า
+    elif r[:2] in _TH_TRUE_CL and len(r) > 2:
+        init, k = _TH_TRUE_CL[r[:2]], 2
+        cls = "H" if c1 in _TH_HIGH else "M" if c1 in _TH_MID else "L"
+    elif r[:2] in _TH_CLUSTER and (lv or (len(r) > 2 and (r[2] in _TH_VOWEL_ANY or r[2] in "อว" or
+                                                          (len(r) == 3 and _th_cons(r[2]))))):
+        init, k = _TH_INIT[c1] + _TH_INIT[nxt], 2                  # กลัว gluua, ครอง krong, ความ kwaam
+    if hi and cls == "L" and k == 1:
+        cls = "H"
+    rest = r[k:]
+    vowel, fin = None, ""
+
+    def finals(x):
+        x = "".join(c for c in x if _th_cons(c))
+        return _TH_FINAL.get(x[0], "") if x else ""
+    if lv in ("ใ", "ไ"):
+        vowel, fin = "ai", ""
+    elif lv == "โ":
+        vowel = "o" if rest.startswith("ะ") else "oh"
+        fin = finals(rest.lstrip("ะ"))
+    elif lv == "แ":
+        vowel = "ae" if ("ะ" in rest or "็" in rest) else "ae:"
+        fin = finals(rest.replace("ะ", "").replace("็", ""))
+    elif lv == "เ":
+        if rest.startswith("าะ"):
+            vowel, fin = "o", finals(rest[2:])
+        elif rest.startswith("า"):
+            vowel, fin = "ao", ""
+        elif rest.startswith("ีย"):
+            vowel, fin = "iia", finals(rest[2:])
+        elif rest.startswith("ือ"):
+            vowel, fin = "euua", finals(rest[2:])
+        elif rest.startswith("ิ"):
+            vowel, fin = "er", finals(rest[1:])
+        elif rest.startswith("อ"):
+            vowel, fin = "er", finals(rest[1:])
+        elif rest.startswith("ย"):
+            vowel, fin = "oiie", ""
+        elif "็" in rest or rest.startswith("ะ"):
+            vowel, fin = "e", finals(rest.replace("็", "").replace("ะ", ""))
+        else:
+            vowel, fin = "ay", finals(rest)
+    else:
+        v0 = rest[:1]
+        if v0 == "ั":                                         # ั
+            if rest[1:2] == "ว":
+                vowel, fin = "uua", finals(rest[2:])
+            else:
+                vowel, fin = "a", finals(rest[1:])
+        elif v0 == "า":
+            vowel, fin = "aa", finals(rest[1:])
+        elif v0 == "ำ":
+            vowel, fin = "am", ""
+        elif v0 == "ิ":
+            vowel, fin = "i", finals(rest[1:])
+        elif v0 == "ี":
+            vowel, fin = "ee", finals(rest[1:])
+        elif v0 == "ึ":
+            vowel, fin = "eu", finals(rest[1:])
+        elif v0 == "ื":
+            vowel, fin = "eu:", finals(rest[1:].lstrip("อ"))
+        elif v0 == "ุ":
+            vowel, fin = "u", finals(rest[1:])
+        elif v0 == "ู":
+            vowel, fin = "oo", finals(rest[1:])
+        elif v0 == "ะ":
+            vowel, fin = "a", ""
+        elif v0 == "อ":
+            vowel, fin = ("or", "") if len(rest) == 1 else ("o:", finals(rest[1:]))
+        elif v0 == "ว" and len(rest) >= 2:
+            vowel, fin = "uua", finals(rest[1:])
+        elif v0 == "ร" and len(rest) == 2 and rest[1] == "ร":
+            vowel, fin = "an", ""
+        elif v0 == "็":
+            vowel, fin = "e", finals(rest[1:])
+        elif not rest:
+            vowel, fin = "a", ""                                   # a letter alone: sà, ná
+        else:
+            vowel, fin = "o", finals(rest)                         # ฝน fŏn, จง jong, ดร don
+    if vowel is None:
+        return None
+    long_ = vowel in _TH_LONG
+    v = vowel.rstrip(":")
+    # the final sound joined to the vowel
+    if fin == "y":
+        v = {"aa": "aai", "o": "oi", "u": "ui", "uua": "uuay", "euua": "euuay", "oh": "ohy", "er": "oiie"}.get(v, v + "i")
+        fin = ""
+    elif fin == "w":
+        v = {"aa": "aao", "i": "iu", "iia": "ieow", "ay": "eo", "ae": "aeo", "a": "ao", "e": "eo"}.get(v, v + "o")
+        fin = ""
+    rom = init + v + fin
+    dead = fin in ("k", "t", "p") or (not fin and not long_ and v in ("a", "i", "eu", "u", "e", "o", "ae"))
+    if tone_m == "่":
+        tone = "falling" if cls == "L" else "low"
+    elif tone_m == "้":
+        tone = "high" if cls == "L" else "falling"
+    elif tone_m == "๊":
+        tone = "high"
+    elif tone_m == "๋":
+        tone = "rising"
+    elif dead:
+        tone = ("high" if not long_ else "falling") if cls == "L" else "low"
+    else:
+        tone = "rising" if cls == "H" else "mid"
+    return _th_tone_mark(rom, tone)
 
 
 def thai_words(text):
@@ -6246,6 +6525,26 @@ def thai_words(text):
 
 
 def thai_rom(syl):
+    """One Thai syllable as the team writes it now: the thai2english.com spelling (Studio, Dec 2026).
+    RACE_THAI_ROM=easy = the earlier spelling."""
+    if getattr(syl, "rep", None) is not None:
+        return thai_rom(syl.rep)                           # ทุกๆ = túk túk
+    if os.environ.get("RACE_THAI_ROM", "t2e") == "easy":
+        return thai_rom_easy(syl)
+    try:
+        r = thai_rom_t2e(syl, getattr(syl, "hi", False))
+    except Exception:
+        return thai_rom_easy(syl)
+    if r and os.environ.get("RACE_THAI_TONES", "0") != "1":
+        # the team writes the site's spelling without its tone marks (JEFF SATUR - เหมือนวิวาห์: fon,
+        # duuang, koiie); RACE_THAI_TONES=1 keeps them (fŏn)
+        import unicodedata
+        r = unicodedata.normalize("NFC", "".join(c for c in unicodedata.normalize("NFD", r)
+                                                 if not unicodedata.combining(c)))
+    return r
+
+
+def thai_rom_easy(syl):
     """One Thai syllable in the easy-reading romanization of the team's Thai videos
     (GAWIN - GONE AWAY: ying wan way-laa paan bpai tao rai / rak kong ter tee mee mai)."""
     syl = syl.strip()
@@ -7170,7 +7469,24 @@ def render_from_kas(a, video, kas_path, t0):
     try:
         found.append(json.loads((work / "remake.json").read_text(encoding="utf-8")))
     except Exception:
-        pass
+        # the same video file renamed since the first run (理想混蛋 - 大概也只能是想念 -> 思念): its first run
+        # is found by the old name + this file's size, so the intro cut there (trim_start 18.7 s) is used
+        # again — without it every line came 18 s early. The new name is kept.
+        try:
+            size_ = video.stat().st_size
+            for rj in (HERE / "work").glob("*/remake.json"):
+                r_ = json.loads(rj.read_text(encoding="utf-8"))
+                old_ = Path(r_.get("video", "")).name
+                if not old_ or old_ == video.name:
+                    continue
+                h2 = hashlib.sha1(f"{old_}|{size_}".encode()).hexdigest()[:8]
+                if rj.parent.name.endswith("_" + h2):
+                    print(f"  Same video as the earlier run of {Path(old_).stem} (renamed since): its settings"
+                          + (f", start cut {r_['trim_start']:.1f} s" if r_.get("trim_start") else ""))
+                    found.append({k_: v_ for k_, v_ in r_.items() if k_ not in ("outdir", "video", "name", "title")})
+                    break
+        except Exception:
+            pass
     projs = sorted(kas_path.parent.glob("* karaoke project.json")) + \
         sorted(Path(video).parent.glob("* karaoke project.json")) + \
         sorted(Path(video).parent.glob("*/* karaoke project.json"))
