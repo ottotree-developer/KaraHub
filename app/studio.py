@@ -39,6 +39,40 @@ def listening(port):
         return False
 
 
+def needs_setup():
+    """Why app\\install.ps1 has to run before the app can open (None: all in place).
+
+    The editor engine is missing, or engine\\maker\\setup.ps1 changed since it last ran (an update brought new
+    Python packages), or the window's library is missing. KARAHUB_NO_SETUP=1 skips this check."""
+    if os.name != "nt" or os.environ.get("KARAHUB_NO_SETUP") == "1":
+        return None
+    if not (PK / "polykara-cli.exe").exists():
+        return "the subtitle-editor engine is missing"
+    try:
+        import hashlib
+        want = hashlib.sha256((RACE / "setup.ps1").read_bytes()).hexdigest()
+        done = RACE / ".setup_done"
+        if not done.exists() or want not in done.read_text(encoding="utf-8-sig").lower():
+            return "the Python tools need setting up again"
+    except OSError:
+        pass
+    try:
+        import webview  # noqa: F401
+    except ImportError:
+        return "the window library (pywebview) is missing"
+    return None
+
+
+def run_setup(why):
+    """Opens app\\install.ps1 in a window of its own (it opens the app again when it is done) and quits."""
+    log(f"setup: {why}")
+    env = dict(os.environ, SONGHUB_WAIT_PID=str(os.getpid()))
+    subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                      str(ROOT / "app" / "install.ps1")], cwd=str(ROOT), env=env,
+                     creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
+    sys.exit(0)
+
+
 def start_polykara():
     """PolyKara's engine for this app, hidden. Returns the process (None when one already listens)."""
     # the link between the two engines points at this app's PolyKara
@@ -832,6 +866,10 @@ if __name__ == "__main__":
                 pass
             subprocess.Popen([sys.executable, str(Path(__file__).resolve())], cwd=str(ROOT))
             sys.exit(0)
+        # an update brought new Python packages, or a part is missing: the installer puts it right and reopens the app
+        why = needs_setup()
+        if why:
+            run_setup(why)
         # the Desktop icon follows the app's name and logo (after an update too); quiet, and quick when it is right
         try:
             subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",

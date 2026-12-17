@@ -4,21 +4,42 @@ One icon, one window: make the song and fix it in the same place.
 Project Race makes the video; PolyKara's subtitle editor fixes the timing. They are two
 engines under one app — you never leave the window.
 
+## Install (one click)
+
+**New PC:** download **[`install.cmd`](https://raw.githubusercontent.com/ottotree-developer/KaraHub/main/install.cmd)**
+(right-click → *Save link as…*) and double-click it. Or paste this into PowerShell:
+
+```
+irm https://raw.githubusercontent.com/ottotree-developer/KaraHub/main/app/install.ps1 | iex
+```
+
+It downloads SongHub Studio into `%USERPROFILE%\SongHubStudio` (`C:\SongHubStudio` when the user folder's name has
+other than plain letters; set `SONGHUB_DIR` for another folder) and sets up everything it needs, by itself:
+
+1. the subtitle-editor engine (`polykara-cli.exe`, from this repo's release **engine**)
+2. Microsoft WebView2 (the window; Windows 11 already has it)
+3. Python 3.11, ffmpeg and the AI tools (`engine\maker\setup.ps1`: winget when there is one, else python.org /
+   gyan.dev directly; the first time 15-25 minutes and about 3 GB)
+4. the *SongHub Studio* icon on the Desktop — then the app opens.
+
+A copy that is already there (a ZIP, a git clone): double-click **`SongHub Studio.bat`** — the first time it runs
+the same setup. Running `install.cmd` again is always safe: only what is missing or out of date is done.
+
 ## Open it
 
-1. Double-click **`SongHub Studio.bat`** once: a *SongHub Studio* icon appears on the Desktop.
-2. After that, double-click the icon. Closing the window stops everything behind it.
-
-(First time on a new PC: run `engine\maker\setup.ps1` to build the Python environment, and put the
-subtitle-editor engine in place — see [Setup](#setup).)
+Double-click the *SongHub Studio* icon on the Desktop (or `SongHub Studio.bat`). Closing the window stops
+everything behind it. When a part is missing, or an update changed `engine\maker\setup.ps1` (new Python packages),
+the app opens the setup window by itself and opens again when it is done (`KARAHUB_NO_SETUP=1` turns this off).
 
 ## Updates (colleagues' PCs)
 
 Each time SongHub Studio opens it checks github.com/ottotree-developer/KaraHub. When there is a newer version it is
 downloaded, written over the program files, a "SongHub Studio 已自动更新" message shows, and the app opens again.
-Songs, work folders, `.venv` and the editor engine are not touched. No internet = it opens as it is.
-Not on a PC with a `.git` folder (the developer's), or with `KARAHUB_NO_UPDATE=1`. See `app/update.py`.
-A change to `engine\maker\setup.ps1` (new Python packages) still needs setup run again on each PC.
+Songs, work folders and `.venv` are not touched. No internet = it opens as it is.
+Not on a PC with a `.git` folder (the developer's: `git pull` there), or with `KARAHUB_NO_UPDATE=1`. See `app/update.py`.
+A newer editor engine on the release **engine** is downloaded too, on PCs whose engine came from there
+(git clones included; an engine put in place by hand is left alone).
+A change to `engine\maker\setup.ps1` (new Python packages) makes the app run setup again by itself.
 
 ## The tabs
 
@@ -149,10 +170,13 @@ THE TABS
 ## Layout
 
 ```
-SongHub Studio.bat     double-click to open
+install.cmd                 one-click install (new PC: this file alone is enough)
+SongHub Studio.bat          double-click to open (sets up first when something is missing)
 app/                        the app itself — one window over both engines
   studio.py                   the window (WebView2) + the bridge to Python
   race_jobs.py                the 制作 song list
+  install.ps1                 the installer / repair (install.cmd, the .bat and the app run it)
+  update.py                   updates itself from GitHub when it opens
   make_shortcut.ps1           puts the Desktop icon
   branding/                   the app icon
 engine/
@@ -161,10 +185,10 @@ engine/
     app.py, race_queue.py, race_cloud.py   helpers / batch mode / upload
     polykara_link.py          opens a song in the editor and brings the fixes back into its .kas
     templates/ fonts/ branding/
-    setup.ps1                 builds the Python environment (.venv) on this PC
+    setup.ps1                 Python, ffmpeg and the AI tools (.venv) on this PC (install.ps1 runs it)
     README.md                 how the maker builds the video (reference)
   editor/                   the subtitle editor engine  (PolyKara)
-    polykara-cli.exe          the engine (built on the PolyKara PC; not in git)
+    polykara-cli.exe          the engine (built on the PolyKara PC; not in git: the release "engine")
     web/                      the pages the window shows
     data/ readings/ polykara.toml
     models/                   AI models — a junction to G:\PolyKara\models (not in git)
@@ -175,12 +199,25 @@ The real Project Race and the standalone PolyKara on the PolyKara PC are not cha
 
 ## Setup
 
-- **Python (the maker):** `engine\maker\setup.ps1` makes `engine\maker\.venv` and finds ffmpeg.
-- **The editor engine:** build `polykara-cli.exe` on the PolyKara PC and copy it into `engine\editor\`
-  (its `web/`, `data/`, `readings/`, `polykara.toml` are already here); point `engine\editor\models`
-  at `G:\PolyKara\models` (a junction). The engine and the AI models are kept out of git.
+`install.cmd` / `app\install.ps1` does all of it (see [Install](#install-one-click)). By hand:
+
+- **Python (the maker):** `engine\maker\setup.ps1` makes `engine\maker\.venv` (an existing one is kept and
+  topped up) and finds or downloads ffmpeg.
+- **The editor engine:** `polykara-cli.exe` in `engine\editor\` (its `web/`, `data/`, `readings/`,
+  `polykara.toml` are already here). The installer downloads it from the release **engine**. On the PolyKara PC
+  `engine\editor\models` can point at `G:\PolyKara\models` (a junction). The engine and the AI models are kept out of git.
+
+### Publishing the editor engine
+
+Build `polykara-cli.exe` on the PolyKara PC, then put it on the release **engine** (made once), replacing the old one:
+
+```
+gh release create engine --repo ottotree-developer/KaraHub --title "Editor engine" --notes "polykara-cli.exe for SongHub Studio" polykara-cli.exe
+gh release upload engine polykara-cli.exe --repo ottotree-developer/KaraHub --clobber
+```
+
+New installs take it straight away; installed PCs take it the next time they open SongHub Studio.
 
 ## For later
 
-- One `setup.exe` for other PCs (both engines inside).
 - The editor engine (Rust) is built on the PolyKara PC; changes there need that PC.

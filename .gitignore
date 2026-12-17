@@ -9,6 +9,8 @@ engine/maker/.venv/
 engine/maker/.ffmpeg_path
 engine/maker/.setup_done
 engine/maker/polykara_link.json
+engine/maker/ffmpeg/
+engine/editor/.engine-version
 app/webview-data/
 app/*.log
 **/__pycache__/
@@ -37,3 +39,4 @@ engine/editor/*.exe
 app/.version
 app/.update-files.json
 **/*.new
+nul
