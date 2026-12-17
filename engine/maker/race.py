@@ -4929,6 +4929,12 @@ def card_labels(lang):
     return ["Singer", "Composer", "Lyricist", "Subtitle Maker"], " : "
 
 
+def card_date():
+    """The month on the opening card's 字幕制作 line: MMYY of today (1226 = Dec 2026)."""
+    import datetime
+    return datetime.date.today().strftime("%m%y")
+
+
 def credit_card(a, W, H, t1=5.0, max_bottom=None):
     """The opening card of every team video (first 5 s): song name in the middle at the top, then
     Singer / Composer / Lyricist / Subtitling : CLD_<maker>_<MMYY>, as in the BoA 步福 (HOHABA) sample."""
@@ -4943,7 +4949,7 @@ def credit_card(a, W, H, t1=5.0, max_bottom=None):
     rows = [(labels[0], singer), (labels[1], getattr(a, "composer", "") or ""),
             (labels[2], getattr(a, "lyricist", "") or "")]
     if maker:
-        rows.append((labels[3], f"CLD_{maker}_{datetime.date.today().strftime('%m%y')}"))
+        rows.append((labels[3], f"CLD_{maker}_{card_date()}"))
     rows = [(lab, val.strip()) for lab, val in rows if val and val.strip()]
     ev = []
     fade = "\\fad(300,500)"
@@ -7483,6 +7489,16 @@ def pick_remake_video(a, video, work, first_card, force_mv=False):
     if same and not getattr(a, "no_logo", False) and (first_card.get("logo") or "") != logo_id():
         same = False
         print("  The logo changed since the first video")
+    # the 字幕制作 line carries the month (CLD_<maker>_1226): remade in a later month, the card gets that month
+    # (the team's rule, Dec 2026). Songs made before the month was noted: the (无字幕) video's own file date
+    if same and now["maker"]:
+        old = first_card.get("card_date")
+        if not old:
+            import datetime
+            old = datetime.date.fromtimestamp(clean.stat().st_mtime).strftime("%m%y")
+        if old != card_date():
+            same = False
+            print(f"  The card's month is {old}, now {card_date()}: the card is made again with this month")
     use_clean = (same and not force_mv) or Path(video).resolve() == clean.resolve()
     if not use_clean:
         cut = clean_cut(video, clean)
@@ -7591,7 +7607,7 @@ def render_from_kas(a, video, kas_path, t0):
         cur = getattr(a, k, None)
         if (cur in (None, "", False, 0) or cur == defaults.get(k)) and saved.get(k) not in (None, ""):
             setattr(a, k, saved[k])                     # what was used the first time, unless asked otherwise
-    first_card = {k: saved.get(k) for k in ("name", "composer", "lyricist", "maker", "logo")} if saved else None
+    first_card = {k: saved.get(k) for k in ("name", "composer", "lyricist", "maker", "logo", "card_date")} if saved else None
     # no earlier run found (the MV renamed, e.g. KIT CHAN -> 陈洁仪): the maker chosen in the app, so the
     # card still has its 字幕制作 line
     if not getattr(a, "maker", "") and getattr(a, "maker_default", ""):
@@ -7699,6 +7715,7 @@ def render_from_kas(a, video, kas_path, t0):
                 rj = json.loads((work / "remake.json").read_text(encoding="utf-8"))
                 rj.update({k: getattr(a, k, None) for k in ("name", "composer", "lyricist", "maker")})
                 rj["logo"] = logo_id()
+                rj["card_date"] = card_date()
                 (work / "remake.json").write_text(json.dumps(rj, ensure_ascii=False, indent=1), encoding="utf-8")
             except Exception as ex:
                 print(f"  (first-run settings not updated: {ex})")
@@ -8226,6 +8243,7 @@ def main():
     proj["remake"]["video"] = str(Path(video).resolve())
     proj["remake"]["outdir"] = str(Path(outdir).resolve())
     proj["remake"]["logo"] = logo_id() if not getattr(a, "no_logo", False) else ""
+    proj["remake"]["card_date"] = card_date()             # the month on its card (a remake later redraws it)
     Path(f"{xbase} project.json").write_text(json.dumps(proj, ensure_ascii=False, indent=1), encoding="utf-8")
     # also kept with the video's saved AI work, so an edited .kas found anywhere, under any name, finds it —
     # only by a real run (one that makes the video), never by a timing-only or test run
