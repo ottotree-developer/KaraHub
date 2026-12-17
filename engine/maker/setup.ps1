@@ -14,7 +14,9 @@ function Test-Native {
 }
 function Run-Native {
     param([string]$Exe, [string[]]$Arguments, [string]$What)
-    & $Exe @Arguments
+    # only the exit code counts: progress bars on stderr (model downloads) must not stop setup
+    $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try { & $Exe @Arguments } finally { $ErrorActionPreference = $old }
     if ($LASTEXITCODE -ne 0) { throw "$What failed (exit code $LASTEXITCODE)." }
 }
 
@@ -148,7 +150,8 @@ Run-Native $vpy @('-m', 'pip', 'install', "torch==$torchVer", "torchaudio==$torc
                   'pywebview') 'Installing the AI tools'
 # NVIDIA graphics card: the GPU build of the AI library makes every song about 10x faster
 # (only when the card cannot run it yet: a GPU version that works is not downloaded again)
-$gpuTest = 'import sys, torch; sys.exit(0 if torch.cuda.is_available() and (torch.ones(2, device="cuda") * 2).sum().item() == 4 else 1)'
+# (no double quotes inside: Windows PowerShell 5 passes them to python broken)
+$gpuTest = "import sys, torch; sys.exit(0 if torch.cuda.is_available() and (torch.ones(2, device='cuda') * 2).sum().item() == 4 else 1)"
 $gpuOk = $false
 if ($smi) { $gpuOk = Test-Native $vpy @('-c', $gpuTest) }
 if ($smi -and -not $gpuOk) {
