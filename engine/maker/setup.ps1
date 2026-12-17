@@ -51,10 +51,12 @@ function Find-Python {
     }
     return $null
 }
+# (only needed to make the Python environment: a PC that has one keeps using it)
+function Get-Python {
 $py = Find-Python
 if (-not $py -and $winget) {
     Write-Host '-> Installing Python 3.11'
-    try { & $winget install -e --id Python.Python.3.11 --scope user --accept-package-agreements --accept-source-agreements } catch { }
+    try { & $winget install -e --id Python.Python.3.11 --scope user --accept-package-agreements --accept-source-agreements | Out-Host } catch { }
     $py = Find-Python
 }
 if (-not $py) {
@@ -68,6 +70,8 @@ if (-not $py) {
     if (-not $py) { throw "Python 3.11 did not install (installer exit code $($p.ExitCode)). Take a screenshot of this window and ask for help." }
 }
 Write-Host "   Python: $py"
+return $py
+}
 
 # --- ffmpeg (full build, which can draw lyrics) ----------------------------------
 function Test-FFmpeg([string]$f) {
@@ -77,6 +81,8 @@ function Test-FFmpeg([string]$f) {
 }
 function Find-FFmpeg {
     $cands = @()
+    $last = Join-Path $PSScriptRoot '.ffmpeg_path'
+    if (Test-Path -LiteralPath $last) { $cands += [IO.File]::ReadAllText($last).Trim() }
     $own = Join-Path $PSScriptRoot 'ffmpeg'
     if (Test-Path -LiteralPath $own) {
         $cands += Get-ChildItem -LiteralPath $own -Recurse -Filter 'ffmpeg.exe' -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }
@@ -95,7 +101,7 @@ function Find-FFmpeg {
 $ff = Find-FFmpeg
 if (-not $ff -and $winget) {
     Write-Host '-> Installing ffmpeg'
-    try { & $winget install -e --id Gyan.FFmpeg --accept-package-agreements --accept-source-agreements } catch { }
+    try { & $winget install -e --id Gyan.FFmpeg --accept-package-agreements --accept-source-agreements | Out-Host } catch { }
     $ff = Find-FFmpeg
 }
 if (-not $ff) {
@@ -120,26 +126,37 @@ if (Test-Path -LiteralPath $vpy) { $venvOk = Test-Native $vpy @('-c', 'import sy
 if ($venvOk) {
     Write-Host '-> Python environment already here: adding what is missing'
 } else {
+    $py = Get-Python
     Write-Host '-> Creating the Python environment'
     if (Test-Path -LiteralPath '.venv') { Remove-Item -LiteralPath '.venv' -Recurse -Force }
     Run-Native $py @('-m', 'venv', '.venv') 'Creating the Python environment'
 }
 Run-Native $vpy @('-m', 'pip', 'install', '--quiet', '--upgrade', 'pip') 'Updating pip'
+# NVIDIA RTX 50 cards (Blackwell, compute capability 12) need PyTorch 2.7 built for CUDA 12.8; the 2.5.1 / CUDA 12.1
+# build has no code for them ("no kernel image is available"). Other PCs keep 2.5.1.
+$smi = Get-Command nvidia-smi -ErrorAction SilentlyContinue
+$cap = 0
+if ($smi) {
+    try { $cap = [double]::Parse((& $smi.Source --query-gpu=compute_cap --format=csv,noheader 2>$null | Select-Object -First 1).Trim(), [Globalization.CultureInfo]::InvariantCulture) } catch { $cap = 0 }
+}
+if ($cap -ge 12) { $torchVer = '2.7.1'; $cudaIndex = 'https://download.pytorch.org/whl/cu128' }
+else { $torchVer = '2.5.1'; $cudaIndex = 'https://download.pytorch.org/whl/cu121' }
 Write-Host '-> Installing the AI tools (large download, several minutes)'
-Run-Native $vpy @('-m', 'pip', 'install', 'torch==2.5.1', 'torchaudio==2.5.1', 'demucs==4.0.1', 'soundfile',
+Run-Native $vpy @('-m', 'pip', 'install', "torch==$torchVer", "torchaudio==$torchVer", 'demucs==4.0.1', 'soundfile',
                   'pypinyin', 'unidecode', 'fonttools', 'pykakasi', 'boto3', 'openai-whisper',
                   'pythainlp', 'python-crfsuite', 'opencc-python-reimplemented', 'jieba', 'ToJyutping',
                   'pywebview') 'Installing the AI tools'
 # NVIDIA graphics card: the GPU build of the AI library makes every song about 10x faster
-# (only once: when the GPU version is already in, it is not downloaded again)
-$hasCuda = $false
-if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
-    $hasCuda = Test-Native $vpy @('-c', 'import sys, torch; sys.exit(0 if torch.version.cuda else 1)')
-}
-if ((Get-Command nvidia-smi -ErrorAction SilentlyContinue) -and -not $hasCuda) {
-    Write-Host '-> NVIDIA graphics card found: installing the GPU version (another large download)'
-    Run-Native $vpy @('-m', 'pip', 'install', 'torch==2.5.1', 'torchaudio==2.5.1', '--index-url',
-                      'https://download.pytorch.org/whl/cu121', '--force-reinstall', '--no-deps') 'Installing the GPU version'
+# (only when the card cannot run it yet: a GPU version that works is not downloaded again)
+$gpuTest = 'import sys, torch; sys.exit(0 if torch.cuda.is_available() and (torch.ones(2, device="cuda") * 2).sum().item() == 4 else 1)'
+$gpuOk = $false
+if ($smi) { $gpuOk = Test-Native $vpy @('-c', $gpuTest) }
+if ($smi -and -not $gpuOk) {
+    Write-Host "-> NVIDIA graphics card found: installing the GPU version $torchVer (another large download)"
+    Run-Native $vpy @('-m', 'pip', 'install', '--no-cache-dir', "torch==$torchVer", "torchaudio==$torchVer", '--index-url',
+                      $cudaIndex, '--force-reinstall', '--no-deps') 'Installing the GPU version'
+    if (Test-Native $vpy @('-c', $gpuTest)) { Write-Host '   graphics card OK' }
+    else { Write-Host '   (the graphics card still cannot be used: songs are made on the processor, slower)' }
 }
 
 Write-Host '-> Downloading the lyric font'

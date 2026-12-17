@@ -1271,15 +1271,26 @@ def extract_audio(video, work, audio_file=None):
     return out
 
 
+_DEVICE = None
+
+
 def best_device():
-    """The NVIDIA graphics card when PyTorch can use it (many times faster), else the processor."""
-    try:
-        import torch
-        if torch.cuda.is_available():
-            return "cuda"
-    except Exception:
-        pass
-    return "cpu"
+    """The NVIDIA graphics card when PyTorch can use it (many times faster), else the processor.
+
+    "Can use" is tried, not assumed: a PyTorch without code for the card (an RTX 50 card with the CUDA 12.1
+    build) still says CUDA is available, then fails with "no kernel image is available". RACE_DEVICE=cpu forces
+    the processor."""
+    global _DEVICE
+    if _DEVICE is None:
+        _DEVICE = "cpu"
+        try:
+            import torch
+            if os.environ.get("RACE_DEVICE", "") != "cpu" and torch.cuda.is_available():
+                if (torch.ones(2, device="cuda") * 2).sum().item() == 4:
+                    _DEVICE = "cuda"
+        except Exception as ex:
+            print(f"(graphics card not usable, using the processor: {str(ex).splitlines()[0]})", flush=True)
+    return _DEVICE
 
 
 def separate(audio, work, device):
@@ -5335,7 +5346,7 @@ def erase_patch(video, work, box, strict=True, hw=True):
     except OSError:
         pass
     rate = video_rate(video)
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    dev = best_device()
     hw = hw and os.environ.get("RACE_GPU", "1") == "1"
     rd = subprocess.Popen([FFMPEG, "-v", "error", *(["-hwaccel", "cuda"] if hw else []), "-i", str(video),
                            "-vf", f"fps={rate},crop={bw}:{bh}:{x}:{y}",
