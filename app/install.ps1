@@ -7,7 +7,8 @@
 # Safe to run again: only what is missing or out of date is done, then SongHub Studio opens.
 #   1. the program files (downloaded from GitHub when this runs on its own; into %USERPROFILE%\SongHubStudio,
 #      or C:\SongHubStudio when the user folder's name is not plain letters; SONGHUB_DIR picks another folder)
-#   2. the subtitle-editor engine (polykara-cli.exe, from the KaraHub release "engine")
+#   2. the subtitle-editor engine (polykara-cli.exe, from the KaraHub release "engine"; when it is not there
+#      yet the rest is still set up and the run stops at the end)
 #   3. Microsoft WebView2 (the window; already on Windows 11)
 #   4. Python, ffmpeg and the AI tools (engine\maker\setup.ps1; again whenever setup.ps1 changes)
 #   5. the Desktop icon, then the app opens
@@ -76,8 +77,10 @@ function Install-SongHub([string]$ScriptDir) {
         Wait-Process -Id ([int]$env:SONGHUB_WAIT_PID) -Timeout 30 -ErrorAction SilentlyContinue
     }
 
-    # --- 2. the subtitle-editor engine (first: quick, and nothing works without it) --------
+    # --- 2. the subtitle-editor engine (nothing opens without it; when GitHub does not have it yet,
+    #        the rest is still set up and the run stops at the end) ------------------------------
     $exe = Join-Path $editor 'polykara-cli.exe'
+    $noEngine = $false
     if (-not (Test-Path -LiteralPath $exe)) {
         Write-Host '-> Downloading the subtitle-editor engine'
         $asset = $null
@@ -85,14 +88,16 @@ function Install-SongHub([string]$ScriptDir) {
             $rel = Invoke-RestMethod -Headers $ua "https://api.github.com/repos/$repo/releases/tags/engine"
             $asset = $rel.assets | Where-Object { $_.name -eq 'polykara-cli.exe' } | Select-Object -First 1
         } catch { }
-        if (-not $asset) {
-            throw 'The subtitle-editor engine (polykara-cli.exe) is not on GitHub yet. Ask the developer to publish it (README: "Publishing the editor engine"), then run this again.'
+        if ($asset) {
+            Invoke-WebRequest -UseBasicParsing -Headers $ua -OutFile "$exe.new" $asset.browser_download_url
+            Move-Item -LiteralPath "$exe.new" -Destination $exe -Force
+            [IO.File]::WriteAllText((Join-Path $editor '.engine-version'), [string]$asset.id)
+        } else {
+            $noEngine = $true
+            Write-Host '   not on GitHub yet - setting up the rest first' -ForegroundColor Yellow
         }
-        Invoke-WebRequest -UseBasicParsing -Headers $ua -OutFile "$exe.new" $asset.browser_download_url
-        Move-Item -LiteralPath "$exe.new" -Destination $exe -Force
-        [IO.File]::WriteAllText((Join-Path $editor '.engine-version'), [string]$asset.id)
     }
-    Write-Host '   editor engine OK'
+    if (-not $noEngine) { Write-Host '   editor engine OK' }
 
     # --- 3. WebView2 (the window) ---------------------------------------------------------
     $wvKey = '\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
@@ -121,6 +126,9 @@ function Install-SongHub([string]$ScriptDir) {
 
     # --- 5. the Desktop icon, then open ----------------------------------------------------
     & (Join-Path $root 'app\make_shortcut.ps1')
+    if ($noEngine) {
+        throw 'Everything is set up except the subtitle-editor engine (polykara-cli.exe), which is not on GitHub yet. Ask the developer to publish it (README: "Publishing the editor engine"), then open SongHub Studio again.'
+    }
     if ($env:SONGHUB_NO_START -ne '1') {
         Write-Host '-> Opening SongHub Studio'
         Start-Process -FilePath $pythonw -ArgumentList ('"' + (Join-Path $root 'app\studio.py') + '"') -WorkingDirectory $root
