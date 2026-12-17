@@ -48,6 +48,9 @@ if not Path(FFPROBE).exists():
     FFPROBE = shutil.which("ffprobe") or "ffprobe"
 ENV = dict(os.environ)
 ENV["PATH"] = str(Path(FFMPEG).parent) + os.pathsep + ENV.get("PATH", "")
+# this process too: Whisper starts "ffmpeg" by name (whisper.load_audio) — without it every listening step
+# failed with "[WinError 2] The system cannot find the file specified" where ffmpeg is not on the PATH
+os.environ["PATH"] = ENV["PATH"]
 
 
 def run(cmd, what, **kw):
