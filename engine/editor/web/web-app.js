@@ -296,6 +296,7 @@ async function freshRows() {
 }
 
 const songs = {
+  jobs: [],                 // Project Race (race.js): the songs being made / made in this app
   checked: new Set(),
   selected: null,
   shown: [],
@@ -348,9 +349,27 @@ const songs = {
     this.shown = this.filtered();
     const known = new Set(app.songs.map((song) => song.id));
     for (const sid of [...this.checked]) if (!known.has(sid)) this.checked.delete(sid);
-    $("s-rows").innerHTML = this.shown.map((song) => {
+    // Project Race: each made song's last 制作 status; songs not made yet (waiting, being made, failed) on top
+    const tst = (text) => (window.I18N ? window.I18N.status(text) : text);
+    const lastJob = {};
+    for (const j of this.jobs) if (j.sid) lastJob[j.sid] = j;
+    const search = $("s-search").value.trim().toLowerCase();
+    // (a remake of a song in the list shows in that song's own row)
+    const making = this.jobs.filter((j) => !/^[✔⚠]/.test(j.status) && !(j.sid && known.has(j.sid))
+      && (!search || j.label.toLowerCase().includes(search)));
+    const cols = document.querySelectorAll("table.songs thead th.step").length;
+    const jobRows = making.map((j) => {
+      const cls = j.tag === "bad" ? "st-bad" : j.status === "制作中…" ? "st-run" : "";
+      const mins = j.secs ? ` · ${tr("rc.min", { n: Math.round(j.secs / 60) })}` : "";
+      return `<tr class="job" data-job="${j.id}"><td class="check"></td>
+        <td title="${escapeHtml(j.label)}">${escapeHtml(j.song || j.label)}</td><td>${escapeHtml(j.singer)}</td><td class="qc"></td>
+        <td colspan="${Math.max(1, cols)}" class="jobstat"><span class="${cls}">${escapeHtml(tst(j.status))}${escapeHtml(mins)}</span>
+          <span class="act">${j.status.startsWith("✖") || j.status.startsWith("■") ? `<button data-x="folder">${escapeHtml(tr("rc.folder"))}</button>` : ""}${j.check ? `<button data-x="check">${escapeHtml(tr("rc.check"))}</button>` : ""}<button data-x="remove" title="${escapeHtml(tr("rc.del.title"))}">${escapeHtml(tr("rc.del"))}</button></span></td></tr>`;
+    }).join("");
+    $("s-rows").innerHTML = jobRows + this.shown.map((song) => {
       const working = run.working[song.id];
-      const status = working || song._status;
+      const job = lastJob[song.id];
+      const status = working || (job ? tst(job.status) : song._status);
       const qc = qcStore.map[song.id];
       return `<tr data-id="${escapeHtml(song.id)}" class="${this.checked.has(song.id) ? "sel" : ""}${qc ? " qcdone" : ""}">
         <td class="check"><input type="checkbox" ${this.checked.has(song.id) ? "checked" : ""}></td>
@@ -538,6 +557,11 @@ $("s-checkall").addEventListener("change", (event) => { for (const song of songs
 $("s-rows").addEventListener("click", (event) => {
   const row = event.target.closest("tr");
   if (!row) return;
+  if (row.dataset.job) {                     // a song being made (Project Race)
+    const b = event.target.closest("button");
+    if (b && window.RaceTab) window.RaceTab.action(Number(row.dataset.job), b.dataset.x);
+    return;
+  }
   const sid = row.dataset.id;
   if (event.target.classList.contains("qc")) {
     // the QC tick: saved at once; it does not change which songs are selected
@@ -556,8 +580,8 @@ $("s-rows").addEventListener("click", (event) => {
   songs.selected = sid;
   songs.fill();
 });
-$("s-rows").addEventListener("dblclick", (event) => { const row = event.target.closest("tr"); if (row) openSongTab(row.dataset.id); });
-$("s-rows").addEventListener("contextmenu", (event) => { const row = event.target.closest("tr"); if (row) songs.context(event, row.dataset.id); });
+$("s-rows").addEventListener("dblclick", (event) => { const row = event.target.closest("tr"); if (row && row.dataset.id) openSongTab(row.dataset.id); });
+$("s-rows").addEventListener("contextmenu", (event) => { const row = event.target.closest("tr"); if (row && row.dataset.id) songs.context(event, row.dataset.id); });
 document.querySelector("table.songs thead").addEventListener("click", (event) => {
   const th = event.target.closest("th[data-sort]");
   if (!th) return;

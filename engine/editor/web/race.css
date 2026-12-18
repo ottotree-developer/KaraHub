@@ -11,8 +11,14 @@ details.rc-make { border: 1px solid var(--line); border-radius: 8px; background:
 details.rc-make > summary { cursor: pointer; padding: 7px 12px; font-weight: 600; user-select: none; }
 details.rc-make[open] > summary { border-bottom: 1px solid var(--line); }
 .rc-make-body { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
-.rc-queue[hidden] { display: none; }
-.rc-donenote { color: var(--muted); font-size: 12px; }
+details.rc-make > summary .rc-step { font-weight: normal; margin-left: 8px; }
+/* songs being made: rows of the song list */
+table.songs tr.job td { color: var(--muted); font-style: italic; }
+table.songs tr.job td.jobstat { font-style: normal; }
+table.songs tr.job .st-run { color: var(--accent); }
+table.songs tr.job .st-bad { color: var(--danger); }
+table.songs tr.job .act { margin-left: 12px; }
+table.songs tr.job .act button { padding: 1px 8px; font-size: 12px; }
 .rc-drop { border: 2px dashed var(--line); border-radius: 8px; padding: 14px; text-align: center; color: var(--muted); }
 .rc-drop.over { border-color: var(--accent); background: var(--hover); color: var(--text); }
 .rc-box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--surface); }
