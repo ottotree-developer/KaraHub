@@ -145,7 +145,7 @@ if ($cap -ge 12) { $torchVer = '2.7.1'; $cudaIndex = 'https://download.pytorch.o
 else { $torchVer = '2.5.1'; $cudaIndex = 'https://download.pytorch.org/whl/cu121' }
 Write-Host '-> Installing the AI tools (large download, several minutes)'
 Run-Native $vpy @('-m', 'pip', 'install', "torch==$torchVer", "torchaudio==$torchVer", 'demucs==4.0.1', 'soundfile',
-                  'pypinyin', 'unidecode', 'fonttools', 'pykakasi', 'boto3', 'openai-whisper',
+                  'pypinyin', 'unidecode', 'fonttools', 'pykakasi', 'boto3', 'openai-whisper', 'stable-ts',
                   'pythainlp', 'python-crfsuite', 'opencc-python-reimplemented', 'jieba', 'ToJyutping',
                   'pywebview') 'Installing the AI tools'
 # NVIDIA graphics card: the GPU build of the AI library makes every song about 10x faster

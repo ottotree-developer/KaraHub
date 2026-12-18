@@ -1357,6 +1357,22 @@ def get_emission(vocals, work, device, star=None):
     return emission, ratio
 
 
+def _mel_bank(sr, n_fft, n_mels=40, fmin=80.0, fmax=5000.0):
+    import numpy as np
+    mel = lambda f: 2595 * np.log10(1 + f / 700.0)
+    hz = lambda z: 700 * (10 ** (z / 2595.0) - 1)
+    pts = hz(np.linspace(mel(fmin), mel(fmax), n_mels + 2))
+    bins = np.floor((n_fft + 1) * pts / sr).astype(int)
+    fb = np.zeros((n_mels, n_fft // 2 + 1), dtype=np.float32)
+    for i in range(n_mels):
+        a, b, c = bins[i], bins[i + 1], bins[i + 2]
+        for k in range(a, b):
+            fb[i, k] = (k - a) / max(1, b - a)
+        for k in range(b, c):
+            fb[i, k] = (c - k) / max(1, c - b)
+    return fb
+
+
 class Aligner:
     """Lines up lyric rows with the singing (fast, once the AI has listened)."""
 
@@ -1748,6 +1764,14 @@ class Aligner:
                 last = t0
         if not anchors:
             return res
+        # (not for Malay: what the listening AI hears in Malay is too unsure to carry anywhere — HARRA, ERNIE ZAKRI
+        # lost rows with it)
+        if os.environ.get("RACE_XFER", "1") == "1" and getattr(self, "work", None) \
+                and getattr(self, "lang", None) not in ("ms", "id"):
+            try:                                       # a chorus heard once: the same music elsewhere
+                anchors = self.transfer_anchors(lines, res, anchors)
+            except Exception as ex:
+                print(f"  (repeat anchors skipped: {ex})")
         start_of = {r["row"]: r["words"][0]["start"] for r in res}
         # a row more than RACE_ANCHOR_S seconds from where the listening AI heard it: match again around it
         lim = float(os.environ.get("RACE_ANCHOR_S", "1.0"))
@@ -1782,6 +1806,132 @@ class Aligner:
             print(f"  Listening check: {len(bad)} row(s) were off by more than {lim:g} s — matched again around them")
             self._told = True
         return out
+
+    # ---- a chorus heard in one place, unheard in another: the listening AI's times carried over by the music
+    def _music(self):
+        """Sound fingerprint of the vocals, 10 ms frames (unit vectors of normalised log-mel; silence = 0)."""
+        if getattr(self, "_mus", None) is None:
+            import wave
+            import numpy as np
+            with wave.open(str(Path(self.work) / "vocals16k.wav")) as w:
+                sr = w.getframerate()
+                x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+            hop, n_fft, n_mels = sr // 100, 1024, 40
+            n = 1 + (len(x) - n_fft) // hop
+            M = np.empty((n, n_mels), dtype=np.float32)
+            db = np.empty(n, dtype=np.float32)
+            fb = _mel_bank(sr, n_fft, n_mels)
+            win = np.hanning(n_fft).astype(np.float32)
+            for a in range(0, n, 2000):                       # in pieces: little memory on long songs
+                b = min(n, a + 2000)
+                idx = np.arange(n_fft)[None, :] + hop * np.arange(a, b)[:, None]
+                P = np.abs(np.fft.rfft(x[idx] * win[None, :], axis=1)) ** 2
+                M[a:b] = np.log10(P @ fb.T + 1e-8)
+                db[a:b] = 10 * np.log10(P.sum(1) + 1e-10)
+            db -= np.percentile(db, 99)
+            Z = (M - M.mean(0)) / (M.std(0) + 1e-6)
+            U = Z / (np.linalg.norm(Z, axis=1, keepdims=True) + 1e-6)
+            U[db < -35] = 0.0
+            self._mus = U
+        return self._mus
+
+    def _music_lag(self, a0, a1, want, reach=12.0):
+        """Seconds from the sound at a0..a1 to where the same sound comes again near `want` seconds later:
+        (lag, match, best match elsewhere) or None."""
+        import numpy as np
+        U = self._music()
+        f0, f1 = max(0, int(a0 * 100)), min(len(U), int(a1 * 100))
+        A = U[f0:f1]
+        w = int((np.abs(A).sum(1) > 0).sum())
+        if w < 80:
+            return None
+        lo = max(int((want - reach) * 100), f1 - f0)        # after it, not overlapping
+        hi = min(int((want + reach) * 100), len(U) - f1)
+        if hi <= lo:
+            return None
+        lags = np.arange(lo, hi + 1)
+        sc = np.array([float((A * U[f0 + g:f1 + g]).sum()) / w for g in lags])
+        pen = sc - 0.004 * np.abs(lags / 100.0 - want)        # the nearer of two equal matches
+        k = int(np.argmax(pen))
+        far = np.abs(lags - lags[k]) > 100
+        return lags[k] / 100.0, float(sc[k]), (float(sc[far].max()) if far.any() else -1.0)
+
+    def transfer_anchors(self, lines, res, anchors):
+        """Rows sung again (the same text in the same order, a chorus) where the listening AI heard them in one
+        place but not in another get an anchor there too: where the same music comes again. Matching then
+        cannot drift through the unheard chorus (aespa / BIGBANG / KISS OF LIFE: 5-10 rows seconds late)."""
+        norm_ = [re.sub(r"[\W_]+", "", l.lower()) for l in lines]
+        cur = {r["row"]: (r["words"][0]["start"], r["words"][-1]["end"]) for r in res if r["words"]}
+        n = len(lines)
+        new = dict(anchors)
+        for b in range(n):
+            if b in new or b not in cur or not norm_[b]:
+                continue
+            best = None
+            for a in sorted(anchors):
+                if a == b or norm_[a] != norm_[b]:
+                    continue
+                # a row repeated within a few rows ("Everything big / big big big / ... / Everything big"):
+                # which repeat the listening AI heard is a guess, so its time is not carried anywhere
+                if any(norm_[x] == norm_[a] for x in range(max(0, a - 4), min(n, a + 5)) if x != a):
+                    continue
+                # the run of equal rows around a / b (at least 2 rows, or one long row)
+                lo_ = 0
+                while a - lo_ - 1 >= 0 and b - lo_ - 1 >= 0 and a - lo_ - 1 != b and b - lo_ - 1 != a \
+                        and norm_[a - lo_ - 1] == norm_[b - lo_ - 1] and norm_[a - lo_ - 1]:
+                    lo_ += 1
+                hi_ = 0
+                while a + hi_ + 1 < n and b + hi_ + 1 < n and a + hi_ + 1 != b and b + hi_ + 1 != a \
+                        and norm_[a + hi_ + 1] == norm_[b + hi_ + 1] and norm_[a + hi_ + 1]:
+                    hi_ += 1
+                k = lo_ + hi_ + 1
+                if k < 3:
+                    continue
+                if best is None or k > best[1]:
+                    best = (a, k, lo_, hi_)
+            if best is None:
+                continue
+            a, k, lo_, hi_ = best
+            ra, rb = list(range(a - lo_, a + hi_ + 1)), list(range(b - lo_, b + hi_ + 1))
+            if not all(r in cur for r in ra + rb):
+                continue
+            t_a0 = min(anchors[r][0] if r in anchors else cur[r][0] for r in ra)
+            t_a1 = max(anchors[r][1] if r in anchors else cur[r][1] for r in ra)
+            if t_a1 - t_a0 < 4.0:
+                continue                                    # too short to be told apart from other music
+            sign = 1 if b > a else -1
+            want = cur[b][0] - anchors[a][0]
+            ck = (ra[0], ra[-1], rb[0], rb[-1])
+            cache = self.__dict__.setdefault("_lag_cache", {})
+            if ck in cache:
+                r_ = cache[ck]
+            elif sign > 0:
+                r_ = self._music_lag(t_a0 - 0.2, t_a1 + 0.2, want)
+            else:                                            # the heard one is the later: match backwards
+                t_b0 = min(cur[r][0] for r in rb)
+                t_b1 = max(cur[r][1] for r in rb)
+                r_ = self._music_lag(t_b0 - 0.2, t_b1 + 0.2, -want)
+                r_ = (-r_[0], r_[1], r_[2]) if r_ else None
+            cache[ck] = r_
+            if not r_:
+                continue
+            lag, sc, ru = r_
+            if sc < 0.5 or sc - ru < 0.1:
+                continue
+            t0, t1 = anchors[a][0] + lag, anchors[a][1] + lag
+            # in order with the anchors around it
+            before = [new[r][0] for r in new if r < b]
+            after = [new[r][0] for r in new if r > b]
+            if (before and t0 <= max(before) + 0.2) or (after and t0 >= min(after) - 0.2):
+                continue
+            new[b] = (t0, t1)
+            if os.environ.get("RACE_ANCDBG") == "1":
+                print(f"  [repeat anchor] row {b} at {t0:.2f} (from row {a}, {k} rows, match {sc:.2f}/{ru:.2f})  {lines[b][:30]}")
+        added = len(new) - len(anchors)
+        if added and not getattr(self, "_told_x", False):
+            print(f"  Chorus check: {added} sung-again row(s) placed by the music of where they were heard")
+            self._told_x = True
+        return dict(sorted(new.items()))
 
     def align_window(self, lines, t0=0.0, t1=None):
         import torch
@@ -1914,6 +2064,7 @@ def align(lines, vocals, work, device, lang=None):
         print("  (Japanese lyrics detected — using Japanese readings)")
     em, ratio = get_emission(vocals, work, device)
     al = Aligner(em, ratio)
+    al.work, al.lang = work, lang
     al.heard = None
     al.lrc_notes = []
     if os.environ.get("RACE_ANCHOR", "1") == "1":
@@ -2515,6 +2666,108 @@ def get_listener():
             import whisper
         _WHISPER = whisper.load_model(os.environ.get("RACE_LISTENER", "medium"), device=best_device())
     return _WHISPER
+
+
+def whisper_rows(lines, work, lang):
+    """The listening AI's own forced alignment of the lyric rows (stable-ts): [row start, ...] or None. Saved in
+    the work folder per lyrics, so a re-run does not align again."""
+    import hashlib
+    key = hashlib.sha1(("\n".join(lines) + f"|{lang}|{os.environ.get('RACE_LISTENER', 'medium')}").encode("utf-8")).hexdigest()[:10]
+    f = Path(work) / f"walign_{key}.json"
+    if f.exists():
+        try:
+            return json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    try:
+        import stable_whisper
+    except ImportError:
+        print("  (adding the listening AI's lyric aligner — one-time, small)", flush=True)
+        # --no-deps: it needs only Whisper and torch, already here (a full install could change torch)
+        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--no-deps", "stable-ts"], check=True)
+        import stable_whisper
+    # its own copy of the listening AI (stable-ts changes the model it is given; the listening steps need theirs)
+    model = stable_whisper.load_model(os.environ.get("RACE_LISTENER", "medium"), device=best_device())
+    try:
+        res = model.align(str(Path(work) / "vocals16k.wav"), "\n".join(lines), language=lang, original_split=True,
+                          verbose=None)
+    finally:
+        del model
+        try:
+            import torch
+            torch.cuda.empty_cache()
+        except Exception:
+            pass
+    segs = list(res.segments)
+    if len(segs) != len(lines):
+        return None
+    out = [float(sg.start) for sg in segs]
+    f.write_text(json.dumps(out), encoding="utf-8")
+    return out
+
+
+def second_opinion(raw, lines, work, lang, al, min_dis=0.6, margin=0.05, min_agree=0.3):
+    """Rows where the timing AI and the listening AI's own alignment disagree: when the same row is sung
+    elsewhere and both agree there (a copy to trust), the start whose music matches that copy wins.
+    Repeated choruses that drifted 1-10 s (aespa - KISS N TELL: 51.6 -> 76.6 % of rows within 0.3 s) come back;
+    rows with no trusted copy keep the timing AI's start. Returns (rows, how many moved)."""
+    import numpy as np
+    if lang in ("ms", "id") or not raw:
+        return raw, 0                       # its Malay alignment is poor (a third of rows right): not asked
+    W = whisper_rows(lines, work, lang)
+    if not W:
+        return raw, 0
+    by_row = {r.get("row"): k for k, r in enumerate(raw) if r.get("words") and r.get("row") is not None}
+    st = {ri: raw[k]["words"][0]["start"] for ri, k in by_row.items() if 0 <= ri < len(W)}
+    if not st or sum(1 for ri, t in st.items() if abs(t - W[ri]) <= 0.3) < min_agree * len(st):
+        return raw, 0                       # the two disagree on most rows: no copy is trustworthy enough
+    nt = [re.sub(r"[\W_]+", "", l.lower()) for l in lines]
+    U = al._music()
+
+    def sim(t0, t1, lag, reach=0.25):
+        f0, f1 = int(t0 * 100), int(t1 * 100)
+        if f0 < 0 or f1 > len(U):
+            return -1.0
+        A = U[f0:f1]
+        w = max(1, int((np.abs(A).sum(1) > 0).sum()))
+        best = -1.0
+        for g in range(int((lag - reach) * 100), int((lag + reach) * 100) + 1, 2):
+            if 0 <= f0 + g and f1 + g <= len(U):
+                best = max(best, float((A * U[f0 + g:f1 + g]).sum()) / w)
+        return best
+
+    moves = {}
+    for ri, r in st.items():
+        w = W[ri]
+        if abs(r - w) < min_dis or not nt[ri]:
+            continue
+        trusted = [j for j in st if j != ri and nt[j] == nt[ri] and abs(st[j] - W[j]) <= 0.3]
+        if not trusted:
+            continue
+        vr = vw = -1.0
+        for j in trusted:
+            e_ = raw[by_row[j]]["words"][-1]["end"]
+            t0, t1 = st[j] - 0.2, max(st[j] + 2.0, e_ + 0.3)
+            vr, vw = max(vr, sim(t0, t1, r - st[j])), max(vw, sim(t0, t1, w - st[j]))
+        if vw > vr + margin:
+            moves[ri] = w - r
+    out = [dict(r, words=[dict(x) for x in r["words"]]) for r in raw]
+    done = 0
+    for ri, d in sorted(moves.items()):
+        k = by_row[ri]
+        new0 = out[k]["words"][0]["start"] + d
+        prev = out[k - 1]["words"][0]["start"] if k > 0 and out[k - 1]["words"] else -1e9
+        nxt = out[k + 1]["words"][0]["start"] if k + 1 < len(out) and out[k + 1]["words"] and (k + 1) not in \
+            {by_row[x] for x in moves} else 1e9
+        if not (prev < new0 < nxt):
+            continue                         # would leave the order of the rows
+        for x in out[k]["words"]:
+            x["start"] += d
+            x["end"] += d
+        if k > 0 and out[k - 1]["words"] and out[k - 1]["words"][-1]["end"] > new0:
+            out[k - 1]["words"][-1]["end"] = max(out[k - 1]["words"][-1]["start"] + 0.05, new0)
+        done += 1
+    return out, done
 
 
 def hear(work, t0, t1, lang):
@@ -8390,6 +8643,13 @@ def main():
             a.n_check = n_chk
         except Exception as ex:
             print(f"  (second timing check skipped: {ex})")
+    if os.environ.get("RACE_WALIGN", "1") == "1" and not a.no_fix:
+        try:                                      # the listening AI's own alignment, where a chorus drifted
+            raw, _so = second_opinion(raw, lines, work, lang, al)
+            if _so:
+                print(f"  Second opinion: {_so} row(s) moved to where the listening AI and the music put them")
+        except Exception as ex:
+            print(f"  (second-opinion check skipped: {ex})")
     if os.environ.get("RACE_SNAP", "0") == "1":
         try:                                      # word-by-word check against where the voice starts
             raw = snap_onsets(raw, work)
