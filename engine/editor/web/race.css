@@ -5,20 +5,33 @@ table.songs tr.qcdone td.qc { background: color-mix(in srgb, var(--timed) 18%, t
 
 /* SongHub Studio: the 制作 page */
 #tabs .race-tab { font-weight: 600; }
-#page-race { display: flex; flex-direction: column; gap: 8px; flex: 0 1 auto; min-height: 0; max-height: 62%; overflow: auto; }
-#page-race:empty { display: none; }
-details.rc-make { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
-details.rc-make > summary { cursor: pointer; padding: 7px 12px; font-weight: 600; user-select: none; }
-details.rc-make[open] > summary { border-bottom: 1px solid var(--line); }
-.rc-make-body { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
-details.rc-make > summary .rc-step { font-weight: normal; margin-left: 8px; }
+#page-race { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; max-height: 60%; overflow: auto; }
+#page-race:empty, #page-race[hidden], .rc-make[hidden] { display: none; }
+.rc-make-body { display: flex; flex-direction: column; gap: 6px; }
+#rc-toggle.on { background: var(--selected); border-color: var(--accent); }
+.statusbar .rc-step { flex: 0 1 auto; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; }
+.statusbar .rc-step:empty { display: none; }
+
+/* Songs page: compact, so the list gets the height */
+#page-songs { padding: 6px 8px; gap: 6px; }
+#page-songs .toolbar { gap: 4px; }
+#page-songs .toolbar button, #page-songs .toolbar select, #page-songs .toolbar input[type=search] { min-height: 26px; padding: 2px 8px; font-size: 13px; }
+#page-songs .toolbar input[type=search] { width: 130px; }
+#page-songs .toolbar label { font-size: 13px; white-space: nowrap; }
+#page-songs table.songs th, #page-songs table.songs td { padding: 3px 8px; }
+#page-race .rc-box { padding: 6px 10px; }
+#page-race .rc-box h4 { margin: 0 0 4px; }
+#page-race .rc-drop { padding: 6px; font-size: 12px; }
+#page-race .rc-grid, #page-race .rc-card { gap: 4px 8px; }
+#page-race button, #page-race input[type=text] { min-height: 26px; padding: 2px 8px; }
+#page-race .rc-big { font-size: 14px; padding: 3px 14px; }
 /* songs being made: rows of the song list */
 table.songs tr.job td { color: var(--muted); font-style: italic; }
 table.songs tr.job td.jobstat { font-style: normal; }
 table.songs tr.job .st-run { color: var(--accent); }
 table.songs tr.job .st-bad { color: var(--danger); }
 table.songs tr.job .act { margin-left: 12px; }
-table.songs tr.job .act button { padding: 1px 8px; font-size: 12px; }
+table.songs tr.job .act button { padding: 0 6px; min-height: 20px; font-size: 12px; line-height: 18px; }
 .rc-drop { border: 2px dashed var(--line); border-radius: 8px; padding: 14px; text-align: center; color: var(--muted); }
 .rc-drop.over { border-color: var(--accent); background: var(--hover); color: var(--text); }
 .rc-box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--surface); }

@@ -14,7 +14,7 @@ const api = () => window.pywebview && window.pywebview.api;
 let since = 0, timer = null, guessId = 0, watching = null, lastSids = "", lastJobs = "";
 
 page.innerHTML = `
-  <details class="rc-make" id="rc-make"><summary><span data-i18n="rc.makeTitle"></span> <span class="rc-step" id="rc-step"></span></summary><div class="rc-make-body">
+  <div class="rc-make" id="rc-make" hidden><div class="rc-make-body">
   <div class="rc-drop" id="rc-drop" data-i18n-html="rc.drop"></div>
   <div class="rc-box">
     <h4 data-i18n="rc.sec1"></h4>
@@ -47,11 +47,31 @@ page.innerHTML = `
     <button id="rc-start" class="primary rc-big" data-i18n="rc.start"></button>
   </div>
     <details><summary class="rc-step" data-i18n="rc.logTitle"></summary><pre class="rc-log" id="rc-log"></pre></details>
-  </div></details>`;
+  </div></div>`;
 // the making form stays open or closed as it was left (open the first time)
+// The form opens from a button at the start of the Songs toolbar (closed, the list gets the whole page);
+// what is being made shows in the status bar.
 const MAKE_OPEN = "songhub.makeOpen";
-try { $("rc-make").open = localStorage.getItem(MAKE_OPEN) !== "0"; } catch (_) { $("rc-make").open = true; }
-$("rc-make").addEventListener("toggle", () => { try { localStorage.setItem(MAKE_OPEN, $("rc-make").open ? "1" : "0"); } catch (_) { /* fine */ } });
+const toggle = document.createElement("button");
+toggle.id = "rc-toggle";
+toggle.dataset.i18n = "rc.makeBtn";
+toggle.dataset.i18nTitle = "rc.makeTitle";
+document.querySelector("#page-songs .toolbar").prepend(toggle);
+const step = document.createElement("span");
+step.id = "rc-step";
+step.className = "rc-step";
+document.querySelector(".statusbar").insertBefore(step, $("progress"));
+window.I18N.apply(toggle);
+function showMake(open) {
+  $("rc-make").hidden = !open;
+  page.hidden = !open;                                  // no empty gap above the list
+  toggle.classList.toggle("on", open);
+  try { localStorage.setItem(MAKE_OPEN, open ? "1" : "0"); } catch (_) { /* fine */ }
+}
+let makeOpen = false;
+try { makeOpen = localStorage.getItem(MAKE_OPEN) === "1"; } catch (_) { /* closed */ }
+showMake(makeOpen);
+toggle.onclick = () => showMake($("rc-make").hidden);
 window.I18N.apply(page);
 
 const v = (id) => $(id).value.trim();
@@ -118,7 +138,7 @@ $("rc-batch").onclick = async () => {
 };
 // the drop zone shows itself; the files arrive through Python (with their full paths)
 // preventDefault: lets files be dropped here (else the window would open the file itself)
-for (const name of ["dragenter", "dragover"]) document.addEventListener(name, (e) => { e.preventDefault(); if (app.tab === "songs") { $("rc-make").open = true; $("rc-drop").classList.add("over"); } });
+for (const name of ["dragenter", "dragover"]) document.addEventListener(name, (e) => { e.preventDefault(); if (app.tab === "songs") { showMake(true); $("rc-drop").classList.add("over"); } });
 for (const name of ["dragleave", "drop"]) document.addEventListener(name, () => $("rc-drop").classList.remove("over"));
 // dropped files: handed to the window (which learns their full paths), then asked back from Python by name
 document.addEventListener("drop", async (e) => {
@@ -214,11 +234,11 @@ function loop() {
 }
 
 // re-label when the language is switched (no re-binding: the DOM structure stays)
-window.I18N.onChange(() => { window.I18N.apply(page); relabelKind(); if (api()) refresh(); });
+window.I18N.onChange(() => { window.I18N.apply(page); window.I18N.apply(toggle); relabelKind(); if (api()) refresh(); });
 
 window.RaceTab = {
   shown() { refresh(); },
-  dropped(paths) { if (app.tab !== "songs") showTab("songs"); $("rc-make").open = true; takePaths(paths); },
+  dropped(paths) { if (app.tab !== "songs") showTab("songs"); showMake(true); takePaths(paths); },
   watch(job, log) { watching = { job, log }; },
   action: jobAction,
 };
