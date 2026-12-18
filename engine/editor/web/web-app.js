@@ -218,8 +218,8 @@ function showTab(tab) {
   app.tab = tab;
   document.querySelectorAll("#tabs .tab").forEach((element) => element.classList.toggle("on", element.dataset.tab === tab));
   const isSong = tab.startsWith("song:");
-  for (const name of ["race", "songs", "settings", "help", "editor"]) $(`page-${name}`)?.classList.toggle("hidden", isSong ? name !== "editor" : name !== tab);
-  if (tab === "race" && window.RaceTab) window.RaceTab.shown();
+  for (const name of ["songs", "settings", "help", "editor"]) $(`page-${name}`)?.classList.toggle("hidden", isSong ? name !== "editor" : name !== tab);
+  if (tab === "songs" && window.RaceTab) window.RaceTab.shown();
   if (isSong) window.Editor.show(tab.slice(5));
   else window.Editor.hide();
   if (tab === "settings" && !settings.loaded) settings.load();
@@ -858,6 +858,7 @@ window.PK = { languageLabel, $, api, engine, upload, pickFile, menu, info, warn,
   run.poll();
   // A link may name the tab to open: #settings, #help or #song=<id>.
   const wanted = decodeURIComponent(location.hash.slice(1));
-  if (wanted === "settings" || wanted === "help" || wanted === "race") showTab(wanted);
+  if (wanted === "settings" || wanted === "help") showTab(wanted);
+  else if (wanted === "race") showTab("songs");      // the 制作 tab is now part of Songs
   else if (wanted.startsWith("song=") && app.songs.some((song) => song.id === wanted.slice(5))) openSongTab(wanted.slice(5));
 })();

@@ -5,8 +5,14 @@ table.songs tr.qcdone td.qc { background: color-mix(in srgb, var(--timed) 18%, t
 
 /* SongHub Studio: the 制作 page */
 #tabs .race-tab { font-weight: 600; }
-#page-race { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; overflow: auto; }
-#page-race.hidden { display: none; }
+#page-race { display: flex; flex-direction: column; gap: 8px; flex: 0 1 auto; min-height: 0; max-height: 62%; overflow: auto; }
+#page-race:empty { display: none; }
+details.rc-make { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+details.rc-make > summary { cursor: pointer; padding: 7px 12px; font-weight: 600; user-select: none; }
+details.rc-make[open] > summary { border-bottom: 1px solid var(--line); }
+.rc-make-body { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
+.rc-queue[hidden] { display: none; }
+.rc-donenote { color: var(--muted); font-size: 12px; }
 .rc-drop { border: 2px dashed var(--line); border-radius: 8px; padding: 14px; text-align: center; color: var(--muted); }
 .rc-drop.over { border-color: var(--accent); background: var(--hover); color: var(--text); }
 .rc-box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--surface); }

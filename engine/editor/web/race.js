@@ -1,4 +1,4 @@
-// SongHub Studio: the 制作 page. Project Race 单曲 inside the app: drop the MV and the lyrics, check the
+// SongHub Studio: making songs, at the top of the Songs page (it was a 制作 tab of its own). Project Race 单曲 inside the app: drop the MV and the lyrics, check the
 // opening card, make the songs one by one. A finished song can be opened in the subtitle editor at once;
 // Make video there has Project Race make it again (see makeVideo in web-editor.js).
 // Strings go through window.I18N (i18n.js) so this page follows the EN / 中文 switch.
@@ -10,9 +10,11 @@ const tstat = (text) => window.I18N.status(text);
 const page = $("page-race");
 const MAKERS = [["1", "XIAO QING"], ["2", "XIAO JIN"], ["3", "XIAO TIAN"]];
 const api = () => window.pywebview && window.pywebview.api;
-let since = 0, timer = null, guessId = 0, watching = null, lastSids = "";
+let since = 0, timer = null, guessId = 0, watching = null, lastSids = "", showDone = false, lastState = null;
+const DONE = (j) => j.status.startsWith("✔");          // ⚠ / ✖ stay in the making list: they need a look
 
 page.innerHTML = `
+  <details class="rc-make" id="rc-make"><summary data-i18n="rc.makeTitle"></summary><div class="rc-make-body">
   <div class="rc-drop" id="rc-drop" data-i18n-html="rc.drop"></div>
   <div class="rc-box">
     <h4 data-i18n="rc.sec1"></h4>
@@ -44,13 +46,19 @@ page.innerHTML = `
     <button id="rc-stop" disabled data-i18n="rc.stop"></button>
     <button id="rc-start" class="primary rc-big" data-i18n="rc.start"></button>
   </div>
-  <div class="rc-box">
-    <div class="rc-row"><h4 style="margin:0" data-i18n="rc.listTitle"></h4><span class="grow"></span><button id="rc-clear-done" data-i18n="rc.clearDone"></button></div>
+  </div></details>
+  <div class="rc-box rc-queue" id="rc-queue" hidden>
+    <div class="rc-row"><h4 style="margin:0" data-i18n="rc.listTitle"></h4><span class="rc-step" id="rc-step"></span><span class="grow"></span>
+      <span class="rc-donenote" id="rc-donenote" data-i18n="rc.doneNote"></span><button id="rc-show-done"></button><button id="rc-clear-done" data-i18n="rc.clearDone"></button></div>
     <table class="rc-list"><thead><tr><th data-i18n="rc.col.song"></th><th data-i18n="rc.col.kind"></th><th data-i18n="rc.col.status"></th><th data-i18n="rc.col.time"></th><th></th></tr></thead><tbody id="rc-rows"></tbody></table>
     <div class="rc-empty" id="rc-empty" data-i18n="rc.empty"></div>
-  </div>
-  <div class="rc-step" id="rc-step"></div>
-  <details open><summary class="rc-step" data-i18n="rc.logTitle"></summary><pre class="rc-log" id="rc-log"></pre></details>`;
+    <details><summary class="rc-step" data-i18n="rc.logTitle"></summary><pre class="rc-log" id="rc-log"></pre></details>
+  </div>`;
+// the making form stays open or closed as it was left (open the first time)
+const MAKE_OPEN = "songhub.makeOpen";
+try { $("rc-make").open = localStorage.getItem(MAKE_OPEN) !== "0"; } catch (_) { $("rc-make").open = true; }
+$("rc-make").addEventListener("toggle", () => { try { localStorage.setItem(MAKE_OPEN, $("rc-make").open ? "1" : "0"); } catch (_) { /* fine */ } });
+$("rc-show-done").onclick = () => { showDone = !showDone; if (lastState) draw(lastState, true); };
 window.I18N.apply(page);
 
 const v = (id) => $(id).value.trim();
@@ -117,7 +125,7 @@ $("rc-batch").onclick = async () => {
 };
 // the drop zone shows itself; the files arrive through Python (with their full paths)
 // preventDefault: lets files be dropped here (else the window would open the file itself)
-for (const name of ["dragenter", "dragover"]) document.addEventListener(name, (e) => { e.preventDefault(); if (app.tab === "race") $("rc-drop").classList.add("over"); });
+for (const name of ["dragenter", "dragover"]) document.addEventListener(name, (e) => { e.preventDefault(); if (app.tab === "songs") { $("rc-make").open = true; $("rc-drop").classList.add("over"); } });
 for (const name of ["dragleave", "drop"]) document.addEventListener(name, () => $("rc-drop").classList.remove("over"));
 // dropped files: handed to the window (which learns their full paths), then asked back from Python by name
 document.addEventListener("drop", async (e) => {
@@ -204,9 +212,15 @@ $("rc-rows").addEventListener("dblclick", async (event) => {
   if (j && j.sid) openInEditor(j.sid);
 });
 
-function draw(st) {
-  const rows = st.jobs.slice().reverse();
+function draw(st, again) {
+  lastState = st;
+  const nDone = st.jobs.filter(DONE).length;
+  const rows = st.jobs.filter((j) => showDone || !DONE(j)).reverse();
+  $("rc-queue").hidden = !st.jobs.length;
   $("rc-empty").style.display = rows.length ? "none" : "";
+  $("rc-donenote").hidden = !nDone || showDone;
+  $("rc-show-done").hidden = !nDone;
+  $("rc-show-done").textContent = showDone ? t("rc.hideDone") : t("rc.showDone", { n: nDone });
   $("rc-rows").innerHTML = rows.map((j) => {
     const cls = j.tag === "ok" ? "st-ok" : j.tag === "warn" ? "st-warn" : j.tag === "bad" ? "st-bad" : "";
     const done = j.status.startsWith("✔") || j.status.startsWith("⚠");
@@ -218,6 +232,7 @@ function draw(st) {
         <button data-x="folder">${escapeHtml(t("rc.folder"))}</button>${j.check ? `<button data-x="check">${escapeHtml(t("rc.check"))}</button>` : ""}<button data-x="remove" title="${escapeHtml(t("rc.del.title"))}">${escapeHtml(t("rc.del"))}</button></td></tr>`;
   }).join("");
   $("rc-step").textContent = tstat(st.step || "");
+  if (again) return;                                   // only re-drawn (show / hide finished): the log is in
   $("rc-start").disabled = st.running;
   $("rc-stop").disabled = !st.running;
   if (st.log.length) {
@@ -246,7 +261,7 @@ async function refresh() {
 }
 function loop() {
   clearTimeout(timer);
-  refresh().finally(() => { timer = setTimeout(loop, app.tab === "race" || watching ? 1000 : 4000); });
+  refresh().finally(() => { timer = setTimeout(loop, app.tab === "songs" || watching ? 1000 : 4000); });
 }
 
 // re-label when the language is switched (no re-binding: the DOM structure stays)
@@ -254,7 +269,7 @@ window.I18N.onChange(() => { window.I18N.apply(page); relabelKind(); if (api()) 
 
 window.RaceTab = {
   shown() { refresh(); },
-  dropped(paths) { if (app.tab !== "race") showTab("race"); takePaths(paths); },
+  dropped(paths) { if (app.tab !== "songs") showTab("songs"); $("rc-make").open = true; takePaths(paths); },
   watch(job, log) { watching = { job, log }; },
 };
 // pywebview's bridge arrives a moment after the page

@@ -12,16 +12,12 @@
 <div id="dnd-sink" hidden></div>
 <nav class="tabs" id="tabs">
   <div class="brand" title="SongHub Studio"><img class="brand-light" src="/static/songhub-header-light.svg" alt="SongHub Studio"><img class="brand-dark" src="/static/songhub-header-dark.svg" alt="SongHub Studio"></div>
-  <div class="tab race-tab" data-tab="race" data-i18n="tab.race">制作 Project Race</div>
-  <div class="tab on" data-tab="songs" data-i18n="tab.songs">Songs</div>
+  <div class="tab on race-tab" data-tab="songs" data-i18n="tab.songs">Songs</div>
   <div class="tab" data-tab="settings" data-i18n="tab.settings">Settings</div>
   <div class="tab" data-tab="help" data-i18n="tab.help">Help</div>
 </nav>
 
 <main>
-  <!-- Project Race: make songs (race.js) -->
-  <section class="page hidden" id="page-race"></section>
-
   <!-- Songs -->
   <section class="page" id="page-songs">
     <div class="toolbar">
@@ -45,6 +41,8 @@
       </select>
       <label><input type="checkbox" id="s-showlog"> <span data-i18n="songs.showlog">Show log</span></label>
     </div>
+    <!-- Project Race: make songs (race.js); finished songs land in the list below -->
+    <div id="page-race"></div>
     <div class="split">
       <div class="listbox" id="s-listbox">
         <table class="songs">

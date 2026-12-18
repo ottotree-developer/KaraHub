@@ -8,7 +8,7 @@
   const STR = {
     en: {
       // tab bar
-      "tab.race": "Project Race", "tab.songs": "Songs", "tab.settings": "Settings", "tab.help": "Help",
+      "tab.songs": "Songs", "tab.settings": "Settings", "tab.help": "Help",
       // Songs toolbar
       "songs.add": "Add songs ▾", "songs.subtitles": "Edit subtitles", "songs.play": "Play video",
       "songs.details": "Details", "songs.remove": "Remove", "songs.runall": "▶ Run all steps",
@@ -31,7 +31,9 @@
       "rc.singer": "Singer", "rc.song": "Song", "rc.lang": "Language", "rc.composer": "Composer", "rc.lyricist": "Lyricist",
       "rc.who": "Made by:", "rc.cover": "The original MV shows its own lyrics (search harder; the ones under our lines are erased)",
       "rc.addToList": "＋ Add to list", "rc.clearForm": "Clear form", "rc.stop": "■ Stop", "rc.start": "▶ Start making",
-      "rc.listTitle": "Song list", "rc.clearDone": "Clear finished",
+      "rc.listTitle": "Making", "rc.clearDone": "Clear finished",
+      "rc.makeTitle": "＋ Make new songs (Project Race)", "rc.showDone": "Show finished ({n})", "rc.hideDone": "Hide finished",
+      "rc.doneNote": "Finished songs are in the list below.",
       "rc.col.song": "Song", "rc.col.kind": "Kind", "rc.col.status": "Status", "rc.col.time": "Time",
       "rc.empty": "The list is empty. Drag an MV and lyrics in.", "rc.logTitle": "Making log",
       // 制作 tab — dynamic
@@ -89,7 +91,7 @@
       "sy.songsRemaking": "Remaking the video from the .kas exported in SAYATOO:\n{kas}\n\nProgress: the Project Race tab.",
     },
     zh: {
-      "tab.race": "制作 Project Race", "tab.songs": "歌曲", "tab.settings": "设置", "tab.help": "帮助",
+      "tab.songs": "制作 · 歌曲", "tab.settings": "设置", "tab.help": "帮助",
       "songs.add": "添加歌曲 ▾", "songs.subtitles": "编辑字幕", "songs.play": "播放视频",
       "songs.details": "详情", "songs.remove": "移除", "songs.runall": "▶ 运行全部步骤",
       "songs.runall.title": "对勾选的歌曲运行每一步：语言、人声、歌词、逐字 timing、画面文字、视频和 KTV 文件",
@@ -107,7 +109,9 @@
       "rc.singer": "歌星 Singer", "rc.song": "歌名 Song", "rc.lang": "语言", "rc.composer": "作曲 Composer", "rc.lyricist": "作词 Lyricist",
       "rc.who": "谁制作：", "rc.cover": "原 MV 有自己的歌词字幕（更仔细找；挡到我们字幕的会擦掉）",
       "rc.addToList": "＋ 加入列表", "rc.clearForm": "清空表格", "rc.stop": "■ 停止", "rc.start": "▶ 开始制作",
-      "rc.listTitle": "歌曲列表", "rc.clearDone": "清除做好的",
+      "rc.listTitle": "制作中", "rc.clearDone": "清除做好的",
+      "rc.makeTitle": "＋ 制作新歌（Project Race）", "rc.showDone": "显示做好的（{n}）", "rc.hideDone": "隐藏做好的",
+      "rc.doneNote": "做好的歌在下面的列表里。",
       "rc.col.song": "歌曲", "rc.col.kind": "类型", "rc.col.status": "状态", "rc.col.time": "时间",
       "rc.empty": "列表是空的。把 MV 和歌词拖进来。", "rc.logTitle": "制作记录",
       "rc.hint.remake": "重做：照你改好的 .kas timing 制作", "rc.hint.ass": "用改好的 .ass，不自动对 timing",
