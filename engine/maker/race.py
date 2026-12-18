@@ -3374,12 +3374,63 @@ def finish_timing(lines, offset):
                 # the AI's end already covers a held note; the team's .kas end the last word only a little
                 # after it (TXT - DREAMER: Stars 1.16 s, not 1.9 s)
                 hold = float(os.environ.get("RACE_TAIL", "0.5"))   # team's last word ends ~0.1 s sooner than 0.6
-                limit = (lines[li + 1]["words"][0]["start"] + offset - 0.15) if li + 1 < len(lines) else w["end"] + hold
+                # sung straight on into the next row: the team's .kas end it right where that row starts (DEAN
+                # LEWIS - HURTLESS: 42 of 82 rows, no gap), not 0.15 s before; held notes: see row_last_ends
+                limit = (lines[li + 1]["words"][0]["start"] + offset) if li + 1 < len(lines) else w["end"] + hold
                 w["end"] = max(w["end"], min(w["end"] + hold, limit))
             w["end"] = max(w["end"], w["start"] + 0.05)
             w["start"], w["end"] = max(0.0, w["start"]), max(0.05, w["end"])
         L["start"], L["end"] = W[0]["start"], W[-1]["end"]
         L["score"] = sum(w["score"] for w in W) / len(W)
+    return lines
+
+
+def row_last_ends(lines, work, off, thr=-14.0, gapmin=0.1, pad=0.1, minlen=0.15):
+    """The last word of a row ends where the voice stops (a quiet stretch of >= 0.1 s, 14 dB under the loud
+    singing, + 0.1 s), never later than it is now: as the team ends them by hand (DEAN LEWIS - HURTLESS
+    "cold" 0.49 s, not 1.04 s; "hurtless" 0.83 s, not 1.5 s). Only very quiet counts as stopped, so soft
+    singing (keshi - MISS ME) is not cut short; a row sung straight into the next keeps running into it."""
+    import wave
+    import numpy as np
+    vf = work / "vocals16k.wav"
+    if not vf.exists():
+        return lines
+    with wave.open(str(vf)) as w_:
+        sr = w_.getframerate()
+        x = np.frombuffer(w_.readframes(w_.getnframes()), dtype=np.int16).astype(np.float32)
+    hop = sr // 50
+    n = len(x) // hop
+    if not n:
+        return lines
+    E = np.sqrt((x[:n * hop].reshape(n, hop) ** 2).mean(1))
+    q = 20 * np.log10(E / (np.percentile(E, 95) + 1e-9) + 1e-6) < thr
+    cut = 0
+    for L in lines:
+        if not L.get("words"):
+            continue
+        w = L["words"][-1]
+        s, en = w["start"], w["end"]
+        f = int((s + minlen - off) * 50)
+        stop = None
+        while 0 <= f < min(n, int((en - off) * 50)):
+            if q[f]:
+                g = f
+                while g < n and q[g]:
+                    g += 1
+                if (g - f) / 50 >= gapmin:
+                    stop = f
+                    break
+                f = g
+            else:
+                f += 1
+        if stop is not None:
+            ne = max(stop / 50 + off + pad, s + minlen)
+            if ne < en - 0.02:
+                w["end"] = ne
+                L["end"] = ne
+                cut += 1
+    if cut:
+        print(f"  {cut} row end(s) where the voice stops")
     return lines
 
 
@@ -4200,9 +4251,9 @@ BREAK = 8.0    # a pause longer than this (instrumental part) clears the screen
 DOTS_PAUSE = 15.0   # countdown dots only before the first line and after a pause this long
 DOTS_PHON_LIFT = 0.40  # with pinyin / romaji the dots go this much (x font size) higher: at 0.18 they touched the
 #                         tone marks (王谦，陈华 - YOU ARE: the dots sat on "wàng"), Dec 2026
-# seconds each word's wipe starts before its sound. None any more (Dec 18 2026): the team moves the lyrics
-# earlier themselves in SAYATOO, and the app's 0.1 s did not match theirs. RACE_LEAD=0.1 (or any value) adds one.
-TEAM_LEAD = float(os.environ.get("RACE_LEAD", "0"))
+# seconds each word's wipe starts before its sound: 0.05 s, as in the team's own fixed DEAN LEWIS - HURTLESS
+# .kas (median 0.05 s, 95% of 409 words within 0.1 s); 0.1 s was too early (Dec 18 2026). RACE_LEAD changes it.
+TEAM_LEAD = float(os.environ.get("RACE_LEAD", "0.05"))
 
 
 def line_voices(L, work, thr=None):
@@ -7539,6 +7590,52 @@ def pick_remake_video(a, video, work, first_card, force_mv=False):
     return clean, work
 
 
+def other_video_timeline(L, kas_path, video, run):
+    """The .kas of a song whose video file changed since its first run (the team cut the MV at the start / end):
+    the new video's place in the old one is found by their sound. A .kas still on the old video's timeline
+    (its rows at the times of the first run's .kas) is moved onto the new one; a .kas already fixed on the new
+    video (in SAYATOO) is used as it is. Lines before the new video's start are dropped."""
+    old_src = Path(run["video"]) if run.get("video") and Path(run["video"]).exists() \
+        and Path(run["video"]).resolve() != Path(video).resolve() else Path(run["work"]) / "audio.wav"
+    if not old_src.exists():
+        return L
+    at = clean_cut(old_src, video)                  # the new video starts this far into the old one
+    if at is None:
+        print("  (couldn't match this video to the earlier one by sound: the .kas times are used as they are)")
+        return L
+    delta = round(run["trim"] - at, 2)              # a time of the first run's .kas, on the new video
+    if abs(delta) < 0.1:
+        return L
+    old_kas = None
+    od = Path(run.get("outdir") or "")
+    for c in ([od / f"{run.get('name')}.kas"] if run.get("name") else []) + sorted(od.glob("*.kas")) if od.is_dir() else []:
+        if c.exists() and c.resolve() != kas_path.resolve():
+            old_kas = c
+            break
+    on_old = None
+    if old_kas is not None:
+        norm = lambda t: re.sub(r"\W+", "", t).lower()
+        old_t = {}
+        for l in kas_to_lines(old_kas):
+            old_t.setdefault(norm(l["text"]), []).append(l["start"])
+        d0, d1 = 0, 0
+        for l in L:
+            for t in old_t.get(norm(l["text"]), []):
+                d0 += abs(l["start"] - t) < 1.0
+                d1 += abs(l["start"] - (t + delta)) < 1.0
+        on_old = d0 > d1 if d0 + d1 else None
+    elif Path(kas_path).stat().st_mtime < Path(video).stat().st_mtime:
+        on_old = True                               # the .kas is older than the cut video
+    if not on_old:
+        print(f"  The video was cut since the first run (it starts {at:.2f} s into the old one); "
+              f"your .kas already fits it")
+        return L
+    L = [l for l in shift_lines(L, delta) if l["words"] and l["words"][0]["start"] >= 0]
+    print(f"  ✂ The video was cut since the first run (it starts {at:.2f} s into the old one): "
+          f"the .kas lines moved {delta:+.2f} s onto it")
+    return L
+
+
 def render_from_kas(a, video, kas_path, t0):
     """Make the video again from a .kas the team edited: the .kas timing is used exactly, with the same
     look as the first time (opening card, logo, colours — remembered in '... karaoke project.json')."""
@@ -7590,6 +7687,7 @@ def render_from_kas(a, video, kas_path, t0):
         s_ = re.sub(r"\s+(karaoke|edited)\b.*$", "", s_, flags=re.I)
         parts = [p.strip().upper() for p in re.split(r"\s+[-–]\s+", s_) if p.strip()]
         return " - ".join(parts[:2]) if len(parts) >= 2 else ""
+    other_run = None
     if not any(r_.get("composer") or r_.get("lyricist") or r_.get("maker") for r_ in found):
         keys = {k_ for k_ in (_song_key(kas_path.stem), _song_key(Path(video).stem), _song_key(getattr(a, "name", "")))
                 if k_}
@@ -7600,9 +7698,13 @@ def render_from_kas(a, video, kas_path, t0):
             except Exception:
                 continue
             if keys & {_song_key(r_.get("name", "")), _song_key(Path(r_.get("video", "x")).stem)}:
-                cands.append((rj.stat().st_mtime, r_))
-        for _, r_ in sorted(cands, key=lambda x: -x[0])[:1]:
-            r_ = {k_: v_ for k_, v_ in r_.items() if k_ not in ("outdir", "video")}
+                cands.append((rj.stat().st_mtime, r_, rj.parent))
+        for _, r_, wd_ in sorted(cands, key=lambda x: -x[0])[:1]:
+            # the start cut belongs to that other video, never to this one (FEBRY PUTRI - GURATAN TANGAN: the
+            # MV cut at both ends by the team, the old 3.06 s cut done again -> every line 3 s off)
+            other_run = {"trim": float(r_.get("trim_start") or 0.0), "outdir": r_.get("outdir") or "",
+                         "video": r_.get("video") or "", "name": r_.get("name") or "", "work": wd_}
+            r_ = {k_: v_ for k_, v_ in r_.items() if k_ not in ("outdir", "video", "trim_start")}
             print(f"  Opening card from the earlier run of {r_.get('name', 'this song')}")
             found.append(r_)
     # every setting from the first source that has it filled in (an empty composer never wins), and never
@@ -7630,6 +7732,11 @@ def render_from_kas(a, video, kas_path, t0):
     L = kas_to_lines(kas_path)
     if not L:
         sys.exit("✖ No lyric rows with words found in this .kas file.")
+    if other_run:
+        try:
+            L = other_video_timeline(L, kas_path, video, other_run)
+        except Exception as ex:
+            print(f"  (timeline check against the earlier video skipped: {ex})")
     if not getattr(a, "name", ""):
         # never the .kas file name ("edited"): the usual Singer - Song - Language from the video etc.
         a.name = delivery_name(video, kas_path, [l["text"] for l in L])
@@ -8144,8 +8251,13 @@ def main():
                 print(f"  Long lines / capital letters: {len(raw) - n0} extra line break(s) made")
         except Exception as ex:
             print(f"  (line-length check skipped: {ex})")
-    # each word starts TEAM_LEAD before the AI hears it (none by default since Dec 18 2026)
+    # each word starts TEAM_LEAD (0.05 s) before the AI hears it
     L = finish_timing(raw, a.offset - TEAM_LEAD)
+    if os.environ.get("RACE_ROW_ENDS", "1") == "1":
+        try:                                      # a row's last word ends with the voice (the team's .kas)
+            L = row_last_ends(L, work, a.offset - TEAM_LEAD)
+        except Exception as ex:
+            print(f"  (row-end check skipped: {ex})")
     # OFF: on soft songs (keshi - MISS ME orchestral) quiet singing counted as silence and 49 words ended
     # 0.4-1.2 s too early, so the wipe ran ahead of the singing; word starts never depended on it
     if os.environ.get("RACE_VEND", "0") == "1":
