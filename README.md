@@ -207,6 +207,17 @@ The real Project Race and the standalone PolyKara on the PolyKara PC are not cha
   `polykara.toml` are already here). The installer downloads it from the release **engine**. On the PolyKara PC
   `engine\editor\models` can point at `G:\PolyKara\models` (a junction). The engine and the AI models are kept out of git.
 
+### Benchmark dashboard
+
+`bench\dashboard\serve.py` shows the listening-model results (`bench\results-*.jsonl`, one file per run) as a web page
+for any browser on the same network. To keep it running after restarts (as administrator):
+
+```
+powershell -ExecutionPolicy Bypass -File bench\dashboard\install-server.ps1            # port 8088; -Remove takes it away
+```
+
+It prints the addresses to open, such as `http://192.168.1.20:8088/`.
+
 ### Publishing the editor engine
 
 Build `polykara-cli.exe` on the PolyKara PC, then put it on the release **engine** (made once), replacing the old one:

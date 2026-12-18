@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KaraHub Model Benchmark</title>
+<style>
+  /* Layout: one column of cards; tiles in a wrapping row; wide table scrolls in its own box. */
+  :root {
+    --bg: #f5f6f8; --panel: #ffffff; --fg: #1c2230; --muted: #5d6677; --line: #dde1e8;
+    --ok: #1f8a4c; --bad: #c2372d; --target: #6b7280;
+    --m0: #3867d6; --m1: #e08a1e; --m2: #8a4fc8;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12151b; --panel: #1b2029; --fg: #e7eaf0; --muted: #9aa3b4; --line: #2c3340;
+            --ok: #4cc47f; --bad: #ef6b60; --target: #9aa3b4; --m0: #6f95f0; --m1: #f0a54a; --m2: #b385ec; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 20px; }
+  h1 { font-size: 26px; margin: 0; font-weight: 650; text-wrap: balance; }
+  h2 { font-size: 17px; margin: 0; font-weight: 600; }
+  .lede { margin: 6px 0 0; max-width: 70ch; }
+  .sub, .note { color: var(--muted); font-size: 13px; margin: 4px 0 0; max-width: 90ch; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  select { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .model { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+  .best { margin-left: auto; font-size: 12px; color: var(--ok); border: 1px solid currentColor; border-radius: 999px; padding: 0 8px; font-weight: 500; }
+  .label { color: var(--muted); font-size: 12px; letter-spacing: .02em; margin-top: 6px; }
+  .big { font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .facts { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 6px; }
+  .facts b { color: var(--fg); font-weight: 600; }
+  .up { color: var(--ok); } .down { color: var(--bad); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .chart { position: relative; margin-top: 10px; }
+  .chart svg { display: block; width: 100%; }
+  .chart text { fill: var(--muted); font-size: 12px; }
+  .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.15); white-space: nowrap; }
+  .tablewrap { overflow-x: auto; margin-top: 10px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 14px; }
+  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; vertical-align: bottom; }
+  th:nth-child(-n+3), td:nth-child(-n+3) { text-align: left; }
+  td.hit { color: var(--ok); font-weight: 600; } td.low { color: var(--bad); }
+  details summary { cursor: pointer; font-weight: 600; }
+  details li { color: var(--muted); max-width: 90ch; }
+  .err { color: var(--bad); }
+  :focus-visible { outline: 2px solid var(--m0); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>KaraHub Model Benchmark</h1>
+    <p class="lede" id="lede">Loading results…</p>
+    <p class="sub">Team songs timed by race.py on this PC with each Whisper listening model, scored against the team's hand-timed .kas.
+      A line is right when it starts within 0.3 s of the team's line. Target: 95%. The page reloads the results every minute.</p>
+  </header>
+
+  <div class="bar">
+    <label>Run: <select id="run"></select></label>
+    <span class="sub" id="updated"></span>
+  </div>
+
+  <section class="tiles" id="tiles" aria-label="Results per model"></section>
+  <p class="note">Seconds per song leave out a song that took over 3 minutes (the first song of a run also downloads the model).</p>
+
+  <section class="card">
+    <h2>Lines within 0.3 s, by language</h2>
+    <div class="legend" id="legend"></div>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <section class="card">
+    <h2>Every song, every run</h2>
+    <p class="note">Lines within 0.3 s. Green: at or above 95%. Red: below 80%.</p>
+    <div class="tablewrap"><table id="songs"></table></div>
+  </section>
+
+  <details class="card">
+    <summary>How the songs are scored</summary>
+    <ul>
+      <li>Each song runs through race.py with the lyrics from the team's .kas, so the test measures the timing, not the words.</li>
+      <li>race.py cuts the start of some videos; that cut is added back before scoring.</li>
+      <li>Traditional and Simplified Chinese characters count as the same.</li>
+      <li>Scripts and the full write-up: bench/ and bench/RESULTS.md in the KaraHub repo. Each results-*.jsonl file there is one run.</li>
+    </ul>
+  </details>
+</main>
+
+<script>
+const MODELS = ['medium', 'turbo', 'large-v3'];
+const COLORS = ['var(--m0)', 'var(--m1)', 'var(--m2)'];
+const LANGS = {en: 'English', ja: 'Japanese', ko: 'Korean', ms: 'Malay', zh: 'Mandarin', yue: 'Cantonese', nan: 'Hokkien'};
+const SONGS = {'en-1': 'BTS - SWIM', 'en-2': 'THE LUMINEERS - CLEOPATRA', 'ja-1': 'YOASOBI - BABY', 'ja-2': 'TWS - SODA SODA',
+  'ko-1': 'AESPA - CAMOUFLAGE', 'ko-2': 'BIGBANG - BIIIG', 'ms-1': 'ERNIE ZAKRI - SUASANA RAYA', 'ms-2': 'HARRA - JURUS ITU', 'nan-1': 'MANGO JUMP'};
+const TARGET = 95;
+let RUNS = [], pick = null;
+
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === 'class' ? (e.className = v) : k === 'style' ? (e.style.cssText = v) : e.setAttribute(k, v);
+  for (const c of kids) e.append(c);
+  return e;
+};
+const svgEl = (tag, attrs = {}) => {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+};
+const pct = (a, b) => (b ? Math.round(1000 * a / b) / 10 : null);
+const f1 = (v) => (v == null ? '—' : v.toFixed(1));
+const lang = (id) => id.split('-')[0];
+
+function summary(rows, model) {
+  const rs = rows.filter((r) => r.model === model);
+  if (!rs.length) return null;
+  const s = (k) => rs.reduce((a, r) => a + (r.score[k] || 0), 0);
+  const timed = rs.filter((r) => r.secs < 180);
+  return {songs: rs.length, lines: pct(s('line_ok'), s('lines')), lines5: pct(s('line_ok5'), s('lines')),
+    kept: pct(s('words_kept'), s('words')),
+    secs: timed.length ? Math.round(timed.reduce((a, r) => a + r.secs, 0) / timed.length) : null};
+}
+
+function render() {
+  const i = RUNS.findIndex((r) => r.name === pick);
+  const run = RUNS[i], prev = i > 0 ? RUNS[i - 1] : null;
+  if (!run) return;
+  const sums = MODELS.map((m) => summary(run.rows, m));
+  const best = sums.map((s, k) => [s ? s.lines : -1, k]).sort((a, b) => b[0] - a[0])[0];
+
+  const lede = document.getElementById('lede');
+  if (best[0] < 0) lede.textContent = 'No finished songs in this run yet.';
+  else lede.textContent = `${MODELS[best[1]]} times the most lines right in ${run.name}: ${f1(best[0])}% of lines start within 0.3 s of the team's timing (target ${TARGET}%).`;
+
+  const tiles = document.getElementById('tiles');
+  tiles.replaceChildren();
+  MODELS.forEach((m, k) => {
+    const s = sums[k];
+    const p = prev ? summary(prev.rows, m) : null;
+    const card = el('div', {class: 'card'});
+    const head = el('div', {class: 'model'}, el('span', {class: 'dot', style: `background:${COLORS[k]}`}), m);
+    if (k === best[1] && best[0] >= 0) head.append(el('span', {class: 'best'}, 'Best'));
+    card.append(head, el('div', {class: 'label'}, 'Lines within 0.3 s'),
+      el('div', {class: 'big'}, s ? f1(s.lines) + '%' : '—'));
+    const facts = el('div', {class: 'facts'});
+    if (s && p && p.lines != null) {
+      const d = Math.round(10 * (s.lines - p.lines)) / 10;
+      facts.append(el('span', {}, 'vs ' + prev.name + ': ', el('b', {class: d > 0 ? 'up' : d < 0 ? 'down' : ''}, (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d).toFixed(1)), ' pts'));
+    }
+    if (s) facts.append(el('span', {}, 'within 0.5 s: ', el('b', {}, f1(s.lines5) + '%')),
+      el('span', {}, el('b', {}, s.secs == null ? '—' : s.secs + ' s'), ' / song'),
+      el('span', {}, el('b', {}, String(s.songs)), ' songs'));
+    card.append(facts);
+    tiles.append(card);
+  });
+
+  drawChart(run.rows);
+  drawTable();
+}
+
+function drawChart(rows) {
+  const box = document.getElementById('chart');
+  box.replaceChildren();
+  const langs = Object.keys(LANGS);
+  const W = Math.max(300, box.clientWidth), labelW = 86, right = 40, top = 6, bottom = 26, barH = 12, gap = 2, groupH = 3 * (barH + gap) + 12;
+  const H = top + langs.length * groupH + bottom;
+  const x = (v) => labelW + (W - labelW - right) * v / 100;
+  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Share of lines within 0.3 seconds by language and model'});
+  for (const v of [0, 25, 50, 75, 100]) {
+    svg.append(svgEl('line', {x1: x(v), x2: x(v), y1: top, y2: H - bottom, stroke: 'var(--line)'}));
+    const t = svgEl('text', {x: x(v), y: H - 8, 'text-anchor': 'middle'}); t.textContent = v + '%'; svg.append(t);
+  }
+  const tip = el('div', {class: 'tip'}); tip.hidden = true;
+  langs.forEach((lg, gi) => {
+    const y0 = top + gi * groupH;
+    const t = svgEl('text', {x: 0, y: y0 + 1.5 * (barH + gap) + 4, 'dominant-baseline': 'middle'}); t.textContent = LANGS[lg]; svg.append(t);
+    MODELS.forEach((m, k) => {
+      const rs = rows.filter((r) => r.model === m && lang(r.id) === lg);
+      if (!rs.length) return;
+      const v = pct(rs.reduce((a, r) => a + r.score.line_ok, 0), rs.reduce((a, r) => a + r.score.lines, 0));
+      const y = y0 + k * (barH + gap);
+      const rect = svgEl('rect', {x: x(0), y, width: Math.max(0, x(v) - x(0)), height: barH, rx: 2, fill: COLORS[k]});
+      rect.addEventListener('pointermove', (ev) => {
+        const b = box.getBoundingClientRect();
+        tip.textContent = `${LANGS[lg]} · ${m}: ${f1(v)}%`;
+        tip.hidden = false;
+        tip.style.left = Math.min(ev.clientX - b.left + 12, W - 190) + 'px';
+        tip.style.top = (ev.clientY - b.top - 32) + 'px';
+      });
+      rect.addEventListener('pointerleave', () => { tip.hidden = true; });
+      svg.append(rect);
+      const lbl = svgEl('text', {x: x(v) + 4, y: y + barH / 2 + 1, 'dominant-baseline': 'middle'}); lbl.textContent = Math.round(v); svg.append(lbl);
+    });
+  });
+  svg.append(svgEl('line', {x1: x(TARGET), x2: x(TARGET), y1: top, y2: H - bottom, stroke: 'var(--target)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3'}));
+  box.append(svg, tip);
+}
+
+function drawTable() {
+  const t = document.getElementById('songs');
+  t.replaceChildren();
+  const head = el('tr', {}, el('th', {}, 'ID'), el('th', {}, 'Song'), el('th', {}, 'Language'));
+  const cols = [];
+  for (const m of MODELS) RUNS.forEach((r, ri) => { cols.push([m, ri]); head.append(el('th', {}, m, el('br'), r.name)); });
+  t.append(el('thead', {}, head));
+  const ids = [...new Set(RUNS.flatMap((r) => r.rows.map((x) => x.id)))];
+  const order = Object.keys(LANGS);
+  ids.sort((a, b) => order.indexOf(lang(a)) - order.indexOf(lang(b)) || a.localeCompare(b, undefined, {numeric: true}));
+  const body = el('tbody');
+  for (const id of ids) {
+    const n = id.split('-')[1];
+    const tr = el('tr', {}, el('td', {}, id), el('td', {}, SONGS[id] || `${LANGS[lang(id)] || lang(id)} song ${n}`), el('td', {}, LANGS[lang(id)] || lang(id)));
+    for (const [m, ri] of cols) {
+      const r = RUNS[ri].rows.find((x) => x.model === m && x.id === id);
+      const v = r ? pct(r.score.line_ok, r.score.lines) : null;
+      tr.append(el('td', {class: v == null ? '' : v >= TARGET ? 'hit' : v < 80 ? 'low' : ''}, f1(v)));
+    }
+    body.append(tr);
+  }
+  t.append(body);
+}
+
+async function load() {
+  try {
+    const res = await fetch('results.json', {cache: 'no-store'});
+    if (!res.ok) throw new Error('the server answered ' + res.status);
+    RUNS = (await res.json()).filter((r) => r.rows.length);
+    const sel = document.getElementById('run');
+    const keep = pick;
+    sel.replaceChildren(...RUNS.map((r) => new Option(r.name, r.name)));
+    pick = RUNS.some((r) => r.name === keep) ? keep : (RUNS.length ? RUNS[RUNS.length - 1].name : null);
+    sel.value = pick || '';
+    document.getElementById('updated').textContent = 'Results read ' + new Date().toLocaleTimeString();
+    if (!RUNS.length) document.getElementById('lede').textContent = 'No results yet. Run bench\\bench.ps1 first.';
+    render();
+  } catch (e) {
+    document.getElementById('lede').innerHTML = '';
+    document.getElementById('lede').append(el('span', {class: 'err'}, 'Could not read the results: ' + e.message + '. Is serve.py still running?'));
+  }
+}
+
+document.getElementById('legend').append(...MODELS.map((m, k) => el('span', {}, el('span', {class: 'dot', style: `background:${COLORS[k]}`}), m)),
+  el('span', {}, '┆ dashed line: 95% target'));
+document.getElementById('run').addEventListener('change', (e) => { pick = e.target.value; render(); });
+let rw; addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(render, 150); });
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>
