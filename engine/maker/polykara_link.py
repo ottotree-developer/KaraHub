@@ -20,6 +20,9 @@ HERE = Path(__file__).resolve().parent
 CFG_FILE = HERE / "polykara_link.json"
 LINKS = HERE / "work" / "polykara_links.json"
 NOWIN = 0x08000000 if os.name == "nt" else 0
+SONGS_HEAD = ("id,url,title,artist,lyricist,composer,producer,template,language,subtitle_langs,lyrics_file,"
+              "word_timing_file,logo_file,prompt_ms,align_model,lyric_sources,lyric_pages,voice,blur_lyrics,"
+              "instrumental_file,colors,lyrics_mode,text_remove,recognizer")
 
 # Project Race language names -> PolyKara language codes
 LANG = {"英语": "en", "华语": "zh", "中文": "zh", "国语": "zh", "粤语": "yue", "福建": "nan", "闽南语": "nan",
@@ -64,6 +67,9 @@ def _add_song(pk, sid, video, kas):
     """The song's row in PolyKara's songs.csv (the video the editor plays), added once; a row already there
     gets the new video when it changed (a start cut off: the editor then plays the shorter video)."""
     path = pk / "songs.csv"
+    if not path.exists() and (pk / "polykara-cli.exe").exists():
+        # a fresh install has no song list yet: the editor's own columns
+        path.write_text(SONGS_HEAD + "\n", encoding="utf-8")
     text = path.read_text(encoding="utf-8-sig") if path.exists() else ""
     rows = list(csv.reader(io.StringIO(text)))
     if not rows:
