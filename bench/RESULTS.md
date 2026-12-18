@@ -84,12 +84,46 @@ The larger models vary from run to run: `ja-2` went from 32 % to 78-79 % for `tu
   them in Simplified: a quarter of those songs' words differ from the team's .kas. Not changed — say which the
   team wants.
 
+## All 35 team songs (5 per language), and what was fixed (2026-12-18, evening)
+
+Every song of the team's references (`results-2026-12-18-35songs.jsonl` = the baseline), `medium`, lines within
+0.3 s. `bench\diag.py` lists each team line against race.py's; most misses were a repeated chorus timed 1-10 s
+off as a block.
+
+| language | baseline | now (`48a43fc`) | songs still under 90 % |
+|---|---|---|---|
+| en | 92.3 % | **96.2 %** | — |
+| yue | 93.3 % | **98.3 %** | — |
+| zh | 89.4 % | **95.3 %** | — |
+| nan | 92.7 % | **93.0 %** | — |
+| ms | 92.6 % | **92.6 %** | ms-1 (78.8) |
+| ja | 84.9 % | 87.7 % | ja-2 (76.2), ja-3 (68.8) |
+| ko | 77.8 % | 81.2 % | ko-1 (89.8), ko-2 (83.0), ko-3 (84.8), ko-4 (77.6), ko-5 (71.9) |
+| **all** | **88.3 %** | **91.4 %** | |
+
+Fixed:
+- `b33d581` A Chinese song with a few Japanese words (麗英 - 蝴蝶与花园: 爱されたい) was read entirely the
+  Japanese way: 83 characters went missing from the .kas and rows drifted (yue-5 79.1 → 96.7 %).
+- `f96b600` Repeated choruses: a row the listening AI heard in one copy gets an anchor in the other copies where
+  the same music comes again (log-mel match of the vocals), and the listening AI's own alignment (stable-ts) is a
+  second opinion where it disagrees with the timing AI on a row whose other copy both agree on. Not for Malay
+  (the listening AI's Malay is too unsure).
+- `48a43fc` Rows of one repeated sound ("La la la", "big big big") are no longer listening anchors: they tied
+  the La-la rows of zh-5 to la-las 12-24 s later (zh-5 61.5 → 90.8 %).
+
+Tried and not kept: snapping row starts to the voice onset (worse in every setting); Whisper `large-v3` as the
+listening AI (ko 79.3, ja 85.6 — worse than `medium`); limiting how far a heard word may be matched (no change);
+switching the repair steps off one by one (only the listening anchors matter much: without them ko 63 %).
+
 ## Left to look at
 
-- `ja-2` (TWS - SODA SODA) stays at 76-79 % for every model in the second run (the first run's 32 % for the
-  larger models did not come back): the weakest song with `ko-2`.
-- Korean `ko-2` (BIGBANG - BIIIG, 62-81 %) and Hokkien `nan-2` (87-95 %) are the other weak songs.
-- Still short of the 95 % target: about 92 % of lines with `medium`; Korean and Japanese hold it back.
+- **Korean** is the weakest: the timing AI (MMS, romanised) barely recognises K-pop vocals (its word scores are
+  ~0 even on correctly placed rows), so Korean leans on the listening AI. A Korean speech model for the timing
+  is the next thing to try.
+- `ja-2` (TWS - SODA SODA): the plain matching loses the last 8 rows by 3-6 s and the listening AI's times there
+  are 1-2 s late too. `ja-3` (aespa - KISS N TELL): still some chorus rows off.
+- `ms-1` (ERNIE ZAKRI & SYAMEL): rows a steady +0.3-0.4 s late (the singer's soft starts).
+- The 35 songs are mostly pop and ballads; other genres have no team references yet.
 
 ## Run it again
 
