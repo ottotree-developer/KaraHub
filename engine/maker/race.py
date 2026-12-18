@@ -5582,6 +5582,83 @@ def erase_box(video, work, sub_file, W, H, bars, cw, ch, asked=False):
     return box
 
 
+def detect_logos(video, W, H, bars=None, n=24, sw=480, cell=8):
+    """Logos burned into the music video (a TV channel's, a label's: AKADEMI FANTASIA top left in HAZAMA AF9):
+    places that look the same in (nearly) every moment of the song, with sharp edges, while the picture
+    moves. Our own department logo is put on afterwards, so it is never one of these. Boxes (x, y, w, h)
+    in video pixels; [] for a still / slow video or with RACE_BLUR_LOGOS=0. (the team asked, Dec 2026)"""
+    import numpy as np
+    if os.environ.get("RACE_BLUR_LOGOS", "1") != "1":
+        return []
+    bw, bh, bx, by = bars if bars else (W, H, 0, 0)
+    dur = float(subprocess.run([FFPROBE, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                str(video)], env=ENV, capture_output=True, text=True).stdout.strip())
+    sh = max(2, int(round(sw * bh / bw / 2)) * 2)
+    fr = []
+    for k in range(n):
+        t = dur * (0.08 + 0.84 * k / (n - 1))
+        r = subprocess.run([FFMPEG, "-v", "error", "-ss", f"{t:.2f}", "-i", str(video), "-frames:v", "1", "-vf",
+                            f"crop={bw}:{bh}:{bx}:{by},scale={sw}:{sh},format=gray", "-f", "rawvideo", "-"],
+                           env=ENV, capture_output=True)
+        if len(r.stdout) == sw * sh:
+            fr.append(np.frombuffer(r.stdout, np.uint8).reshape(sh, sw))
+    if len(fr) < 12:
+        return []
+    F = np.stack(fr).astype(np.float32)
+    std = F.std(axis=0)
+    if np.median(std) < 15:
+        return []                                       # a still picture / lyric video: everything is "static"
+    g = np.maximum(np.abs(np.diff(F, axis=2, prepend=F[:, :, :1])), np.abs(np.diff(F, axis=1, prepend=F[:, :1, :])))
+    stat = ((g > 25).mean(axis=0) >= 0.7) & (std < 25)  # an edge in 70 % of the moments, hardly changing
+    gh, gw = sh // cell, sw // cell
+    on = stat[:gh * cell, :gw * cell].reshape(gh, cell, gw, cell).mean(axis=(1, 3)) >= 0.06
+    seen = np.zeros_like(on)
+    kx, ky = bw / sw, bh / sh
+    boxes = []
+    for y in range(gh):
+        for x in range(gw):
+            if not on[y, x] or seen[y, x]:
+                continue
+            st, pts = [(y, x)], []
+            seen[y, x] = True
+            while st:
+                a_, b_ = st.pop()
+                pts.append((a_, b_))
+                for p_ in range(a_ - 1, a_ + 2):
+                    for q_ in range(b_ - 1, b_ + 2):
+                        if 0 <= p_ < gh and 0 <= q_ < gw and on[p_, q_] and not seen[p_, q_]:
+                            seen[p_, q_] = True
+                            st.append((p_, q_))
+            ys, xs = [p_[0] for p_ in pts], [p_[1] for p_ in pts]
+            cx0, cy0, cw_, ch_ = min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
+            if len(pts) < 4 or cw_ < 3 or ch_ < 3:
+                continue                                # a speck or the line of a picture edge
+            if cw_ > gw * 0.4 or ch_ > gh * 0.3 or cw_ * ch_ > gw * gh * 0.08:
+                continue                                # too big for a logo: part of a still scene
+            mx, my = (cx0 + cw_ / 2) / gw, (cy0 + ch_ / 2) / gh
+            if 0.3 < mx < 0.7 and 0.3 < my < 0.7:
+                continue                                # logos sit at the edges / corners, not in the middle
+            pad = 6
+            x0 = max(0, int(cx0 * cell * kx) - pad + bx)
+            y0 = max(0, int(cy0 * cell * ky) - pad + by)
+            x1 = min(bx + bw, int((cx0 + cw_) * cell * kx) + pad + bx)
+            y1 = min(by + bh, int((cy0 + ch_) * cell * ky) + pad + by)
+            boxes.append((x0 // 2 * 2, y0 // 2 * 2, (x1 - x0) // 2 * 2, (y1 - y0) // 2 * 2))
+    return boxes
+
+
+def logo_blur_filter(boxes, H, tag="lb"):
+    """Blur (not darken) each box: the music video's own logos."""
+    f = ""
+    for i, (x, y, w, h) in enumerate(boxes):
+        i = f"{tag}{i}"
+        r = max(2, min(max(8, H // 50), h // 2 - 1, w // 2 - 1))
+        cr = max(1, min(r, h // 4 - 1, w // 4 - 1))
+        f += (f"split[{i}a][{i}b];[{i}b]crop={w}:{h}:{x}:{y},boxblur=luma_radius={r}:luma_power=3:"
+              f"chroma_radius={cr}:chroma_power=3[{i}c];[{i}a][{i}c]overlay={x}:{y},")
+    return f
+
+
 def detect_bars(video, W, H):
     """The picture inside black bars burned into the video (letterbox / pillarbox): (w, h, x, y), or None.
     Each row / column is judged over 12 moments of the song: a black bar stays mostly black in EVERY
@@ -5599,6 +5676,8 @@ def detect_bars(video, W, H):
 
 def detect_bars_rows(video, W, H, n=12, sw=320):
     import numpy as np
+    detect_bars_rows.blur_strip = None                            # (y, h) in video pixels, see below
+    detect_bars_rows.text_band = False
     dur = float(subprocess.run([FFPROBE, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                 str(video)], env=ENV, capture_output=True, text=True).stdout.strip())
     sh = max(2, int(round(sw * H / W / 2)) * 2)
@@ -5624,6 +5703,36 @@ def detect_bars_rows(video, W, H, n=12, sw=320):
         return k
     top, bot = run_from(rows), run_from(rows[::-1])
     lef, rig = run_from(cols), run_from(cols[::-1])
+    # a black band at the top / bottom with words of the TV channel on it (HAZAMA AF9 - CINTA TERAGUNG: a
+    # facebook address above, a ringtone advert below, white on black, half lit): it ends at a row that is
+    # black in every moment, and between that row and the edge every row is mostly black ground. The words
+    # band is cut off too and the blurred fill goes there (the team asked, Dec 2026)
+    if os.environ.get("RACE_TEXT_BARS", "1") == "1":
+        dark = np.median((~lit).mean(axis=2), axis=0)                  # per row: share of black, usually
+        def band_to(order):
+            k_best, lim = 0, int(sh * 0.25)
+            for j, i in enumerate(order[:lim]):
+                if dark[i] < 0.4:
+                    break                                              # picture: the band can't go past it
+                if rows[i] < 0.2:
+                    k_best = j + 1                                     # a black dividing row: band to here
+            return k_best
+        idx = np.arange(sh)
+        t2, b2 = max(top, band_to(idx)), max(bot, band_to(idx[::-1]))
+        if (t2, b2) != (top, bot) and t2 + b2 <= sh * 0.35:
+            print("  Black bars with words on them: cut off too")
+            detect_bars_rows.text_band = True
+            if b2 > bot:
+                # the band's first line of words often sits half on the picture ("Muat turun Lagu ..." above
+                # the bar): a strip one line of words high just above the cut is blurred (the team's choice)
+                lines_ = [i for i in range(sh - b2, sh) if rows[i] >= 0.2 and (i == sh - b2 or rows[i - 1] < 0.2)]
+                pitch = int(np.median(np.diff(lines_))) if len(lines_) >= 2 else 0
+                if 0 < pitch <= sh * 0.08:
+                    ky_ = H / sh
+                    y1_ = int((sh - b2) * ky_) + 2
+                    hh_ = int(pitch * ky_) + 4
+                    detect_bars_rows.blur_strip = (max(0, y1_ - hh_) // 2 * 2, hh_ // 2 * 2)
+            top, bot = t2, b2
     if top + bot >= sh * 0.7 or lef + rig >= sw * 0.7:
         return None                                               # (nearly) all dark: leave it alone
     # only real bars (at least 2 % of the height / width), back in video pixels, a hair inside the picture
@@ -5767,6 +5876,21 @@ def render(video, work, audio_mode, inst, orig, out_path, inst_late=0.0, orig_la
     pw, ph = W, H
     if bars:
         pw, ph = bars[0], bars[1]
+        strip = getattr(detect_bars_rows, "blur_strip", None)
+        if strip and bars[3] < strip[0] < bars[3] + bars[1]:
+            pre += logo_blur_filter([(bars[2], strip[0], bars[0], min(strip[1], bars[3] + bars[1] - strip[0]) // 2 * 2)],
+                                    H, tag="bs")
+            print(f"  The bar's words on the picture's lowest {strip[1]} px: blurred")
+    logos = []
+    if os.environ.get("RACE_NO_BARS") != "1":         # (the (无字幕) video has our own logo in it: never there)
+        try:
+            logos = detect_logos(video, W, H, bars)
+        except Exception as ex:
+            print(f"  (logo check skipped: {ex})")
+    if logos:
+        pre += logo_blur_filter(logos, H)
+        print(f"  The music video's own logo(s) blurred: " + ", ".join(f"{w}x{h} at ({x},{y})" for x, y, w, h in logos))
+    if bars:
         pre += f"crop={bars[0]}:{bars[1]}:{bars[2]}:{bars[3]},"
         print(f"  Black bars cut off: picture {bars[0]}x{bars[1]} of {W}x{H}")
     sharp = sharpen_filter(pw, ph, cw, ch)
@@ -7583,6 +7707,21 @@ def pick_remake_video(a, video, work, first_card, force_mv=False):
         if old != card_date():
             same = False
             print(f"  The card's month is {old}, now {card_date()}: the card is made again with this month")
+    # black bars with words on them / the MV's own logos (cut off / blurred since Dec 2026): a (无字幕) video
+    # made before has them in its picture for good -> made from the MV, so they are dealt with this time
+    if same and not force_mv and Path(video).resolve() != clean.resolve() \
+            and os.environ.get("RACE_TEXT_BARS", "1") == "1" and os.environ.get("RACE_NO_BARS") != "1":
+        try:
+            W_, H_ = probe_size(video)
+            b_ = detect_bars(video, W_, H_)
+            if getattr(detect_bars_rows, "text_band", False):
+                same = False
+                print("  The MV has black bars with words on them: made from the MV, so they are cut off")
+            elif detect_logos(video, W_, H_, b_):
+                same = False
+                print("  The MV has a logo of its own: made from the MV, so it is blurred")
+        except Exception:
+            pass
     use_clean = (same and not force_mv) or Path(video).resolve() == clean.resolve()
     if not use_clean:
         cut = clean_cut(video, clean)
