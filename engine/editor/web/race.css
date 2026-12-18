@@ -15,7 +15,7 @@ table.songs tr.qcdone td.qc { background: color-mix(in srgb, var(--timed) 18%, t
 #page-songs { padding: 6px 8px; gap: 6px; }
 #page-songs .toolbar { gap: 4px; }
 #page-songs .toolbar button, #page-songs .toolbar select, #page-songs .toolbar input[type=search] { min-height: 26px; padding: 2px 8px; font-size: 13px; }
-#page-songs .toolbar input[type=search] { width: 130px; }
+#page-songs .toolbar input[type=search] { width: 110px; }
 #page-songs .toolbar label { font-size: 13px; white-space: nowrap; }
 #page-songs table.songs th, #page-songs table.songs td { padding: 3px 8px; }
 #page-race .rc-box { padding: 6px 10px; }
@@ -24,7 +24,7 @@ table.songs tr.qcdone td.qc { background: color-mix(in srgb, var(--timed) 18%, t
 #page-race .rc-grid, #page-race .rc-card { gap: 4px 8px; }
 #page-race button, #page-race input[type=text] { min-height: 26px; padding: 2px 8px; }
 #page-race .rc-big { font-size: 14px; padding: 3px 14px; }
-#page-songs .toolbar select { max-width: 120px; }
+#page-songs .toolbar select { max-width: 108px; }
 #page-songs table.songs td { line-height: 1.3; }
 #page-songs table.songs input[type=checkbox] { margin: 0; vertical-align: middle; }
 /* the open form: files and the opening card side by side */

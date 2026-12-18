@@ -14,7 +14,7 @@
       "songs.details": "Details", "songs.remove": "Remove", "songs.runall": "▶ Run all steps",
       "songs.runall.title": "Every step for the ticked songs: languages, vocals, lyrics, word timing, on-screen text, the video and the KTV files",
       "songs.status.all": "All statuses", "songs.status.made": "Made (has video)", "songs.status.todo": "Still to make",
-      "songs.showlog": "Show log", "common.search": "Search",
+      "songs.showlog": "Log", "common.search": "Search",
       // Settings toolbar
       "settings.raw": "Edit the file", "settings.undo": "Undo changes", "settings.save": "Save",
       // Help toolbar
@@ -95,7 +95,7 @@
       "songs.details": "详情", "songs.remove": "移除", "songs.runall": "▶ 运行全部步骤",
       "songs.runall.title": "对勾选的歌曲运行每一步：语言、人声、歌词、逐字 timing、画面文字、视频和 KTV 文件",
       "songs.status.all": "全部状态", "songs.status.made": "已完成（有视频）", "songs.status.todo": "待制作",
-      "songs.showlog": "显示日志", "common.search": "搜索",
+      "songs.showlog": "日志", "common.search": "搜索",
       "settings.raw": "编辑文件", "settings.undo": "撤销更改", "settings.save": "保存",
       "help.setup": "安装工具", "help.check": "检查安装", "help.logout": "退出登录",
       "status.ready": "就绪", "status.stop": "停止",
