@@ -1902,7 +1902,13 @@ def heard_keys(work, lang):
 
 def align(lines, vocals, work, device, lang=None):
     global JAPANESE, ENGLISH
-    JAPANESE = any(KANA_RE.search(l) for l in lines)
+    kana_rows = sum(1 for l in lines if KANA_RE.search(l))
+    JAPANESE = kana_rows > 0
+    if lang == "zh" and kana_rows < 0.5 * len(lines):
+        # a Chinese song (Mandarin, Cantonese, Hokkien) with a few Japanese words (麗英 - 蝴蝶与花园: 爱されたい):
+        # its Chinese stays Chinese. Read the Japanese way, 83 characters went missing from the .kas
+        # (换头换尾 came out 换换) and the timing drifted; the kana alone are still read as kana
+        JAPANESE = False
     ENGLISH = (lang == "en")                      # English words matched by their sound (sung_spelling)
     if JAPANESE:
         print("  (Japanese lyrics detected — using Japanese readings)")
