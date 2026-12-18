@@ -7343,14 +7343,25 @@ def write_ktv_files(a, L, video, audio, inst, outdir, name):
     kas.write_text(build_kas(L, video, name, a.voice, media=media, media_dur=media_dur), encoding="utf-8")
     print(f"  Lyric colour: {a.voice} ({'blue' if a.voice == 'male' else 'red' if a.voice == 'female' else 'green'})")
     made = [kas]
+    made += write_ktv_mp3s(a, video, audio, inst, outdir, stem)
+    for p in made:
+        print(f"  {p.name}")
+    return made
+
+
+def write_ktv_mp3s(a, video, audio, inst, outdir, stem, again=False):
+    """<stem> - 1.mp3 (original singer) + - 2.mp3 (music only) from this video's sound, on the .kas timeline
+    (start / outro cut as the video). again: made new over the old ones (a video the team cut since)."""
+    made = []
     inst_src, orig_src, il, ol_ = choose_audio(a, video, audio, inst)
     for k, (kind, fmt) in KAS_AUDIO.items():
         src, late = (orig_src, ol_) if kind == "orig" else (inst_src, il)
         late += float(getattr(a, "trim_start", None) or 0.0)      # the same start as the shorter video
-        out = outdir / f"{stem} - {k}.mp3"
-        if out.exists():
-            print(f"  {out.name} is already there: kept as it is")
+        final = outdir / f"{stem} - {k}.mp3"
+        if final.exists() and not again:
+            print(f"  {final.name} is already there: kept as it is")
             continue
+        out = final.with_name(final.stem + " new.mp3") if again else final
         cmd = [FFMPEG, "-y", "-hide_banner", "-loglevel", "error"]
         if late > 0.005:
             cmd += ["-ss", f"{late:.4f}"]
@@ -7361,10 +7372,18 @@ def write_ktv_files(a, L, video, audio, inst, outdir, name):
         if getattr(a, "trim_end", None):
             cmd += ["-t", f"{a.trim_end:.2f}"]                     # same length as the video (outro cut off)
         cmd += ["-vn", "-c:a", "libmp3lame", *fmt, out]
-        run(cmd, f"Making {out.name}")
-        made.append(out)
-    for p in made:
-        print(f"  {p.name}")
+        run(cmd, f"Making {final.name}")
+        if out != final:
+            for _ in range(10):
+                try:
+                    os.replace(out, final)
+                    break
+                except OSError:
+                    time.sleep(1)
+            else:
+                print(f"  ⚠ {final.name} is open somewhere: the new one is {out.name}")
+                final = out
+        made.append(final)
     return made
 
 
@@ -7603,6 +7622,7 @@ def other_video_timeline(L, kas_path, video, run):
     if at is None:
         print("  (couldn't match this video to the earlier one by sound: the .kas times are used as they are)")
         return L
+    run["cut_at"] = at
     delta = round(run["trim"] - at, 2)              # a time of the first run's .kas, on the new video
     if abs(delta) < 0.1:
         return L
@@ -7840,6 +7860,16 @@ def render_from_kas(a, video, kas_path, t0):
                 (work / "remake.json").write_text(json.dumps(rj, ensure_ascii=False, indent=1), encoding="utf-8")
             except Exception as ex:
                 print(f"  (first-run settings not updated: {ex})")
+    if other_run and other_run.get("cut_at") is not None and abs(other_run["cut_at"] - other_run["trim"]) >= 0.1 \
+            and not a.no_render and out.exists():
+        # the team cut the video since the first run: the 1/2 mp3 of the old video no longer fit — made again
+        # from this video, next to the new karaoke video (the team asked for it, Dec 2026)
+        print("  The video was cut since the first run: 1 / 2 mp3 (original singer / music) made again from it")
+        try:
+            for p_ in write_ktv_mp3s(a, video, audio, inst, outdir, stem, again=True):
+                print(f"  {p_.name}")
+        except Exception as ex:
+            print(f"  ⚠ 1 / 2 mp3 not made again ({ex})")
     if extra and not a.no_render and out.exists():
         shift_kas_files(kas_path, outdir, stem, extra)
         if not a.out:
