@@ -141,6 +141,8 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------------------------------------------------------------- small helpers
     def reply(self, code, body=b"", ctype="text/plain; charset=utf-8", headers=None):
+        if int(self.headers.get("Content-Length") or 0) and not getattr(self, "_consumed", False):
+            self.close_connection = True             # its body was not read: the connection cannot be used again
         if isinstance(body, str):
             body = body.encode("utf-8")
         self.send_response(code)
@@ -158,6 +160,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def body(self):
         n = int(self.headers.get("Content-Length") or 0)
+        self._consumed = True
         return self.rfile.read(n) if n else b""
 
     def signed_in(self):
@@ -210,6 +213,7 @@ class Handler(BaseHTTPRequestHandler):
     do_GET = do_POST = do_PUT = do_DELETE = do_PATCH = do_HEAD = lambda self: self.safe(self.route)
 
     def safe(self, fn):
+        self._consumed = False
         try:
             fn()
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
@@ -252,6 +256,7 @@ class Handler(BaseHTTPRequestHandler):
         dst.parent.mkdir(parents=True, exist_ok=True)
         n = int(self.headers.get("Content-Length") or 0)
         tmp = dst.with_name(dst.name + ".part")
+        self._consumed = True
         with open(tmp, "wb") as f:
             left = n
             while left > 0:
@@ -330,6 +335,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.json(502, {"error": "the editor engine is not running"})
                 SITE.ensure_engine()
         left = n
+        self._consumed = True
         while left > 0:                              # uploads to the engine go through in pieces
             chunk = self.rfile.read(min(1 << 20, left))
             if not chunk:
