@@ -1754,6 +1754,10 @@ class Aligner:
             m = [i for i in idx if i in hit]
             if len(idx) < 2 or len(m) < max(2, 0.6 * len(idx)):
                 continue
+            if len({flat[i][0] for i in idx}) < 3:
+                # one sound over and over ("La la la la", "big big big"): heard anywhere, it says nothing about
+                # where this row is (樱花草: the La-la rows were tied to la-las 12-24 s later, the last chorus drifted)
+                continue
             first = idx[0] if idx[0] in hit else (idx[1] if idx[1] in hit else None)
             if first is None:
                 continue
