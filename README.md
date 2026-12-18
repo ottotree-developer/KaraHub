@@ -207,16 +207,20 @@ The real Project Race and the standalone PolyKara on the PolyKara PC are not cha
   `polykara.toml` are already here). The installer downloads it from the release **engine**. On the PolyKara PC
   `engine\editor\models` can point at `G:\PolyKara\models` (a junction). The engine and the AI models are kept out of git.
 
-### Benchmark dashboard
+### In a browser (other computers on the network)
 
-`bench\dashboard\serve.py` shows the listening-model results (`bench\results-*.jsonl`, one file per run) as a web page
-for any browser on the same network. To keep it running after restarts (as administrator):
+`app\web.py` serves the whole app (制作, Songs, the subtitle editor, Settings, Help) and the benchmark (`/bench/`)
+to browsers on the same network, behind a password. To set it up on the studio PC (as administrator):
 
 ```
-powershell -ExecutionPolicy Bypass -File bench\dashboard\install-server.ps1            # port 8088; -Remove takes it away
+powershell -ExecutionPolicy Bypass -File app\install-web.ps1              # port 8088; prints the address and password
+powershell -ExecutionPolicy Bypass -File app\install-web.ps1 -Password x  # a new password; -Remove takes it away
 ```
 
-It prints the addresses to open, such as `http://192.168.1.20:8088/`.
+It starts with Windows (task "SongHub Studio Web"), uses the same editor engine as the desktop window, and keeps
+files uploaded from browsers in `app\web-uploads`. Picking or dropping files uploads them to the studio PC; the
+song's folder button lists its files to download. SAYATOO still opens only on the studio PC itself.
+`bench\dashboard\serve.py` alone serves just the benchmark.
 
 ### Publishing the editor engine
 

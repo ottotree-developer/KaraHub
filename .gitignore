@@ -40,3 +40,6 @@ app/.version
 app/.update-files.json
 **/*.new
 nul
+app/web.json
+app/web.log
+app/web-uploads/
