@@ -352,7 +352,17 @@ const songs = {
     // Project Race: each made song's last 制作 status; songs not made yet (waiting, being made, failed) on top
     const tst = (text) => (window.I18N ? window.I18N.status(text) : text);
     const lastJob = {};
-    for (const j of this.jobs) if (j.sid) lastJob[j.sid] = j;
+    const byName = {};       // a made song whose job never learnt its id: by singer + song
+    for (const j of this.jobs) {
+      if (j.sid) lastJob[j.sid] = j;
+      else if (/^[✔⚠]/.test(j.status) && j.song) byName[`${j.singer}\n${j.song}`.toLowerCase()] = j;
+    }
+    for (const song of app.songs) {
+      if (!lastJob[song.id] && /^pr-/.test(song.id)) {
+        const j = byName[`${song.artist || ""}\n${song.title || ""}`.toLowerCase()];
+        if (j) lastJob[song.id] = j;
+      }
+    }
     const search = $("s-search").value.trim().toLowerCase();
     // (a remake of a song in the list shows in that song's own row)
     const making = this.jobs.filter((j) => !/^[✔⚠]/.test(j.status) && !(j.sid && known.has(j.sid))
