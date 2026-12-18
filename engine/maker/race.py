@@ -4200,9 +4200,9 @@ BREAK = 8.0    # a pause longer than this (instrumental part) clears the screen
 DOTS_PAUSE = 15.0   # countdown dots only before the first line and after a pause this long
 DOTS_PHON_LIFT = 0.40  # with pinyin / romaji the dots go this much (x font size) higher: at 0.18 they touched the
 #                         tone marks (王谦，陈华 - YOU ARE: the dots sat on "wàng"), Dec 2026
-# seconds each word's wipe starts before its sound. SongHub Studio: 0.1 s, as the team asked (Dec 2026);
-# the team's older hand-timed files average 0.06 s. RACE_LEAD=0.06 (or any value) changes it.
-TEAM_LEAD = float(os.environ.get("RACE_LEAD", "0.10"))
+# seconds each word's wipe starts before its sound. None any more (Dec 18 2026): the team moves the lyrics
+# earlier themselves in SAYATOO, and the app's 0.1 s did not match theirs. RACE_LEAD=0.1 (or any value) adds one.
+TEAM_LEAD = float(os.environ.get("RACE_LEAD", "0"))
 
 
 def line_voices(L, work, thr=None):
@@ -8144,7 +8144,7 @@ def main():
                 print(f"  Long lines / capital letters: {len(raw) - n0} extra line break(s) made")
         except Exception as ex:
             print(f"  (line-length check skipped: {ex})")
-    # each word starts TEAM_LEAD (0.1 s) before the AI hears it (the team's older .kas: about 0.06 s, 19 songs)
+    # each word starts TEAM_LEAD before the AI hears it (none by default since Dec 18 2026)
     L = finish_timing(raw, a.offset - TEAM_LEAD)
     # OFF: on soft songs (keshi - MISS ME orchestral) quiet singing counted as silence and 49 words ended
     # 0.4-1.2 s too early, so the wipe ran ahead of the singing; word starts never depended on it
