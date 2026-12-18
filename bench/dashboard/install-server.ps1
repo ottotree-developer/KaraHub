@@ -1,7 +1,8 @@
 # Serves the benchmark dashboard to the local network, now and after every restart (run as administrator):
 #   powershell -ExecutionPolicy Bypass -File bench\dashboard\install-server.ps1 [-Port 8088] [-Bench D:\KaraBench]
 #   ... -Remove   takes the task and the firewall rule away again
-# Makes a Windows Firewall rule for the port (private and domain networks) and a scheduled task
+# Makes a Windows Firewall rule for the port (computers on the same local subnet only, also when Windows calls
+# the network "Public") and a scheduled task
 # "KaraHub Benchmark Dashboard" that starts serve.py with the maker's Python when Windows starts.
 # It runs as SYSTEM so it can read the KaraHub folder in any user profile; serve.py only answers two fixed paths.
 param([int]$Port = 8088, [string]$Bench = '', [switch]$Remove)
@@ -23,7 +24,7 @@ $serve = Join-Path $PSScriptRoot 'serve.py'
 $args_ = "`"$serve`" --port $Port"
 if ($Bench) { $args_ += " --bench `"$Bench`"" }
 
-New-NetFirewallRule -DisplayName $rule -Direction Inbound -Protocol TCP -LocalPort $Port -Action Allow -Profile Private, Domain | Out-Null
+New-NetFirewallRule -DisplayName $rule -Direction Inbound -Protocol TCP -LocalPort $Port -Action Allow -Profile Any -RemoteAddress LocalSubnet | Out-Null
 $action = New-ScheduledTaskAction -Execute $py -Argument $args_ -WorkingDirectory $PSScriptRoot
 $trigger = New-ScheduledTaskTrigger -AtStartup
 $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Limited
