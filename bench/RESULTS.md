@@ -54,6 +54,25 @@ Per song (lines ≤0.3 s / words kept / seconds):
 | nan-1 | 92.9% / 99.8% / 32 | 96.0% / 99.8% / 31 | 79.8% / 99.8% / 48 |
 | nan-2 | 89.7% / 100.0% / 30 | 89.7% / 100.0% / 30 | 89.7% / 100.0% / 40 |
 
+## Second run (same day, after installing the editor engine and the one-click installer)
+
+Same 14 songs and models, from a fresh copy, with KaraHub `4b78059` (raw rows: `results-2026-12-18-run2.jsonl`).
+The order is the same: **`medium` is still best.**
+
+| model | lines ≤0.3 s | lines ≤0.5 s | words kept | words ≤0.3 s | time / song* |
+|---|---|---|---|---|---|
+| medium | 91.9% | 94.7% | 99.8% | 92.3% | 32 s |
+| turbo | 89.6% | 92.8% | 99.7% | 90.9% | 32 s |
+| large-v3 | 87.8% | 91.9% | 99.8% | 89.5% | 43 s |
+
+\* without the first song, which also downloaded the model (6-12 min).
+
+By language (medium / turbo / large-v3): en 91.3 / 88.3 / 83.2, ja 90.1 / 91.9 / 89.5, ko 84.1 / 74.4 / 82.4,
+ms 94.9 / 94.9 / 92.0, zh 99.1 / 97.3 / 97.3, yue 98.0 / 96.1 / 94.1, nan 92.0 / 94.9 / 82.6.
+
+The larger models vary from run to run: `ja-2` went from 32 % to 78-79 % for `turbo` / `large-v3`, and `ko-2` with
+`turbo` from 81 % to 62 %. `medium` stayed within about a point per song, another reason to keep it.
+
 ## What else the test found (fixed before these numbers)
 
 - **The RTX 5070 Ti could not be used at all**: PyTorch 2.5.1 (CUDA 12.1) has no code for RTX 50 cards, said the
@@ -67,9 +86,10 @@ Per song (lines ≤0.3 s / words kept / seconds):
 
 ## Left to look at
 
-- `ja-2` (TWS - SODA SODA): 78 % with `medium`, 32-33 % with `turbo` / `large-v3`: the bigger models' listening
-  moves many lines there. One song, but the reason the larger models lose overall.
-- Korean `ko-2` (BIGBANG - BIIIG, 72-81 %) and Hokkien `nan-2` (90 %) are the weakest songs.
+- `ja-2` (TWS - SODA SODA) stays at 76-79 % for every model in the second run (the first run's 32 % for the
+  larger models did not come back): the weakest song with `ko-2`.
+- Korean `ko-2` (BIGBANG - BIIIG, 62-81 %) and Hokkien `nan-2` (87-95 %) are the other weak songs.
+- Still short of the 95 % target: about 92 % of lines with `medium`; Korean and Japanese hold it back.
 
 ## Run it again
 
