@@ -745,7 +745,8 @@ def heard_words(work):
     """The listening AI's words with their times [(key, start)], [] when there are none."""
     try:
         f = sorted(Path(work).glob("heard_full_*.json"))
-        return [(_wkey(x[0]), float(x[1])) for x in json.loads(f[0].read_text(encoding="utf-8")) if _wkey(x[0])] if f else []
+        return [(_wkey(x[0]), float(x[1])) for x in json.loads(f[0].read_text(encoding="utf-8"))
+                if isinstance(x, list) and _wkey(x[0])] if f else []
     except Exception:
         return []
 
@@ -2012,6 +2013,8 @@ def anchor_keys(text):
             t = re.sub(r"['’]", "", t.lower())
             if os.environ.get("RACE_INKEY", "1") == "1" and len(t) > 4 and t.endswith("in") and not t.endswith("ain"):
                 t += "g"                               # sung "fuckin'" = written "fucking" (both sides alike)
+            if t == "n":
+                t = "and"                              # "kiss n tell" / "rock 'n' roll": Whisper writes "and"
             if t:
                 keys.append(t)
         elif HAN_RE.match(t):
@@ -2025,6 +2028,25 @@ def anchor_keys(text):
     return keys
 
 
+def heard_loops(words, min_rep=6):
+    """Indexes of words inside a repetition loop of the listening AI: the same 1-3 words over and over, 6+
+    times ("di la di la ..." x 200 in Kiss of Life - Sticky Love; it then heard nothing else for 30+ s)."""
+    bad, i, n = set(), 0, len(words)
+    key = [str(w[0]).strip().lower() for w in words]
+    while i < n:
+        for p in (1, 2, 3):
+            j = i
+            while j + p < n and key[j + p] == key[j]:
+                j += 1
+            if j - i >= min_rep * p:
+                bad.update(range(i, j + p))
+                i = j + p
+                break
+        else:
+            i += 1
+    return bad
+
+
 def heard_keys(work, lang):
     """The whole song as the listening AI hears it, word by word, saved in the work folder."""
     f = work / f"heard_full_{lang or 'auto'}.json"
@@ -2034,18 +2056,41 @@ def heard_keys(work, lang):
             words = json.loads(f.read_text(encoding="utf-8"))
         except Exception:
             words = None
-    if words is None:
+    retry = os.environ.get("RACE_HEARD_RETRY", "1") == "1"
+    if words is None or (retry and words and not isinstance(words[-1], dict) and len(heard_loops(words)) >= 30):
         import whisper
+        import torch
         step("Listening to the whole song (second opinion on the timing)")
         audio = whisper.load_audio(str(work / "vocals16k.wav"))
         dev = best_device()
-        r = get_listener().transcribe(audio, language=lang, word_timestamps=True, fp16=(dev == "cuda"),
-                                      temperature=0.0, condition_on_previous_text=False)
-        words = [[w["word"], float(w["start"]), float(w["end"]), float(w.get("probability", 0))]
-                 for s in r["segments"] for w in s.get("words", [])]
+
+        def listen(**kw):
+            r = get_listener().transcribe(audio, language=lang, word_timestamps=True, fp16=(dev == "cuda"),
+                                          condition_on_previous_text=False, **kw)
+            return [[w["word"], float(w["start"]), float(w["end"]), float(w.get("probability", 0))]
+                    for s in r["segments"] for w in s.get("words", [])]
+        if words is None:
+            words = listen(temperature=0.0)
+        if retry and len(heard_loops(words)) >= 30:
+            # stuck in a loop ("di la di la ..." x 200, then nothing else heard for 30+ s): Korean, Japanese,
+            # Hokkien and Mandarin songs whose looped choruses had no anchor scored 70-85 %. Heard again with
+            # a 30 s window that comes out too repetitive retried a little more freely (only those windows)
+            torch.manual_seed(0)
+            again = listen(temperature=(0.0, 0.2, 0.4, 0.6), compression_ratio_threshold=2.0,
+                           logprob_threshold=None, no_speech_threshold=None)
+            if len(heard_loops(again)) < len(heard_loops(words)):
+                print(f"  (heard again: the listening AI had repeated itself for {len(heard_loops(words))} word(s))")
+                words = again
+            words = words + [{"retried": True}]        # marks the file, so it is not heard a third time
         f.write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
+    words = [w for w in words if not isinstance(w, dict)]
+    loop = heard_loops(words)
+    if loop:
+        print(f"  (the listening AI repeated itself for {len(loop)} word(s) — those are left out)")
     out = []
-    for w, s, e, p in words:
+    for i, (w, s, e, p) in enumerate(words):
+        if i in loop:
+            continue
         if p < 0.2:
             continue
         ks = anchor_keys(w)
@@ -4514,9 +4559,11 @@ BREAK = 8.0    # a pause longer than this (instrumental part) clears the screen
 DOTS_PAUSE = 15.0   # countdown dots only before the first line and after a pause this long
 DOTS_PHON_LIFT = 0.40  # with pinyin / romaji the dots go this much (x font size) higher: at 0.18 they touched the
 #                         tone marks (王谦，陈华 - YOU ARE: the dots sat on "wàng"), Dec 2026
-# seconds each word's wipe starts before its sound: 0.05 s, as in the team's own fixed DEAN LEWIS - HURTLESS
-# .kas (median 0.05 s, 95% of 409 words within 0.1 s); 0.1 s was too early (Dec 18 2026). RACE_LEAD changes it.
-TEAM_LEAD = float(os.environ.get("RACE_LEAD", "0.05"))
+# seconds each word's wipe starts before its sound. 0.05 s came from one fixed .kas (DEAN LEWIS - HURTLESS); on all
+# 35 team songs (5 per language, Dec 19 2026) every word still came 0.08 s late (median, first words and the rest
+# alike, all languages but Cantonese), and 0.13 s put 92.2 % of lines within 0.3 s vs 91.4 % (0.09-0.15: 92.0-92.2,
+# 0.20: 91.6). RACE_LEAD changes it.
+TEAM_LEAD = float(os.environ.get("RACE_LEAD", "0.13"))
 
 
 def line_voices(L, work, thr=None):
@@ -8690,7 +8737,7 @@ def main():
                 print(f"  Long lines / capital letters: {len(raw) - n0} extra line break(s) made")
         except Exception as ex:
             print(f"  (line-length check skipped: {ex})")
-    # each word starts TEAM_LEAD (0.05 s) before the AI hears it
+    # each word starts TEAM_LEAD (0.13 s) before the AI hears it
     L = finish_timing(raw, a.offset - TEAM_LEAD)
     if os.environ.get("RACE_ROW_ENDS", "1") == "1":
         try:                                      # a row's last word ends with the voice (the team's .kas)
