@@ -5641,17 +5641,31 @@ def find_sub_box(video, W, H, frames=90, fast=False):
 
 def cover_filter(W, H, box=None, frac=0.28):
     """Blur and darken where a music video's own lyrics sit: just that box when it was found,
-    otherwise the whole bottom band."""
+    otherwise the whole bottom band. The blur fades out softly past the box's edges (no hard rectangle);
+    a side on the frame's edge needs no fade."""
     if box:
         x, y, bw, bh = box
     else:
         bh = int(H * frac) // 2 * 2
         x, y, bw = 0, H - bh, W
-    r = max(2, min(max(10, H // 40), bh // 2 - 1, bw // 2 - 1))
-    cr = max(1, min(r, bh // 4 - 1, bw // 4 - 1))
-    return (f"split[cv0][cv1];[cv1]crop={bw}:{bh}:{x}:{y},boxblur=luma_radius={r}:luma_power=3:"
-            f"chroma_radius={cr}:chroma_power=3,eq=brightness=-0.12[cvb];"
-            f"[cv0][cvb]overlay={x}:{y},")
+    f = max(12, min(bw, bh) // 4) // 2 * 2                  # how far the fade reaches past the box
+    nx, ny = max(0, x - f), max(0, y - f)
+    nw, nh = min(W, x + bw + f) - nx, min(H, y + bh + f) - ny
+    nw, nh = nw // 2 * 2, nh // 2 * 2
+    fl, ft, fr, fb = x - nx, y - ny, nx + nw - (x + bw), ny + nh - (y + bh)
+    ramps = [f"X/{fl}" if fl > 0 else "", f"Y/{ft}" if ft > 0 else "",
+             f"(W-1-X)/{fr}" if fr > 0 else "", f"(H-1-Y)/{fb}" if fb > 0 else ""]
+    t = "1"
+    for r_ in [r_ for r_ in ramps if r_]:
+        t = f"min({t}\\,{r_})"
+    t = f"clip({t}\\,0\\,1)"
+    alpha = f"255*{t}*{t}*(3-2*{t})"                         # smoothstep: no visible edge where the fade starts
+    r = max(2, min(max(10, H // 40), nh // 2 - 1, nw // 2 - 1))
+    cr = max(1, min(r, nh // 4 - 1, nw // 4 - 1))
+    return (f"split[cv0][cv1];color=c=black:s={nw}x{nh}:r=60:d=0.02,format=gray,geq=lum='{alpha}',loop=-1:1[cvm];"
+            f"[cv1]crop={nw}:{nh}:{nx}:{ny},boxblur=luma_radius={r}:luma_power=3:"
+            f"chroma_radius={cr}:chroma_power=3,eq=brightness=-0.12,format=yuva420p[cvc];[cvc][cvm]alphamerge[cvb];"
+            f"[cv0][cvb]overlay={nx}:{ny}:format=auto:shortest=1,format=yuv420p,")
 
 
 def our_text_rect(work, sub_file, cw, ch, dur):
