@@ -6147,7 +6147,8 @@ def clean_ass(work, sub_file="lyrics.ass", name="card_only.ass"):
 
 
 def render(video, work, audio_mode, inst, orig, out_path, inst_late=0.0, orig_late=0.0, cover=False, max_height=0,
-           sub_file="lyrics.ass", no_logo=False, clean_out=None, trim_end=None, trim_start=None, boost=""):
+           sub_file="lyrics.ass", no_logo=False, clean_out=None, trim_end=None, trim_start=None, boost="",
+           video_text="blur"):
     """clean_out: also write a second video in the same pass — opening card + logo, 1920x1080, black bars
     blurred, but NO lyrics — for the team to put their own corrected .kas on in 卡拉字幕精灵.
     trim_start: the music video's start that is not the song is cut off (every input starts that much later;
@@ -6180,22 +6181,28 @@ def render(video, work, audio_mode, inst, orig, out_path, inst_late=0.0, orig_la
     # every video 1920x1080 (16:9): black bars burned into the video are cut off, and wherever the picture
     # doesn't fill the frame, a blurred, enlarged copy of the video fills it (no black bars)
     bars = detect_bars(video, W, H) if os.environ.get("RACE_NO_BARS") != "1" else None
-    # the music video's own lyrics under OUR two lines are erased (not blurred); others are left alone
+    # the music video's own lyrics under OUR two lines (others are left alone): video_text "blur" (the default)
+    # blurs them, "remove" erases them (fills the letters in from the picture around them, on the graphics card:
+    # slower), "keep" leaves them as they are
     patch = None
-    box = erase_box(video, work, sub_file, W, H, bars, cw, ch, asked=cover)
+    box = erase_box(video, work, sub_file, W, H, bars, cw, ch, asked=cover) if video_text != "keep" else None
     if box:
         # room round the found box: designed lyrics (slanted, glowing, a shadow) reach past it, and the
         # picture there is what the letters are filled in from
         mx, my = max(16, box[3] // 3) // 2 * 2, max(16, box[3] // 3) // 2 * 2
         x0_, y0_ = max(0, box[0] - mx), max(0, box[1] - my)
         box = (x0_, y0_, min(W - x0_, box[2] + 2 * mx) // 2 * 2, min(H - y0_, box[3] + 2 * my) // 2 * 2)
+    if box and video_text != "remove":
+        print(f"  Blurring the video's own lyrics under our lines: {box[2]}x{box[3]} at ({box[0]},{box[1]})")
+        pre = cover_filter(W, H, box)
+    elif box:
         print(f"  Erasing the video's own lyrics under our lines: {box[2]}x{box[3]} at ({box[0]},{box[1]})")
         try:
             patch = erase_patch(video, work, box)
         except Exception as ex:
             print(f"  (couldn't erase them: {ex})")
-        if not patch and cover:
-            pre = cover_filter(W, H, box)
+        if not patch:
+            pre = cover_filter(W, H, box)                 # couldn't erase them: blurred instead
     pw, ph = W, H
     if bars:
         pw, ph = bars[0], bars[1]
@@ -6350,7 +6357,8 @@ def render_with_audio(a, video, work, audio, inst, out_path, sub_file="lyrics.as
     inst_src, orig_src, il, ol_ = choose_audio(a, video, audio, inst)
     render(video, work, a.audio, inst_src, orig_src, out_path, il, ol_, a.cover_subs, a.max_height, sub_file,
            no_logo=getattr(a, "no_logo", False), clean_out=clean_out, trim_end=getattr(a, "trim_end", None),
-           trim_start=getattr(a, "trim_start", None), boost=audio_boost(a, orig_src))
+           trim_start=getattr(a, "trim_start", None), boost=audio_boost(a, orig_src),
+           video_text=getattr(a, "video_text", None) or "blur")
 
 
 def choose_audio(a, video, audio, inst):
@@ -7870,7 +7878,7 @@ def render_edited_ass(a, video, ass_path, t0):
 
 
 # ---------------------------------------------------------------- main
-RAW_REMAKE_KEYS = ("name", "title", "artist", "voice", "maker", "composer", "lyricist", "card_lang", "cover_subs",
+RAW_REMAKE_KEYS = ("name", "title", "artist", "voice", "maker", "composer", "lyricist", "card_lang", "cover_subs", "video_text",
                    "audio", "max_height", "no_card", "no_logo", "size", "position", "layout", "trim_start")
 
 
@@ -8553,6 +8561,9 @@ def main():
                     help="Separate audio file, for videos that have no sound of their own")
     ap.add_argument("--max-height", type=int, default=0,
                     help="Shrink the output to this height, e.g. 1080 for KTV players (default: keep the source size)")
+    ap.add_argument("--video-text", choices=["blur", "keep", "remove"], default=None,
+                    help="The music video's own lyrics under our lines: blur them (default), keep them, or remove "
+                         "them (erased by filling in from the picture around them; uses the graphics card, slower)")
     ap.add_argument("--cover-subs", action="store_true",
                     help="The music video has its own lyrics: they are always looked for, and erased where they sit under our lines")
     ap.add_argument("--pinyin", action="store_true",

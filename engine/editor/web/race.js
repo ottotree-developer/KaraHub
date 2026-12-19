@@ -39,7 +39,12 @@ page.innerHTML = `
   <div class="rc-box rc-row">
     <span data-i18n="rc.who"></span>
     ${MAKERS.map(([k, n]) => `<label><input type="radio" name="rc-maker" value="${k}"> ${n}</label>`).join("")}
-    <label style="margin-left: 20px"><input type="checkbox" id="rc-cover"> <span data-i18n="rc.cover"></span></label>
+    <label style="margin-left: 20px"><span data-i18n="rc.vtext"></span>
+      <select id="rc-cover">
+        <option value="blur" data-i18n="rc.vtextBlur"></option>
+        <option value="keep" data-i18n="rc.vtextKeep"></option>
+        <option value="remove" data-i18n="rc.vtextRemove"></option>
+      </select></label>
     <span class="grow"></span>
     <button id="rc-add" data-i18n="rc.addToList"></button>
     <button id="rc-clear" data-i18n="rc.clearForm"></button>
@@ -102,7 +107,7 @@ async function takePaths(paths) {
   const got = await api().sort_files(paths);
   for (const p of got.problems) warn(tstat(p));
   if (got.pairs.length) {
-    const n = await api().add_folders(got.pairs, maker(), $("rc-cover").checked);
+    const n = await api().add_folders(got.pairs, maker(), $("rc-cover").value);
     setStatus(t("rc.added", { n }));
     refresh();
   }
@@ -131,7 +136,7 @@ $("rc-batch").onclick = async () => {
     got.missing.length ? t("rc.batchSkipMissing", { names: got.missing.slice(0, 6).join("、") + (got.missing.length > 6 ? "…" : "") }) : ""].filter(Boolean).join("\n");
   if (!(await window.PK.confirmBox(t("rc.batchConfirm", { n: got.pairs.length, note, maker: makerName() })))) return;
   setStatus(t("rc.batchAdding", { n: got.pairs.length }));
-  const n = await api().add_folders(got.pairs, maker(), $("rc-cover").checked);
+  const n = await api().add_folders(got.pairs, maker(), $("rc-cover").value);
   await api().start(maker());
   setStatus(t("rc.batchStarted", { n }));
   refresh();
@@ -160,7 +165,7 @@ function clearForm() {
 async function addFromForm(quiet) {
   if (!v("rc-video") && !v("rc-lyrics")) return quiet ? true : (warn(t("rc.needFiles")), false);
   const r = await api().add({ video: v("rc-video"), lyrics: v("rc-lyrics"), singer: v("rc-singer"), song: v("rc-song"),
-    lang: v("rc-lang"), composer: v("rc-composer"), lyricist: v("rc-lyricist"), maker: maker(), cover: $("rc-cover").checked });
+    lang: v("rc-lang"), composer: v("rc-composer"), lyricist: v("rc-lyricist"), maker: maker(), cover: $("rc-cover").value });
   if (r.error) { warn(tstat(r.error)); return false; }
   clearForm();
   refresh();

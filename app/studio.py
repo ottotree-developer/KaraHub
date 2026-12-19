@@ -73,6 +73,34 @@ def run_setup(why):
     sys.exit(0)
 
 
+def engine_env():
+    """The engine's environment: race.py's ffmpeg on its PATH. The engine looks for ffmpeg only in its own bin
+    folder and on the PATH; setup.ps1 may have put it elsewhere (winget, in the user's own folder: not on the
+    PATH of the web version, which runs as SYSTEM). Without it the editor's sound wave stayed empty. Empty
+    waves saved while ffmpeg was missing are removed, so they are made again."""
+    env = dict(os.environ)
+    try:
+        saved = RACE / ".ffmpeg_path"
+        ff = Path(saved.read_text(encoding="utf-8-sig").strip()) if saved.exists() else None
+        if not (ff and ff.is_file()):
+            import shutil
+            w = shutil.which("ffmpeg")
+            ff = Path(w) if w else None
+        if ff and ff.is_file():
+            env["PATH"] = str(ff.parent) + os.pathsep + env.get("PATH", "")
+            for f in (PK / "work" / "peaks").glob("*.json"):
+                try:
+                    if f.stat().st_size <= 2:
+                        f.unlink()
+                except OSError:
+                    pass
+        else:
+            log("ffmpeg not found: the editor's sound wave will be empty")
+    except Exception as ex:
+        log(f"engine PATH: {ex}")
+    return env
+
+
 def start_polykara():
     """PolyKara's engine for this app, hidden. Returns the process (None when one already listens)."""
     # the link between the two engines points at this app's PolyKara
@@ -81,7 +109,7 @@ def start_polykara():
         return None
     out = open(PK / "web.log", "ab")
     p = subprocess.Popen([str(PK / "polykara-cli.exe"), "web", "--port", str(PORT), "--no-open"], cwd=str(PK),
-                         stdin=subprocess.DEVNULL, stdout=out, stderr=out, creationflags=NOWIN)
+                         stdin=subprocess.DEVNULL, stdout=out, stderr=out, creationflags=NOWIN, env=engine_env())
     for _ in range(80):
         if listening(PORT):
             return p

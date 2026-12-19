@@ -103,7 +103,10 @@ class Jobs:
         self._n += 1
         j = dict(id=self._n, video=str(video), lyr=str(lyr), singer=singer.strip(), song=song.strip(),
                  lang=lang.strip(), composer=race.credit_names(composer or ""),
-                 lyricist=race.credit_names(lyricist or ""), maker=str(maker or "1"), cover=bool(cover),
+                 lyricist=race.credit_names(lyricist or ""), maker=str(maker or "1"),
+                 # the MV's own lyrics under ours: "blur" (default) / "keep" / "remove" (cover was a tick box:
+                 # True = search harder, still passed on for jobs saved by an older version)
+                 cover=cover is True, video_text=cover if cover in ("blur", "keep", "remove") else "blur",
                  status="等待中", tag="", out="", check="", kas="", sid="", secs=0,
                  kind="重做" if lyr.suffix.lower() == ".kas" else "新歌")
         j["label"] = " - ".join(x for x in (j["singer"], j["song"], j["lang"]) if x) or video.stem
@@ -209,7 +212,8 @@ class Jobs:
             cmd += ["--audio", "tracks", "--maker", j["maker"]]
             if t.suffix.lower() != ".ass":
                 cmd += ["--voice", "auto"]
-            if j["cover"]:
+            cmd += ["--video-text", j.get("video_text") or "blur"]
+            if j.get("cover") is True:
                 cmd += ["--cover-subs"]
         return cmd
 
