@@ -115,14 +115,47 @@ Tried and not kept: snapping row starts to the voice onset (worse in every setti
 listening AI (ko 79.3, ja 85.6 — worse than `medium`); limiting how far a heard word may be matched (no change);
 switching the repair steps off one by one (only the listening anchors matter much: without them ko 63 %).
 
+## Second round (2026-12-19)
+
+Same 35 songs. Japanese and Korean measured on their own runs with the final settings, the rest on the full run.
+
+| language | baseline | 12-18 (`48a43fc`) | now | songs still under 90 % |
+|---|---|---|---|---|
+| en | 92.3 % | 96.2 % | **96.0 %** | — |
+| yue | 93.3 % | 98.3 % | **97.8 %** | — |
+| zh | 89.4 % | 95.3 % | **96.0 %** | — |
+| nan | 92.7 % | 93.0 % | **95.2 %** | — |
+| ms | 92.6 % | 92.6 % | **95.2 %** | — |
+| ja | 84.9 % | 87.7 % | **90.3 %** | ja-2 (77.8), ja-3 (75.0) |
+| ko | 77.8 % | 81.2 % | **85.2 %** | ko-3 (79.7), ko-4 (80.6), ko-5 (83.6), ko-2 (89.0) |
+| **all** | **88.3 %** | **91.4 %** | **93.1 %** | |
+
+Fixed:
+- `08a801a` Each word's wipe now starts 0.13 s before its sound (was 0.05 s, from one fixed song): in all 35 team
+  .kas every word, first or not, came a median 0.08 s late in every language but Cantonese. Lines within 0.3 s
+  91.4 → 92.2 % on its own (ms-1 78.8 → 92.4 %).
+- `08a801a` The listening AI sometimes loops ("di la di la …" ×200) and then hears nothing for 30+ s (9 of the
+  35 songs). Such a song is heard again with the temperature fallback on the repetitive windows only, and loop
+  words are not anchors (zh-5 90.8 → 95.4 %).
+- `08a801a` Sung "n" ("kiss n tell") matches Whisper's "and".
+- English inside Korean songs is matched by how it is sung (the same rules as English songs); inside Japanese
+  and Chinese songs only by the common-word list. Most rows of the K-pop songs are English (365 of 532) and they
+  were the weak ones: Korean 81.4 → 85.2 % (ko-5 71 → 84, ko-2 83 → 89). The rules on Japanese songs cost
+  aespa KISS N TELL's chant (75 → 58 %), hence the word list only there.
+
+Tried and not kept: listening a second time in English for the English rows of K-pop / J-pop (Whisper in English
+over Korean singing heard lyric words in the wrong places: ko-1 −8, ko-5 −5 points); a Korean speech model for
+the timing (`kresnik/wav2vec2-large-xlsr-korean`: on K-pop it placed 6 of 30 Korean rows right where race.py
+had 28); moving rows that end up more than 1 s from where the listening AI heard them (they were few, no gain).
+Best-of-two (race.py or the listening AI's own alignment, whichever is right) would only reach ko ~89 / ja ~91 %,
+so mixing those two cannot bring Korean to 95 %.
+
 ## Left to look at
 
-- **Korean** is the weakest: the timing AI (MMS, romanised) barely recognises K-pop vocals (its word scores are
-  ~0 even on correctly placed rows), so Korean leans on the listening AI. A Korean speech model for the timing
-  is the next thing to try.
-- `ja-2` (TWS - SODA SODA): the plain matching loses the last 8 rows by 3-6 s and the listening AI's times there
-  are 1-2 s late too. `ja-3` (aespa - KISS N TELL): still some chorus rows off.
-- `ms-1` (ERNIE ZAKRI & SYAMEL): rows a steady +0.3-0.4 s late (the singer's soft starts).
+- **Korean**: rap and the chant-like English rows (KIIIKIII "Pop off pop off flipsy baby", KISS OF LIFE's rap
+  at 1:25-1:30 2-3 s early). Neither the timing AI nor a Korean speech model recognises them reliably.
+- `ja-2` (TWS - SODA SODA): rows 56-62 are heard by the listening AI, but the matching inside that stretch still
+  places them 2-4 s late. `ja-3` (aespa - KISS N TELL): the "Dee da da dee" rows are not heard at all.
 - The 35 songs are mostly pop and ballads; other genres have no team references yet.
 
 ## Run it again

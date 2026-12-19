@@ -936,6 +936,10 @@ def romanize(core, vocab):
             # every English word by its sound (tested on DERIK FEIN, CALUM SCOTT, AYRA STARR: word starts within
             # 0.1 s 81.9 % -> 85.1 %, within 0.3 s 95.6 % -> 96.6 %)
             r = sung_spelling(r)
+        elif ENGLISH_MIX and (r in _SUNG or r.replace("'", "") in _SUNG):
+            # the English in a K-pop / J-pop song: only the dictionary words ("you" = yu, "the" = da), not the
+            # sound rules, which also reshaped chants ("Dee da da dee", "Pop off flipsy") and lost those rows
+            r = _SUNG.get(r) or _SUNG.get(r.replace("'", "")) or r
         elif r.replace("'", "") in ("i", "im", "id", "ive") or r == "i'll":
             r = _SUNG.get(r) or _SUNG.get(r.replace("'", "")) or r      # "I" sung "ai" (tested: on)
         elif len(r) > 2 and r[:2] in ("kn", "wr"):
@@ -944,6 +948,7 @@ def romanize(core, vocab):
 
 
 ENGLISH = False           # set by align() for English songs
+ENGLISH_MIX = False       # set by align(): English words inside a Korean / Japanese / Chinese song
 
 
 # English words matched by how they are SUNG, not spelled: "I" is sung "ai" — matched as the letter i the AI
@@ -2108,7 +2113,15 @@ def align(lines, vocals, work, device, lang=None):
         # its Chinese stays Chinese. Read the Japanese way, 83 characters went missing from the .kas
         # (换头换尾 came out 换换) and the timing drifted; the kana alone are still read as kana
         JAPANESE = False
-    ENGLISH = (lang == "en")                      # English words matched by their sound (sung_spelling)
+    # English words matched by their sound (sung_spelling): in English songs, and since Dec 19 2026 also the English
+    # in K-pop / J-pop / Chinese songs (their English rows were the worst: Korean songs 79 % vs 86 % for the Korean
+    # rows, Japanese 64 % vs 96 %). Not Malay: its words are not English and are read as written.
+    # Korean songs: their English by all the sound rules too (5 team K-pop songs 81.4 -> 85.2 %: KISS OF LIFE 71 -> 84,
+    # BIGBANG 83 -> 89; KIIIKIII POP OFF 87 -> 80). Japanese / Chinese songs only by the word list below (the rules
+    # cost aespa KISS N TELL's "Dee da da dee" chorus: 75 -> 58 %)
+    ENGLISH = (lang == "en") or (lang == "ko" and os.environ.get("RACE_ENMIX", "1") == "1")
+    global ENGLISH_MIX
+    ENGLISH_MIX = lang not in ("en", "ms", "id") and os.environ.get("RACE_ENMIX", "1") == "1"
     if JAPANESE:
         print("  (Japanese lyrics detected — using Japanese readings)")
     em, ratio = get_emission(vocals, work, device)
