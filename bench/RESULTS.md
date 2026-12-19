@@ -150,9 +150,43 @@ had 28); moving rows that end up more than 1 s from where the listening AI heard
 Best-of-two (race.py or the listening AI's own alignment, whichever is right) would only reach ko ~89 / ja ~91 %,
 so mixing those two cannot bring Korean to 95 %.
 
+## Third round (2026-12-19, `79fe75b`)
+
+Same 35 songs, all run again with the new race.py.
+
+| language | round 2 | now |
+|---|---|---|
+| en | 96.0 % | **96.4 %** |
+| yue | 97.8 % | **97.8 %** |
+| nan | 95.2 % | **97.1 %** |
+| zh | 96.0 % | **96.0 %** |
+| ms | 95.2 % | **95.4 %** |
+| ja | 90.3 % | **90.8 %** |
+| ko | 85.2 % | **87.4 %** |
+| **all** | **93.1 %** | **94.0 %** |
+
+Fixed:
+- What the listening AI heard is compared by sound: Korean syllables by consonant class + vowel (끼리 heard 끼니,
+  시선 heard 지선), English in songs that are not English by its consonant outline ("baddie" heard "body",
+  "Blessed" heard "Blast"); English songs keep exact words (outline matching cost them 2 rows).
+- A row is a listening anchor when half of it was heard (was 60 %): KIIIKIII "우리끼리 또 Crazy" heard as
+  "우리 끼니 또 crazy" had stayed unanchored and 6 rows came out scrambled.
+- Whisper writes "kiss & tell": "&" = "and".
+- Stretch check: where race.py and Whisper's own alignment are 0.8 s+ apart over one or more rows in a row, the
+  stretch takes the side whose rows were heard there (a lone row needs 3x the margin; our rows count less when they
+  cannot be right: words squeezed into a blink or torn 2.5 s apart). aespa KISS N TELL 65.6 -> 75.0 %.
+
+Tried and not kept: judging each row on its own by the heard words (Korean +1.3 but English -1.6, Malay -0.9);
+judging by how well the timing AI's own sound scores fit at each start (English -2, Malay -2).
+
+Quick check without the full run: `offeval.py` (in the bench folder) runs race.py's matching from the saved files,
+1 s a song; it scores about 2 points under the full run, so it is for comparing changes only.
+
 ## Left to look at
 
-- **Korean**: rap and the chant-like English rows (KIIIKIII "Pop off pop off flipsy baby", KISS OF LIFE's rap
+- **Korean**: two singers over each other (ko-4: "And then all at once" / "the light the light"
+  start 0.05 s apart in the team's file; race.py places rows one after another), "my Camouflage" sung twice and
+  both copies one repeat late (ko-1), rap and the chant-like English rows (KIIIKIII "Pop off pop off flipsy baby", KISS OF LIFE's rap
   at 1:25-1:30 2-3 s early). Neither the timing AI nor a Korean speech model recognises them reliably.
 - `ja-2` (TWS - SODA SODA): rows 56-62 are heard by the listening AI, but the matching inside that stretch still
   places them 2-4 s late. `ja-3` (aespa - KISS N TELL): the "Dee da da dee" rows are not heard at all.
