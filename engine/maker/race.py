@@ -1698,7 +1698,7 @@ class Aligner:
             if run and x is not None and (x, y) == (run[-1][0] + 1, run[-1][1] + 1):
                 run.append((x, y))
                 continue
-            if len(run) >= 3:
+            if len(run) >= int(os.environ.get("RACE_ARUN", "3")):
                 hit.update(dict(run))
             run = [(x, y)] if x is not None else []
         return flat, hit
@@ -1758,7 +1758,9 @@ class Aligner:
         for ri in sorted(by_row):
             idx = by_row[ri]
             m = [i for i in idx if i in hit]
-            if len(idx) < 2 or len(m) < max(2, 0.6 * len(idx)):
+            # half the row heard is enough (was 60 %: KIIIKIII "우리끼리 또 Crazy" heard "우리 끼니 또 crazy" stayed
+            # unanchored and 6 rows came out scrambled; Korean 81.8 -> 83.8 % on its own, no language lost)
+            if len(idx) < 2 or len(m) < max(2, float(os.environ.get("RACE_AFRAC", "0.5")) * len(idx)):
                 continue
             if len({flat[i][0] for i in idx}) < 3:
                 # one sound over and over ("La la la la", "big big big"): heard anywhere, it says nothing about
@@ -2012,14 +2014,18 @@ def anchor_keys(text):
             return keys
         except Exception:
             pass
-    for m in re.finditer(r"[A-Za-z0-9'’]+|[㐀-鿿]|[가-힯]|[ก-ฮ]|[ぁ-ヿ]", text):
+    for m in re.finditer(r"[A-Za-z0-9'’]+|&|[㐀-鿿]|[가-힯]|[ก-ฮ]|[ぁ-ヿ]", text):
         t = m.group(0)
+        if t == "&":
+            t = "and"                                  # Whisper writes "kiss & tell" (aespa - KISS N TELL)
         if t[0].isascii():
             t = re.sub(r"['’]", "", t.lower())
             if os.environ.get("RACE_INKEY", "1") == "1" and len(t) > 4 and t.endswith("in") and not t.endswith("ain"):
                 t += "g"                               # sung "fuckin'" = written "fucking" (both sides alike)
             if t == "n":
                 t = "and"                              # "kiss n tell" / "rock 'n' roll": Whisper writes "and"
+            if t and EN_COARSE:
+                t = en_coarse(t)
             if t:
                 keys.append(t)
         elif HAN_RE.match(t):
@@ -2029,8 +2035,47 @@ def anchor_keys(text):
             except Exception:
                 keys.append(t)
         else:
+            if KO_COARSE and HANGUL_SYL_RE.match(t):
+                t = ko_coarse(t)
             keys.append(_KANA_TBL.get(t, t))
     return keys
+
+
+# what the listening AI heard is compared by sound class, not spelling: Korean syllables by consonant class + vowel
+# (끼리 heard 끼니, 시선 heard 지선), English words by their consonant outline in songs that are not English
+# ("baddie" heard "body"). 35 team songs: Korean 81.8 -> 85.2 %; English songs keep exact words (94.8 vs 94.4 %)
+KO_COARSE = os.environ.get("RACE_KOCOARSE", "1") == "1"
+EN_COARSE = False                                  # set per song in align()
+_EN_CLS = str.maketrans("bpdtgkcqfvszxjlrmn", "PPTTKKKKFFSSSSLRNN")
+
+
+def en_coarse(w):
+    """An English word as its consonant outline, for matching what the listening AI heard in singing
+    ("baddie" = "body", "blessed" = "blast", "da" = "the"): th/ph/ck read as one sound, vowels, h, w, y
+    and doubled letters dropped. Numbers stay as they are."""
+    if not w.isalpha() or not w.isascii():
+        return w
+    w = w.lower()
+    for a_, b_ in (("tch", "c"), ("ce", "se"), ("ci", "si"), ("cy", "sy"), ("th", "d"), ("ph", "f"), ("ck", "k"), ("gh", ""), ("wh", "w"), ("kn", "n")):
+        w = w.replace(a_, b_)
+    if len(w) > 2 and w.endswith("e"):
+        w = w[:-1]
+    out = ""
+    for c in w.translate(_EN_CLS):
+        if c.isupper() and not out.endswith(c):
+            out += c
+    return out or "A"
+HANGUL_SYL_RE = re.compile(r"[가-힣]")
+# consonants that the listening AI mixes up in singing (끼리 heard 끼니, 시선 heard 지선): one class each
+_KO_ON = "KKNTTNMPPSSOSSSKTPO"        # 19 initials: ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ
+_KO_FI = ["", "K", "K", "K", "N", "N", "N", "T", "N", "K", "N", "P", "T", "T", "P", "N", "N", "P", "P", "T", "T",
+          "N", "T", "T", "K", "T", "P", "T"]   # 28 finals (none + 27)
+
+
+def ko_coarse(c):
+    """A Hangul syllable as a sound class: initial consonant class + the vowel + final class."""
+    i = ord(c) - 0xAC00
+    return f"{_KO_ON[i // 588]}{i % 588 // 28:02d}{_KO_FI[i % 28]}"
 
 
 def heard_loops(words, min_rep=6):
@@ -2122,6 +2167,8 @@ def align(lines, vocals, work, device, lang=None):
     ENGLISH = (lang == "en") or (lang == "ko" and os.environ.get("RACE_ENMIX", "1") == "1")
     global ENGLISH_MIX
     ENGLISH_MIX = lang not in ("en", "ms", "id") and os.environ.get("RACE_ENMIX", "1") == "1"
+    global EN_COARSE
+    EN_COARSE = lang != "en" and os.environ.get("RACE_ENCOARSE", "1") == "1"
     if JAPANESE:
         print("  (Japanese lyrics detected — using Japanese readings)")
     em, ratio = get_emission(vocals, work, device)
@@ -2830,6 +2877,67 @@ def second_opinion(raw, lines, work, lang, al, min_dis=0.6, margin=0.05, min_agr
             out[k - 1]["words"][-1]["end"] = max(out[k - 1]["words"][-1]["start"] + 0.05, new0)
         done += 1
     return out, done
+
+
+def stretch_opinion(raw, lines, work, lang, al, min_dis=0.8, margin=0.1, one=3.0, weak_pen=0.5):
+    """Stretches of rows (one or more in a row) where the timing AI and the listening AI's own alignment are
+    min_dis+ seconds apart: the whole stretch takes the listening AI's starts when more of its words were heard
+    there (by margin per row; a lone row needs `one` times that). A chant no one can hear ("Dee da da dee") is
+    carried by the heard rows around it. A row of ours that cannot be right (its words squeezed into a blink, or
+    torn 2.5 s+ apart: aespa - KISS N TELL's last chorus) counts weak_pen less. 35 team songs: Korean 85.2 -> 86.8 %,
+    Japanese 90.3 -> 91.3 %, English 96.0 -> 96.7 %, Hokkien 95.2 -> 96.2 %, no language lower.
+    Returns (rows, how many moved)."""
+    if lang in ("ms", "id") or not raw or not getattr(al, "heard", None):
+        return raw, 0
+    W = whisper_rows(lines, work, lang)
+    if not W:
+        return raw, 0
+    out = [dict(r, words=[dict(x) for x in r["words"]]) for r in raw]
+    idx = [k for k, r in enumerate(out) if r.get("words") and r.get("row") is not None and 0 <= r["row"] < len(W)]
+
+    def share(k, t):
+        r = out[k]
+        L = max(0.5, r["words"][-1]["end"] - r["words"][0]["start"])
+        return al._heard_share(r["text"] or lines[r["row"]], t, t + L) or 0.0
+
+    def weak(k):
+        st = [x["start"] for x in out[k]["words"]]
+        if len(st) < 3:
+            return False
+        du = sorted(b - a for a, b in zip(st, st[1:]))
+        return du[len(du) // 2] < 0.08 or du[-1] > 2.5
+
+    def far(k):
+        return abs(out[k]["words"][0]["start"] - (W[out[k]["row"]] - 0.08)) >= min_dis
+
+    moved, i = 0, 0
+    while i < len(idx):
+        if not far(idx[i]):
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(idx) and far(idx[j + 1]):
+            j += 1
+        run = idx[i:j + 1]
+        new = [W[out[k]["row"]] - 0.08 for k in run]
+        sa = sum(share(k, out[k]["words"][0]["start"]) - (weak_pen if weak(k) else 0.0) for k in run)
+        sw = sum(share(k, t) for k, t in zip(run, new))
+        prev_end = out[idx[i - 1]]["words"][-1]["start"] if i > 0 else -1e9
+        next_st = out[idx[j + 1]]["words"][0]["start"] if j + 1 < len(idx) else 1e9
+        in_order = all(b > a for a, b in zip(new, new[1:])) and prev_end < new[0] and new[-1] < next_st
+        if in_order and sw > sa + margin * len(run) * (one if len(run) == 1 else 1.0):
+            for k, t in zip(run, new):
+                d = t - out[k]["words"][0]["start"]
+                for x in out[k]["words"]:
+                    x["start"] += d
+                    x["end"] += d
+                moved += 1
+            # nothing runs into the moved rows
+            for a_, b_ in zip(idx, idx[1:]):
+                if out[a_]["words"][-1]["end"] > out[b_]["words"][0]["start"]:
+                    out[a_]["words"][-1]["end"] = max(out[a_]["words"][-1]["start"] + 0.05, out[b_]["words"][0]["start"])
+        i = j + 1
+    return out, moved
 
 
 def hear(work, t0, t1, lang):
@@ -8739,6 +8847,13 @@ def main():
                 print(f"  Second opinion: {_so} row(s) moved to where the listening AI and the music put them")
         except Exception as ex:
             print(f"  (second-opinion check skipped: {ex})")
+        if os.environ.get("RACE_STRETCH", "1") == "1":
+            try:                                  # whole stretches where the listening AI heard the rows better
+                raw, _st = stretch_opinion(raw, lines, work, lang, al)
+                if _st:
+                    print(f"  Stretch check: {_st} row(s) moved to where the listening AI heard them")
+            except Exception as ex:
+                print(f"  (stretch check skipped: {ex})")
     if os.environ.get("RACE_SNAP", "0") == "1":
         try:                                      # word-by-word check against where the voice starts
             raw = snap_onsets(raw, work)
